@@ -1,0 +1,22 @@
+# Personal data: the user's closet, photos, profile, Taste Note
+vault/data/
+
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Dependencies and build output
+node_modules/
+.next/
+dist/
+build/
+.vercel/
+__pycache__/
+.venv/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
