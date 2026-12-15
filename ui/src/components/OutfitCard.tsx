@@ -1,0 +1,157 @@
+import { useEffect, useState } from 'react'
+import { motion } from 'motion/react'
+import { MessageCircle } from 'lucide-react'
+import { useStore } from '../lib/store'
+import { FogVeil } from '../fog/FogVeil'
+import { useFogSwap } from '../fog/useFogSwap'
+import type { Item } from '../mock/closet'
+import type { Outfit } from '../mock/narvis'
+import { Garment } from './Garment'
+import { TryOnFigure } from './TryOnFigure'
+import { RatingSlider } from './RatingSlider'
+
+export type CardView = 'pieces' | 'on'
+
+interface Props {
+  index: number
+  total: number
+  outfit: Outfit
+  pieces: Item[]
+  view: CardView
+  onView: (view: CardView) => void
+  onAsk: () => void
+  onTalk: (score: number) => void
+}
+
+const plate = (n: number) => String(n).padStart(2, '0')
+
+export function OutfitCard({ index, total, outfit, pieces, view, onView, onAsk, onTalk }: Props) {
+  const { openItem, today, setToday } = useStore()
+  const [formed, setFormed] = useState(false)
+  const [rendered, setRendered] = useState(false)
+
+  // Condense out of the fog; the try-on "renders" behind, a while later.
+  useEffect(() => {
+    const a = window.setTimeout(() => setFormed(true), 350)
+    const b = window.setTimeout(() => setRendered(true), 3600 + index * 900)
+    return () => {
+      window.clearTimeout(a)
+      window.clearTimeout(b)
+    }
+  }, [index])
+
+  const find = (category: Item['category']) => pieces.find((p) => p.category === category)
+  const upper = [find('Tops'), find('Outerwear')].filter((p) => !!p)
+  const rows = [
+    { grow: 'grow-[3.1]', pieces: upper },
+    { grow: 'grow-[3.6]', pieces: [find('Bottoms')].filter((p) => !!p) },
+    { grow: 'grow-[1.4]', pieces: [find('Shoes'), find('Extras')].filter((p) => !!p) },
+  ]
+  const ids = pieces.map((p) => p.id)
+  const chosen = today?.items.join() === ids.join()
+
+  return (
+    <FogVeil veiled={!formed} appear colors={pieces.map((p) => p.color)} className="h-full">
+      <article
+        aria-label={`Outfit ${index + 1}: ${outfit.title}`}
+        className="flex h-full flex-col border border-hairline bg-paper-garment"
+      >
+        <header className="flex items-start gap-3 px-4 pt-3.5">
+          <span className="num pt-1 text-[10.5px] text-ink-muted">
+            {plate(index + 1)}/{plate(total)}
+          </span>
+          <h3 className="voice flex-1 text-[19px] leading-tight">{outfit.title}</h3>
+          <button type="button" onClick={onAsk} aria-label={`Ask about outfit ${index + 1}`} className="-mt-0.5 p-1 text-ink-muted hover:text-ink-primary">
+            <MessageCircle className="size-4" strokeWidth={1.2} />
+          </button>
+        </header>
+
+        <div className="flex gap-1 px-4 pt-2" role="tablist" aria-label="View">
+          {(['pieces', 'on'] as const).map((v) => (
+            <button
+              key={v}
+              type="button"
+              role="tab"
+              aria-selected={view === v}
+              onClick={() => onView(v)}
+              className={`flex items-center gap-1.5 border-b py-1 pr-2 text-[11.5px] ${
+                view === v ? 'border-ink-primary text-ink-primary' : 'border-transparent text-ink-muted hover:text-ink-primary'
+              }`}
+            >
+              {v === 'pieces' ? 'Pieces' : 'On you'}
+              {v === 'on' && !rendered && <span aria-label="still rendering" className="size-1 animate-pulse rounded-full bg-mist-slate" />}
+            </button>
+          ))}
+        </div>
+
+        <div className="relative mt-2 min-h-0 flex-1 overflow-hidden border-t border-hairline">
+          <motion.div
+            className="flex h-full w-[200%] touch-pan-y select-none"
+            initial={false}
+            animate={{ x: view === 'pieces' ? '0%' : '-50%' }}
+            transition={{ type: 'spring', duration: 0.36, bounce: 0 }}
+            onPanEnd={(_, info) => {
+              if (info.offset.x < -44) onView('on')
+              else if (info.offset.x > 44) onView('pieces')
+            }}
+          >
+            {/* Garment stack with its colour story down the left edge. */}
+            <div className="flex w-1/2 flex-col" inert={view !== 'pieces'}>
+              {rows.map((row, r) => (
+                <div key={r} className={`flex min-h-0 basis-0 border-b border-hairline last:border-b-0 ${row.grow}`}>
+                  <div className="flex w-3 shrink-0 flex-col">
+                    {row.pieces.map((p) => (
+                      <span key={p.id} title={`${p.colorName} ${p.color}`} className="flex-1 transition-colors duration-700" style={{ background: p.color }} />
+                    ))}
+                  </div>
+                  {row.pieces.map((p) => (
+                    <Slot key={p.category} item={p} onOpen={() => openItem(p.id)} />
+                  ))}
+                </div>
+              ))}
+            </div>
+
+            <div className="relative w-1/2" inert={view !== 'on'}>
+              <FogVeil veiled={!rendered} colors={pieces.map((p) => p.color)} className="h-full">
+                <div className="flex h-full flex-col bg-[linear-gradient(#efe6e0_0%,#f3ece5_72%,#e6dcd6_72%,#efe8e2_100%)]">
+                  <TryOnFigure pieces={pieces} className="min-h-0 w-full flex-1 p-3" />
+                  <p className="pb-2 text-center text-[10.5px] text-ink-muted">Mock render. The real one keeps every crease.</p>
+                </div>
+              </FogVeil>
+              {!rendered && (
+                <p className="voice absolute inset-x-0 bottom-8 text-center text-[14px] text-ink-muted italic">Still rendering.</p>
+              )}
+            </div>
+          </motion.div>
+        </div>
+
+        <div className="border-t border-hairline px-4 pt-3 pb-2">
+          <p className="voice h-[84px] overflow-y-auto text-[14.5px] leading-[1.42] text-pretty">{outfit.note}</p>
+          <div className="mt-2">
+            <RatingSlider label={outfit.title} onTalk={onTalk} />
+          </div>
+          <button
+            type="button"
+            aria-pressed={chosen}
+            onClick={() => setToday(chosen ? null : { title: outfit.title, items: ids })}
+            className={`w-full border-t border-hairline pt-2 pb-0.5 text-[12px] font-medium ${chosen ? 'text-ink-primary' : 'text-ink-slate hover:text-ink-primary'}`}
+          >
+            {chosen ? 'Wearing this today' : 'Wear this today'}
+          </button>
+        </div>
+      </article>
+    </FogVeil>
+  )
+}
+
+/** One garment in the stack. A swap dissolves only this piece and rebuilds it. */
+function Slot({ item, onOpen }: { item: Item; onOpen: () => void }) {
+  const [shown, veiled] = useFogSwap(item, item.id)
+  return (
+    <FogVeil veiled={veiled} colors={[shown.color, item.color]} className="min-w-0 flex-1">
+      <button type="button" onClick={onOpen} aria-label={shown.label} title={shown.label} className="h-full w-full p-2">
+        <Garment item={shown} shadow decorative className="h-full w-full" />
+      </button>
+    </FogVeil>
+  )
+}

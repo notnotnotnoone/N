@@ -214,7 +214,7 @@ window.ROADMAP_DATA = {
       "label": "Component Buffet",
       "area": "design",
       "targetRelease": "0.1.0",
-      "status": "todo",
+      "status": "doing",
       "stories": [
         "2"
       ],
@@ -598,6 +598,14 @@ window.ROADMAP_DATA = {
     }
   ],
   "log": [
+    {
+      "date": "2026-12-14",
+      "text": "Built the first pass of the V0 sandbox in ui/: design tokens, pixel fog, drawn mock closet, and all five screens. Visual check pending."
+    },
+    {
+      "date": "2026-12-14",
+      "text": "Started component-buffet-design-system toward 0.1.0."
+    },
     {
       "date": "2026-12-14",
       "text": "Scouted motion and shadcn MCPs, ignored generated roadmap briefs, and committed roadmap system, V0 plan, and ui/ scaffold."

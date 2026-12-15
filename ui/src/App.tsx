@@ -1,18 +1,100 @@
+import { useCallback, useEffect, useState } from 'react'
+import { LayoutGroup, MotionConfig, motion } from 'motion/react'
+import { StoreContext, type Store, type View } from './lib/store'
+import { CLOSET } from './mock/closet'
+import { PROFILE, TASTE_NOTE } from './mock/profile'
+import { ItemDetailSheet } from './components/ItemDetailSheet'
+import { QuietRoom } from './screens/QuietRoom'
+import { DailyBrief } from './screens/DailyBrief'
+import { IntakeScreen } from './screens/IntakeScreen'
+import { ProfileScreen } from './screens/ProfileScreen'
+
+const SCREENS: { view: View; name: string; Screen: () => React.JSX.Element }[] = [
+  { view: 'room', name: 'Quiet Room', Screen: QuietRoom },
+  { view: 'brief', name: 'Daily Brief', Screen: DailyBrief },
+  { view: 'intake', name: 'Intake', Screen: IntakeScreen },
+  { view: 'profile', name: 'Profile', Screen: ProfileScreen },
+]
+
+const viewFromHash = (): View => SCREENS.find((s) => `#/${s.view}` === window.location.hash)?.view ?? 'room'
+
 export function App() {
+  const [view, setView] = useState<View>(viewFromHash)
+  // Screens stay mounted once visited, so a half-built brief survives a detour.
+  const [visited, setVisited] = useState<View[]>(() => [viewFromHash()])
+  const [items, setItems] = useState(CLOSET)
+  const [tasteNote, setTasteNote] = useState(TASTE_NOTE)
+  const [profile, setProfile] = useState(PROFILE)
+  const [today, setToday] = useState<Store['today']>(null)
+  const [openId, setOpenId] = useState<string | null>(null)
+
+  useEffect(() => {
+    const onHash = () => {
+      const next = viewFromHash()
+      setView(next)
+      setVisited((v) => (v.includes(next) ? v : [...v, next]))
+      window.scrollTo(0, 0)
+    }
+    window.addEventListener('hashchange', onHash)
+    return () => window.removeEventListener('hashchange', onHash)
+  }, [])
+
+  const go = useCallback((next: View) => {
+    window.location.hash = `/${next}`
+  }, [])
+
+  const store: Store = {
+    items,
+    setItems,
+    tasteNote,
+    setTasteNote,
+    profile,
+    setProfile,
+    today,
+    setToday,
+    openItem: setOpenId,
+    go,
+  }
+
   return (
-    <div className="min-h-screen bg-paper-ground text-ink-primary paper-grain flex items-center justify-center p-8">
-      <div className="max-w-lg w-full border border-hairline bg-paper-garment p-10">
-        <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-ink-muted">
-          0.1.0 · Fuji Morning Scaffold
-        </p>
-        <h1 className="mt-3 font-serif text-3xl leading-snug text-ink-primary">
-          Good morning. The room is ready.
-        </h1>
-        <p className="mt-3 text-sm text-ink-muted leading-relaxed">
-          Vite, React 19, TypeScript, Tailwind CSS v4, Motion, and Radix UI primitives are wired.
-        </p>
-      </div>
-    </div>
+    <MotionConfig reducedMotion="user">
+      <StoreContext.Provider value={store}>
+        <header className="mx-auto flex h-16 max-w-[1360px] items-center justify-between px-8">
+          <p className="voice text-[16px] text-ink-muted italic">Monday, 14 December</p>
+          <nav className="flex gap-1">
+            <LayoutGroup>
+              {SCREENS.map((s) => (
+                <a
+                  key={s.view}
+                  href={`#/${s.view}`}
+                  aria-current={view === s.view ? 'page' : undefined}
+                  className={`relative px-3 py-2 text-[13px] ${view === s.view ? 'text-ink-primary' : 'text-ink-muted hover:text-ink-primary'}`}
+                >
+                  {s.name}
+                  {view === s.view && (
+                    <motion.span
+                      layoutId="nav-mark"
+                      transition={{ type: 'spring', duration: 0.3, bounce: 0 }}
+                      className="absolute right-3 bottom-0.5 left-3 h-px bg-ink-primary"
+                    />
+                  )}
+                </a>
+              ))}
+            </LayoutGroup>
+          </nav>
+        </header>
+
+        <main>
+          {SCREENS.filter((s) => visited.includes(s.view)).map(({ view: v, Screen }) => (
+            <div key={v} hidden={view !== v}>
+              <Screen />
+            </div>
+          ))}
+        </main>
+
+        <ItemDetailSheet item={items.find((i) => i.id === openId)} onClose={() => setOpenId(null)} />
+      </StoreContext.Provider>
+    </MotionConfig>
   )
 }
 
