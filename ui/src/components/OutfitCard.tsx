@@ -6,6 +6,7 @@ import { FogVeil } from '../fog/FogVeil'
 import { useFogSwap } from '../fog/useFogSwap'
 import type { Item } from '../mock/closet'
 import type { Outfit } from '../mock/narvis'
+import { Contour } from './Contour'
 import { Garment } from './Garment'
 import { TryOnFigure } from './TryOnFigure'
 import { RatingSlider } from './RatingSlider'
@@ -54,7 +55,7 @@ export function OutfitCard({ index, total, outfit, pieces, view, onView, onAsk, 
     <FogVeil veiled={!formed} appear colors={pieces.map((p) => p.color)} className="h-full">
       <article
         aria-label={`Outfit ${index + 1}: ${outfit.title}`}
-        className="flex h-full flex-col border border-hairline bg-paper-garment"
+        className="sheet flex h-full flex-col"
       >
         <header className="flex items-start gap-3 px-4 pt-3.5">
           <span className="num pt-1 text-[10.5px] text-ink-muted">
@@ -74,17 +75,15 @@ export function OutfitCard({ index, total, outfit, pieces, view, onView, onAsk, 
               role="tab"
               aria-selected={view === v}
               onClick={() => onView(v)}
-              className={`flex items-center gap-1.5 border-b py-1 pr-2 text-[11.5px] ${
-                view === v ? 'border-ink-primary text-ink-primary' : 'border-transparent text-ink-muted hover:text-ink-primary'
-              }`}
+              className={`relative px-2 py-1 text-[11.5px] ${view === v ? 'text-ink-primary' : 'text-ink-muted hover:text-ink-primary'}`}
             >
               {v === 'pieces' ? 'Pieces' : 'On you'}
-              {v === 'on' && !rendered && <span aria-label="still rendering" className="size-1 animate-pulse rounded-full bg-mist-slate" />}
+              {view === v && <Contour lines={2} seed={1} className="absolute inset-x-1 -bottom-1.5 !w-[calc(100%-0.5rem)]" />}
             </button>
           ))}
         </div>
 
-        <div className="relative mt-2 min-h-0 flex-1 overflow-hidden border-t border-hairline">
+        <div className="relative mt-1 min-h-0 flex-1 overflow-hidden">
           <motion.div
             className="flex h-full w-[200%] touch-pan-y select-none"
             initial={false}
@@ -98,7 +97,8 @@ export function OutfitCard({ index, total, outfit, pieces, view, onView, onAsk, 
             {/* Garment stack with its colour story down the left edge. */}
             <div className="flex w-1/2 flex-col" inert={view !== 'pieces'}>
               {rows.map((row, r) => (
-                <div key={r} className={`flex min-h-0 basis-0 border-b border-hairline last:border-b-0 ${row.grow}`}>
+                <div key={r} className={`relative flex min-h-0 basis-0 ${row.grow}`}>
+                  {r < rows.length - 1 && <Contour seed={index + r} className="pointer-events-none absolute -bottom-1.5 left-5 !w-[calc(100%-2.5rem)]" />}
                   <div className="flex w-3 shrink-0 flex-col">
                     {row.pieces.map((p) => (
                       <span key={p.id} title={`${p.colorName} ${p.color}`} className="flex-1 transition-colors duration-700" style={{ background: p.color }} />
@@ -125,7 +125,8 @@ export function OutfitCard({ index, total, outfit, pieces, view, onView, onAsk, 
           </motion.div>
         </div>
 
-        <div className="border-t border-hairline px-4 pt-3 pb-2">
+        <div className="px-4 pb-2">
+          <Contour seed={index + 2} lines={3} className="mb-2" />
           <p className="voice h-[84px] overflow-y-auto text-[14.5px] leading-[1.42] text-pretty">{outfit.note}</p>
           <div className="mt-2">
             <RatingSlider label={outfit.title} onTalk={onTalk} />
@@ -134,7 +135,7 @@ export function OutfitCard({ index, total, outfit, pieces, view, onView, onAsk, 
             type="button"
             aria-pressed={chosen}
             onClick={() => setToday(chosen ? null : { title: outfit.title, items: ids })}
-            className={`w-full border-t border-hairline pt-2 pb-0.5 text-[12px] font-medium ${chosen ? 'text-ink-primary' : 'text-ink-slate hover:text-ink-primary'}`}
+            className={`w-full pt-1 pb-0.5 text-[12px] font-medium ${chosen ? 'text-ink-primary' : 'text-ink-slate hover:text-ink-primary'}`}
           >
             {chosen ? 'Wearing this today' : 'Wear this today'}
           </button>

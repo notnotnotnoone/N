@@ -307,6 +307,23 @@ window.ROADMAP_DATA = {
       "completed": "2026-12-14"
     },
     {
+      "id": "v0-painting-and-contour-restyle",
+      "targetRelease": "0.1.0",
+      "title": "Restyle V0: a Fuji painting that greets the Daily Brief, then contour linework everywhere",
+      "status": "unverified",
+      "area": "ui",
+      "stories": [],
+      "notes": "Creator picked greets-then-settles, contour lines, barely-there movement. Impeccable finish review fixes applied; waiting on the creator's own look.",
+      "label": "Painting Restyle",
+      "completed": "2026-12-14",
+      "refs": [
+        "ui/src/fog/Landscape.tsx",
+        "ui/src/components/Contour.tsx",
+        "DESIGN.md",
+        "PRODUCT.md"
+      ]
+    },
+    {
       "id": "vault-local-storage",
       "stage": 1,
       "title": "Implement plain local-file vault/ storage for items, images, profile, Taste Note, and ratings with git-ignored vault/data/",
@@ -615,6 +632,22 @@ window.ROADMAP_DATA = {
     }
   ],
   "log": [
+    {
+      "date": "2026-12-14",
+      "text": "Restyled V0 around one Fuji painting that settles into contour linework; added PRODUCT.md and DESIGN.md."
+    },
+    {
+      "date": "2026-12-14",
+      "text": "Marked v0-painting-and-contour-restyle implementation complete; verification is pending."
+    },
+    {
+      "date": "2026-12-14",
+      "text": "Started v0-painting-and-contour-restyle toward 0.1.0."
+    },
+    {
+      "date": "2026-12-14",
+      "text": "Added task v0-painting-and-contour-restyle toward 0.1.0: Restyle V0: a Fuji painting that greets the Daily Brief, then contour linework everywhere"
+    },
     {
       "date": "2026-12-14",
       "text": "V0 mock sandbox built and polished after a visual pass; all five build tasks await the creator's click-through."

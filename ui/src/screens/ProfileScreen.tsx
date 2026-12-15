@@ -3,6 +3,7 @@ import { ImagePlus, Plus, X } from 'lucide-react'
 import { useStore } from '../lib/store'
 import { FogVeil } from '../fog/FogVeil'
 import { InlineEdit } from '../components/InlineEdit'
+import { Contour } from '../components/Contour'
 import { CLOSING, QUESTIONS, type Profile } from '../mock/profile'
 
 interface Line {
@@ -40,7 +41,7 @@ export function ProfileScreen() {
 
   return (
     <div className="mx-auto grid max-w-[1360px] gap-4 px-8 pb-8 lg:grid-cols-[minmax(0,1fr)_420px]">
-      <section className="flex h-[calc(100vh-96px)] min-h-[520px] flex-col border border-hairline bg-paper-ground">
+      <section className="flex h-[calc(100vh-96px)] min-h-[520px] flex-col">
         <div className="min-h-0 flex-1 overflow-y-auto px-10 py-8" aria-live="polite">
           <div className="mx-auto flex max-w-[560px] flex-col gap-6">
             {lines.map((line, i) =>
@@ -64,8 +65,9 @@ export function ProfileScreen() {
         </div>
 
         {question && (
-          <div className="border-t border-hairline px-10 py-5">
+          <div className="px-10 pb-2">
             <div className="mx-auto max-w-[560px]">
+              <Contour lines={3} className="mb-4" />
               <div className="flex flex-wrap gap-2">
                 {question.chips.map((chip) => (
                   <button key={chip} type="button" onClick={() => answer(chip)} disabled={thinking} className="btn-line">
@@ -78,7 +80,7 @@ export function ProfileScreen() {
                   e.preventDefault()
                   answer(draft)
                 }}
-                className="mt-4 flex items-center gap-3 rounded-full border border-hairline bg-paper-garment py-1.5 pr-1.5 pl-5 focus-within:border-hairline-strong"
+                className="mt-4 flex items-center gap-3 rounded-full border border-hairline-strong bg-paper-garment py-1.5 pr-1.5 pl-5 focus-within:border-ink-slate focus-within:ring-1 focus-within:ring-ink-slate"
               >
                 <input
                   value={draft}
@@ -107,7 +109,7 @@ function ProfileCard() {
   const set = <K extends keyof Profile>(key: K, value: Profile[K]) => setProfile((p) => ({ ...p, [key]: value }))
 
   return (
-    <aside className="flex h-[calc(100vh-96px)] min-h-[520px] flex-col overflow-y-auto border border-hairline bg-paper-garment p-7">
+    <aside className="flex h-[calc(100vh-96px)] min-h-[520px] flex-col overflow-y-auto px-4 pt-7">
       <h2 className="voice text-[24px]">Profile</h2>
 
       <p className="label mt-6">Build</p>
@@ -117,13 +119,16 @@ function ProfileCard() {
       <List title="Never make me look like" addLabel="Add an anti-goal" values={profile.antiGoals} onChange={(v) => set('antiGoals', v)} />
 
       <p className="label mt-7">Reference photo</p>
-      <label className="relative mt-2 grid min-h-[190px] flex-1 cursor-pointer place-items-center overflow-hidden border border-dashed border-hairline-strong transition-colors focus-within:border-ink-slate hover:bg-mist-peach/20">
+      <label className="relative mt-2 grid min-h-[190px] flex-1 cursor-pointer place-items-center overflow-hidden rounded-[3px] transition-colors focus-within:outline-[1.5px] focus-within:outline-ink-slate hover:bg-mist-peach/20">
+        <Contour lines={2} seed={1} className="absolute inset-x-0 top-0" />
+        <Contour lines={2} seed={1} className="absolute inset-x-0 bottom-0" />
         {photo ? (
           <img src={photo} alt="Your reference" className="absolute inset-0 h-full w-full object-contain" />
         ) : (
           <span className="flex flex-col items-center gap-2 px-6 text-center text-[12px] text-ink-muted">
             <ImagePlus className="size-5" strokeWidth={1} />
             One full-body shot, plain light. It stays in this browser tab.
+            <span className="btn-line mt-1">Choose a photo</span>
           </span>
         )}
         <input
@@ -146,7 +151,8 @@ function List({ title, addLabel, values, onChange }: { title: string; addLabel: 
       <p className="label">{title}</p>
       <ul className="mt-2">
         {values.map((value, i) => (
-          <li key={i} className="group flex items-start gap-2 border-t border-hairline py-2">
+          <li key={i} className="group relative flex items-start gap-2 pt-1.5 pb-3.5">
+            <Contour seed={i} className="pointer-events-none absolute inset-x-0 bottom-0" />
             <InlineEdit
               label={`${title} ${i + 1}`}
               value={value}

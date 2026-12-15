@@ -5,6 +5,7 @@ import { useStore } from '../lib/store'
 import { FogVeil } from '../fog/FogVeil'
 import type { Item } from '../mock/closet'
 import { disputeFor, type Dispute } from '../mock/narvis'
+import { Contour } from './Contour'
 import { Garment } from './Garment'
 
 const ROWS: [keyof Item['spec'], string][] = [
@@ -65,14 +66,13 @@ function Sheet({ item }: { item: Item }) {
         </div>
       </div>
 
-      <div className="flex flex-col border-l border-hairline p-9">
+      <div className="flex flex-col p-9">
         <div className="flex items-start justify-between gap-4">
-          <p className="label">{item.category}</p>
-          <Dialog.Close aria-label="Close" className="-mt-2 -mr-2 p-2 text-ink-muted hover:text-ink-primary">
+          <Dialog.Title className="voice text-[34px] leading-[1.12] text-balance">{item.label}</Dialog.Title>
+          <Dialog.Close aria-label="Close" className="-mr-2 p-2 text-ink-muted hover:text-ink-primary">
             <X className="size-4" strokeWidth={1.4} />
           </Dialog.Close>
         </div>
-        <Dialog.Title className="voice mt-2 text-[34px] leading-[1.12] text-balance">{item.label}</Dialog.Title>
 
         <div className="mt-4 flex items-center gap-2.5">
           <span className="size-4 rounded-full border border-hairline-strong" style={{ background: item.color }} />
@@ -80,13 +80,17 @@ function Sheet({ item }: { item: Item }) {
           <span className="num text-[11px] text-ink-muted">{item.color}</span>
         </div>
 
-        <dl className="mt-7 border-b border-hairline">
-          {ROWS.map(([key, name]) => (
-            <div key={key} className="grid grid-cols-[104px_1fr] gap-4 border-t border-hairline py-3.5">
-              <dt className="label pt-1">{name}</dt>
-              <dd className="voice text-[16px] leading-snug">{item.spec[key]}</dd>
+        <dl className="mt-6">
+          {ROWS.map(([key, name], i) => (
+            <div key={key}>
+              <Contour seed={i} />
+              <div className="grid grid-cols-[132px_1fr] gap-4 py-2.5">
+                <dt className="label pt-1">{name}</dt>
+                <dd className="voice text-[16px] leading-snug">{item.spec[key]}</dd>
+              </div>
             </div>
           ))}
+          <Contour lines={3} seed={1} />
         </dl>
 
         <ThisIsWrong item={item} />
@@ -180,7 +184,7 @@ function ThisIsWrong({ item }: { item: Item }) {
               e.preventDefault()
               say(draft)
             }}
-            className="mt-3 flex items-center gap-2 border-b border-hairline-strong"
+            className="mt-3 flex items-center gap-2 border-b border-hairline-strong focus-within:border-ink-slate"
           >
             <input
               value={draft}

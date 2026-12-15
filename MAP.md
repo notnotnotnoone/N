@@ -36,7 +36,8 @@ Config and boilerplate: `index.html` (fonts), `package.json` + lockfile, `vite.c
 | `lib/store.ts` | Shared mock state (closet, Taste Note, profile, today's outfit). |
 | `lib/utils.ts` | Class-name helper. |
 | `styles/tokens.css`, `styles/base.css` | Fuji Morning tokens; resets, grain, buttons, sheet, slider. |
-| `fog/ContourHorizon.tsx` | The painted Fuji-morning backdrop. |
+| `fog/Landscape.tsx` | The one landscape behind the app: painted while Narvis greets, contour drawing otherwise. |
+| `components/Contour.tsx` | The contour stroke used as divider, shelf and section mark. |
 | `fog/PixelFogInput.tsx` | Voice/prompt bar with the ink-mist mound (ported from studio0). |
 | `fog/FogVeil.tsx`, `fog/useFogSwap.ts` | Dissolve/condense wrapper, and the Swarm Rebuild swap. |
 | `mock/closet.ts`, `mock/narvis.ts`, `mock/profile.ts` | Fake closet and intake batch, canned Narvis lines and logic, fake profile. |
@@ -59,3 +60,11 @@ ratings: ui slider ──▶ vault (instant) ──[Got time to talk? yes]──
 
 ## Stack
 Confirmed for V0 (`ui/`): **Vite + React 19 + TypeScript + Tailwind CSS v4 + Motion (`motion/react`) + Radix UI + Lucide**.
+
+## Design records
+
+| File | Owns |
+|---|---|
+| `PRODUCT.md` | Product facts and design commitments read by design tools. |
+| `DESIGN.md` | The visual system as built. |
+| `.impeccable/surfaces/` | Design brief and direction contract per surface. |

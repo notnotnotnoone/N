@@ -1,11 +1,11 @@
-import { useEffect, useState } from 'react'
-import { ArrowLeft, ArrowRight, Plus, X } from 'lucide-react'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { ArrowLeft, ArrowRight, Plus, X, ChevronLeft, ChevronRight } from 'lucide-react'
 import { useStore } from '../lib/store'
-import { ContourHorizon } from '../fog/ContourHorizon'
 import { FogVeil } from '../fog/FogVeil'
 import { PixelFogInput } from '../fog/PixelFogInput'
 import { useFogSwap } from '../fog/useFogSwap'
 import { InlineEdit } from '../components/InlineEdit'
+import { Contour } from '../components/Contour'
 import { OutfitCard, type CardView } from '../components/OutfitCard'
 import { FreeformCat, type Message } from '../components/FreeformCat'
 import type { Item } from '../mock/closet'
@@ -16,7 +16,6 @@ import {
   GREETING,
   PLAN_A,
   PLAN_RAIN,
-  WEATHER,
   catReply,
   directionsFor,
   interview,
@@ -35,8 +34,10 @@ const RAINY = /rain|wet|drizzle|walk|dirty|cargo|cold|puddle/i
 const OPENING: Message = { mine: false, text: 'Point at one by number. Complain freely.' }
 
 export function DailyBrief() {
-  const { items, setTasteNote } = useStore()
+  const { items, setTasteNote, setGreeting } = useStore()
   const [mode, setMode] = useState<'plan' | 'outfits'>('plan')
+
+  useEffect(() => setGreeting(mode === 'plan'), [mode, setGreeting])
 
   // Mode 1
   const [plan, setPlan] = useState({ round: 0, greeting: GREETING, directions: directionsFor(PLAN_A) })
@@ -51,6 +52,24 @@ export function DailyBrief() {
   const [thinking, setThinking] = useState(false)
   const [talk, setTalk] = useState<{ score: number; title: string; answers: string[] } | null>(null)
   const [chips, setChips] = useState(CAT_CHIPS)
+
+  // Which way the outfit strip can still go, so an arrow never does nothing.
+  const strip = useRef<HTMLOListElement>(null)
+  const [more, setMore] = useState({ earlier: false, later: false })
+  const measure = useCallback(() => {
+    const el = strip.current
+    if (!el) return
+    const earlier = el.scrollLeft > 4
+    const later = el.scrollLeft + el.clientWidth < el.scrollWidth - 4
+    setMore((m) => (m.earlier === earlier && m.later === later ? m : { earlier, later }))
+  }, [])
+  useEffect(() => {
+    const el = strip.current
+    if (!el) return
+    const watch = new ResizeObserver(measure)
+    watch.observe(el)
+    return () => watch.disconnect()
+  }, [mode, looks.length, measure])
 
   // Outfits stream in one at a time.
   useEffect(() => {
@@ -179,74 +198,60 @@ export function DailyBrief() {
 
   if (mode === 'plan') {
     return (
-      <div className="mx-auto max-w-[1360px] px-8 pb-10">
-        <section className="relative h-[330px] overflow-hidden border border-hairline">
-          <ContourHorizon peak={0.76} className="absolute inset-x-0 top-0 h-[400px] w-full" />
-          <div className="relative max-w-[640px] px-10 py-9">
-            <p className="num text-[11px] text-ink-slate">{WEATHER}</p>
-            <FogVeil veiled={rebuilding} className="mt-3">
-              <h1 className="voice text-[32px] leading-[1.22] text-balance">{shownPlan.greeting}</h1>
-            </FogVeil>
-          </div>
+      <div className="mx-auto flex min-h-[calc(100vh-64px)] max-w-[1360px] flex-col px-8 pb-7">
+        {/* The sky belongs to the greeting; nothing else goes up here. */}
+        <section className="min-h-[calc(58vh-64px)] max-w-[600px] pt-[5vh]">
+          <FogVeil veiled={rebuilding}>
+            <h1 className="voice text-[clamp(30px,2.6vw,40px)] leading-[1.24] tracking-[-0.01em] text-balance">{shownPlan.greeting}</h1>
+          </FogVeil>
         </section>
 
-        <div className="mt-7 flex items-baseline justify-between gap-4">
-          <h2 className="label">
-            Directions <span className="num ml-1 text-[11px]">{shownPlan.directions.length}</span>
-          </h2>
-          <div className="flex gap-5 text-[12.5px]">
-            <button type="button" onClick={() => addDirection()} className="flex items-center gap-1.5 text-ink-slate hover:text-ink-primary">
-              <Plus className="size-3.5" strokeWidth={1.4} /> Add your own
-            </button>
-            <button
-              type="button"
-              disabled={!spare}
-              onClick={() => addDirection(spare)}
-              className="text-ink-slate hover:text-ink-primary disabled:opacity-30"
-            >
-              Ask for one more
-            </button>
-          </div>
-        </div>
-
-        <FogVeil veiled={rebuilding} className="mt-3">
-          <ul className="grid grid-cols-[repeat(auto-fill,minmax(232px,1fr))] border-t border-l border-hairline">
+        {/* The plan sits on the pale water, unboxed. */}
+        <FogVeil veiled={rebuilding} className="mt-auto">
+          <ul className="grid grid-cols-[repeat(auto-fit,minmax(190px,1fr))] gap-x-8 gap-y-5">
             {shownPlan.directions.map((d, i) => (
-              <li key={d.id} className="group flex min-h-[150px] flex-col border-r border-b border-hairline bg-paper-garment p-4">
-                <div className="flex items-center justify-between">
-                  <span className="num text-[10.5px] text-ink-muted">{String(i + 1).padStart(2, '0')}</span>
-                  <button
-                    type="button"
-                    aria-label={`Delete direction ${i + 1}`}
-                    onClick={() => setPlan((p) => ({ ...p, directions: p.directions.filter((x) => x.id !== d.id) }))}
-                    className="text-ink-muted opacity-40 group-hover:opacity-100 focus-visible:opacity-100"
-                  >
-                    <X className="size-3.5" strokeWidth={1.4} />
-                  </button>
-                </div>
+              <li key={d.id} className="group relative">
+                <Contour seed={i} lines={2} />
+                <button
+                  type="button"
+                  aria-label={`Delete direction ${i + 1}`}
+                  onClick={() => setPlan((p) => ({ ...p, directions: p.directions.filter((x) => x.id !== d.id) }))}
+                  className="absolute top-4 right-0 p-1 text-ink-muted opacity-0 group-hover:opacity-100 focus-visible:opacity-100"
+                >
+                  <X className="size-3.5" strokeWidth={1.4} />
+                </button>
                 <InlineEdit
                   label={`Direction ${i + 1} title`}
                   value={d.title}
                   placeholder="Name it"
                   autoFocus={d.id.startsWith('own-') && !d.title}
                   onChange={(title) => editDirection(d.id, { title })}
-                  className="voice mt-2 text-[21px] leading-tight"
+                  className="voice mt-2 pr-5 text-[22px] leading-tight"
                 />
                 <InlineEdit
                   label={`Direction ${i + 1} description`}
                   value={d.line}
                   placeholder="One line about the mood"
                   onChange={(line) => editDirection(d.id, { line })}
-                  className="mt-2 text-[12.5px] leading-relaxed text-ink-muted"
+                  className="mt-1.5 text-[13px] leading-relaxed text-ink-primary/75"
                 />
               </li>
             ))}
           </ul>
         </FogVeil>
 
-        <div className="mt-6 flex flex-wrap items-end gap-4">
+        <div className="mt-4 flex justify-end gap-5 text-[12.5px]">
+          <button type="button" onClick={() => addDirection()} className="flex items-center gap-1.5 text-ink-slate hover:text-ink-primary">
+            <Plus className="size-3.5" strokeWidth={1.4} /> Add your own
+          </button>
+          <button type="button" disabled={!spare} onClick={() => addDirection(spare)} className="text-ink-slate hover:text-ink-primary disabled:opacity-30">
+            Ask for one more
+          </button>
+        </div>
+
+        <div className="mt-5 flex flex-wrap items-center gap-4">
           <PixelFogInput
-            className="min-w-[320px] flex-1"
+            className="sheet min-w-[320px] flex-1"
             value={context}
             onChange={setContext}
             onSubmit={replan}
@@ -270,7 +275,7 @@ export function DailyBrief() {
   }
 
   return (
-    <div className="mx-auto flex h-[calc(100vh-64px)] min-h-[680px] max-w-[1600px] flex-col px-8 pb-5">
+    <div className="mx-auto flex h-[calc(100vh-64px)] min-h-[680px] max-w-[1360px] flex-col px-8 pb-5">
       <div className="flex items-baseline justify-between gap-4 pb-3">
         <button type="button" onClick={() => setMode('plan')} className="flex items-center gap-1.5 text-[12.5px] text-ink-muted hover:text-ink-primary">
           <ArrowLeft className="size-3.5" strokeWidth={1.4} /> The plan
@@ -278,13 +283,27 @@ export function DailyBrief() {
         <h1 className="voice text-[18px] italic">
           {arrived < looks.length ? 'Coming out of the fog, one at a time.' : 'Today’s options. Rate them honestly; I will.'}
         </h1>
-        <p className="num text-[11px] text-ink-muted">{WEATHER}</p>
+        {/* Only whole cards show, so say plainly that there are more. */}
+        <div className="flex w-20 justify-end gap-1">
+          {([['Earlier outfits', ChevronLeft, -1, more.earlier], ['Later outfits', ChevronRight, 1, more.later]] as const).map(([name, Icon, way, open]) => (
+            <button
+              key={name}
+              type="button"
+              aria-label={name}
+              disabled={!open}
+              onClick={() => strip.current?.scrollBy({ left: way * (strip.current.clientWidth + 16), behavior: 'smooth' })}
+              className="btn-line !p-1.5"
+            >
+              <Icon className="size-3.5" strokeWidth={1.4} />
+            </button>
+          ))}
+        </div>
       </div>
 
       <div className="flex min-h-0 flex-1 gap-4">
-        <ol className="flex min-h-0 min-w-0 flex-1 snap-x snap-proximity gap-4 overflow-x-auto pb-2">
+        <ol ref={strip} onScroll={measure} className="@container flex min-h-0 min-w-0 flex-1 snap-x snap-mandatory gap-4 overflow-x-auto pb-2">
           {looks.map((look, i) => (
-            <li key={look.key} id={`plate-${i}`} className="h-full w-[320px] shrink-0 snap-start">
+            <li key={look.key} id={`plate-${i}`} className="h-full w-[calc((100cqw-1rem)/2)] shrink-0 snap-start @min-[880px]:w-[calc((100cqw-2rem)/3)]">
               {i < arrived ? (
                 <OutfitCard
                   index={i}
@@ -297,7 +316,7 @@ export function DailyBrief() {
                   onTalk={(score) => startTalk(score, look.outfit.title)}
                 />
               ) : (
-                <div className="num grid h-full place-items-center border border-dashed border-hairline text-[11px] text-ink-muted">
+                <div className="num grid h-full place-items-center text-[11px] text-ink-muted">
                   {String(i + 1).padStart(2, '0')}/{String(looks.length).padStart(2, '0')}
                 </div>
               )}
@@ -306,7 +325,7 @@ export function DailyBrief() {
         </ol>
 
         <FreeformCat
-          className="w-[320px] shrink-0 xl:w-[340px]"
+          className="mb-2 w-[320px] shrink-0"
           messages={messages}
           chips={chips}
           thinking={thinking}

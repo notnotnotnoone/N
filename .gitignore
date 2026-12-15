@@ -23,3 +23,7 @@ docs/roadmap/roadmap-brief*.md
 Thumbs.db
 .vscode/
 .idea/
+
+# Design review screenshots and spent mocks
+.impeccable/review/
+.impeccable/mocks/

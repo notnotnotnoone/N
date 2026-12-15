@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Plus, X } from 'lucide-react'
 import { useStore } from '../lib/store'
+import { Contour } from './Contour'
 import { InlineEdit } from './InlineEdit'
 
 export function TasteNotePanel({ className }: { className?: string }) {
@@ -8,13 +9,14 @@ export function TasteNotePanel({ className }: { className?: string }) {
   const [fresh, setFresh] = useState(false)
 
   return (
-    <section className={`flex min-h-0 flex-col border border-hairline bg-paper-garment p-6 ${className ?? ''}`}>
+    <section className={`flex min-h-0 flex-col pt-12 ${className ?? ''}`}>
       <h2 className="voice text-[22px] leading-tight">Taste Note</h2>
       <p className="mt-1 text-[12px] leading-relaxed text-ink-muted">What I’ve learned. Edit it; it’s about you.</p>
 
       <ul className="mt-4 min-h-0 flex-1 overflow-y-auto">
         {tasteNote.map((line, i) => (
-          <li key={i} className="group flex items-start gap-2 border-t border-hairline py-2.5">
+          <li key={i} className="group relative flex items-start gap-2 pt-2 pb-4">
+            <Contour seed={i + 1} className="pointer-events-none absolute inset-x-0 bottom-0" />
             <InlineEdit
               label={`Taste note line ${i + 1}`}
               value={line}

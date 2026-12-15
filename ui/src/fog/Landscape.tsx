@@ -1,0 +1,167 @@
+/**
+ * One landscape, two states. Painted behind the whole app while Narvis greets
+ * you; otherwise it survives only as its own line drawing (`Horizon`), placed
+ * where it can be seen whole and never behind words. Still, apart from the mist.
+ */
+
+const W = 1440
+
+/** Smooth line through evenly spaced heights, optionally closed down to `floor`. */
+function ridge(ys: number[], floor?: number) {
+  const step = W / (ys.length - 1)
+  let d = `M0 ${ys[0]}`
+  for (let i = 1; i < ys.length; i++) {
+    const x = i * step
+    d += `C${x - step / 2} ${ys[i - 1]} ${x - step / 2} ${ys[i]} ${x} ${ys[i]}`
+  }
+  return floor === undefined ? d : `${d}L${W} ${floor}L0 ${floor}Z`
+}
+
+const shift = (ys: number[], by: number) => ys.map((y) => y + by)
+
+const hash = (n: number) => {
+  const s = Math.sin(n * 91.17) * 43758.5453
+  return s - Math.floor(s)
+}
+
+const FAR = [478, 452, 466, 440, 462, 470, 448, 466, 478, 456, 470, 462, 480]
+const MID = [508, 490, 476, 498, 512, 494, 504, 516, 500, 486, 502, 514, 496]
+const NEAR = [524, 514, 532, 540, 526, 546, 538, 522, 536, 548, 530, 518, 534]
+
+const FUJI =
+  'M660 520C812 476 926 344 994 196C1000 183 1009 176 1018 178L1032 169L1049 177L1066 168L1082 176C1091 176 1097 184 1103 196C1176 340 1292 462 1470 508L1470 540L660 540Z'
+const SNOW =
+  'M994 196C1000 183 1009 176 1018 178L1032 169L1049 177L1066 168L1082 176C1091 176 1097 184 1103 196L1148 268C1132 262 1124 254 1116 250C1113 266 1112 286 1106 300C1098 280 1092 256 1084 240C1080 252 1078 262 1072 266C1066 254 1060 246 1054 244C1050 270 1046 306 1038 326C1032 298 1028 262 1018 246C1012 252 1006 268 998 272C996 258 990 246 984 244C976 262 962 282 946 292C950 274 948 262 952 254Z'
+/** The waterline wanders a little; a ruled edge would give the paint away. */
+const SHORE = [553, 548, 556, 550, 557, 549, 554, 547, 556, 551, 555, 548, 552]
+
+/** Little conifers standing along the near ridge. */
+const TREES = Array.from({ length: 150 }, (_, i) => {
+  const cluster = Math.floor(i / 10)
+  const x = hash(cluster + 3) * W + (hash(i) - 0.5) * 90
+  const at = (Math.min(W, Math.max(0, x)) / W) * (NEAR.length - 1)
+  const k = Math.min(NEAR.length - 2, Math.floor(at))
+  const t = at - k
+  const y = NEAR[k] + (NEAR[k + 1] - NEAR[k]) * t * t * (3 - 2 * t) + 3
+  const h = 5 + hash(i + 40) * 9
+  return `M${x.toFixed(1)} ${(y - h).toFixed(1)}l${(h * 0.28).toFixed(1)} ${h.toFixed(1)}h${(-h * 0.56).toFixed(1)}Z`
+}).join('')
+
+/** Broken lines on the water: the mountain's reflection first, then ripples. */
+const RIPPLES = Array.from({ length: 70 }, (_, i) => {
+  const under = i < 34
+  const depth = under ? i / 34 : hash(i + 7)
+  // Kept to the far shore: words sit on the water below, and nothing strikes through them.
+  const y = 558 + depth * 44 + hash(i) * 4
+  const spread = 200 * (1 - depth * 0.55)
+  const x = under ? 1046 + (hash(i + 11) - 0.5) * spread * 1.6 : hash(i + 23) * W
+  const len = (under ? 26 + hash(i + 5) * spread * 0.45 : 14 + hash(i + 5) * 60) * (1 - depth * 0.4)
+  return { x, y, len, fade: under ? 0.5 - depth * 0.36 : 0.22 - depth * 0.12 }
+})
+
+/** The painting's own drawing: same mountain, sun, ridges and shore, in ink. */
+export function Horizon({ className }: { className?: string }) {
+  const paper = 'var(--paper-ground)'
+  return (
+    <svg
+      aria-hidden
+      viewBox="0 140 1440 440"
+      preserveAspectRatio="xMidYMax meet"
+      className={className}
+      fill="none"
+      stroke="#3f507b"
+      strokeOpacity="0.42"
+    >
+      <g vectorEffect="non-scaling-stroke">
+        <circle cx="742" cy="330" r="33" vectorEffect="non-scaling-stroke" />
+        <path d={FUJI} fill={paper} vectorEffect="non-scaling-stroke" />
+        <path d={SNOW} vectorEffect="non-scaling-stroke" />
+        {[FAR, MID, NEAR].map((ys, i) => (
+          <g key={i}>
+            {/* Paper fill hides what is behind; only the crest is inked. */}
+            <path d={ridge(ys, 570)} fill={paper} stroke="none" />
+            <path d={ridge(ys)} vectorEffect="non-scaling-stroke" />
+          </g>
+        ))}
+        <path d="M0 560H300M360 566H610M700 560H1080M1150 567H1440M180 578H330M930 576H1140" vectorEffect="non-scaling-stroke" />
+      </g>
+    </svg>
+  )
+}
+
+export function Landscape({ painted }: { painted: boolean }) {
+  return (
+    <div aria-hidden className="pointer-events-none fixed inset-0 -z-10 overflow-hidden" data-painted={painted}>
+      <svg viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" className="h-full w-full">
+        <defs>
+          <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stopColor="#f4eae2" />
+            <stop offset="0.24" stopColor="#f3e3da" />
+            <stop offset="0.44" stopColor="#ecccbd" />
+            <stop offset="0.58" stopColor="#e2bdb9" />
+          </linearGradient>
+          <linearGradient id="water" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stopColor="#d3c0c4" />
+            <stop offset="0.12" stopColor="#e6d0ca" />
+            <stop offset="0.45" stopColor="#f0e2da" />
+            <stop offset="1" stopColor="#f4eae2" />
+          </linearGradient>
+          <linearGradient id="fuji" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stopColor="#6d7da0" />
+            <stop offset="0.55" stopColor="#8f92ae" />
+            <stop offset="1" stopColor="#d4bfc0" />
+          </linearGradient>
+          <radialGradient id="glow">
+            <stop offset="0" stopColor="#fff7ec" />
+            <stop offset="0.3" stopColor="#fbe4cf" stopOpacity="0.7" />
+            <stop offset="1" stopColor="#ebc8b8" stopOpacity="0" />
+          </radialGradient>
+        </defs>
+
+        <g className="paint">
+          <rect width={W} height="900" fill="url(#sky)" />
+          <circle cx="742" cy="330" r="250" fill="url(#glow)" />
+          <circle cx="742" cy="330" r="33" fill="#fdf4e8" />
+          {/* High thin cloud, laid on in single strokes. */}
+          <g fill="#fbf1ea">
+            <path d="M690 112C750 104 786 112 830 106C876 101 930 108 988 100C944 112 902 110 868 117C820 124 748 112 690 112Z" opacity="0.6" />
+            <path d="M1130 232C1230 222 1330 228 1440 220L1440 232C1340 238 1220 242 1130 232Z" opacity="0.6" />
+            <path d="M600 368C690 360 790 366 912 358C830 374 690 376 600 368Z" opacity="0.75" />
+            <path d="M0 214C90 204 200 210 300 202C220 220 90 224 0 222Z" opacity="0.55" />
+          </g>
+          <path d={FUJI} fill="url(#fuji)" />
+          <path d={SNOW} fill="#f8efe9" />
+          {/* The shaded flank: one broad wash that gives the cone its turn. */}
+          <path d="M1052 262C1086 318 1170 420 1330 482L1120 520C1108 420 1084 330 1052 262Z" fill="#56678f" opacity="0.16" />
+          {/* Three birds, a long way off. */}
+          <path d="M610 214q7-7 13 0q6-7 13 0M656 196q5-5 10 0q5-5 10 0M636 240q4-4 8 0q4-4 8 0" fill="none" stroke="#3f507b" strokeOpacity="0.55" strokeWidth="1.2" strokeLinecap="round" />
+
+          <path d={ridge(FAR, 570)} fill="#c8b7be" />
+          {[8, 17].map((by) => (
+            <path key={by} d={ridge(shift(FAR, by))} fill="none" stroke="#fbf3ec" strokeOpacity="0.4" />
+          ))}
+          <path d={ridge(MID, 570)} fill="#9497b1" />
+          {[7, 15, 24].map((by) => (
+            <path key={by} d={ridge(shift(MID, by))} fill="none" stroke="#fbf3ec" strokeOpacity="0.24" />
+          ))}
+          <path d={TREES} fill="#46577f" />
+          <path d={ridge(NEAR, 570)} fill="#5b6b91" />
+          {[6, 13].map((by) => (
+            <path key={by} d={ridge(shift(NEAR, by))} fill="none" stroke="#fbf3ec" strokeOpacity="0.18" />
+          ))}
+
+          <path d={ridge(SHORE, 900)} fill="url(#water)" />
+          <path d="M40 553H330M392 554H640M712 552H1010M1086 554H1260M1318 553H1420" stroke="#fbf3ec" strokeOpacity="0.45" strokeLinecap="round" />
+          {RIPPLES.map((r, i) => (
+            <path key={i} d={`M${r.x - r.len / 2} ${r.y}h${r.len}`} stroke="#5b6b91" strokeOpacity={r.fade} strokeWidth="1.2" strokeLinecap="round" />
+          ))}
+        </g>
+
+      </svg>
+
+      <div className="mist mist-a" />
+      <div className="mist mist-b" />
+      <div className="paper-grain absolute inset-0" />
+    </div>
+  )
+}

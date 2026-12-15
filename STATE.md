@@ -16,6 +16,8 @@ _Last updated: 2026-12-14_
 
 Built: Quiet Room, Item Detail with "This is wrong", Intake dump-and-approve, Daily Brief Mode 1 and 2, try-on swap, -50/+50 slider with "Got time to talk?" and a 3-turn interview, Freeform Cat (swap, try-on, roast, why, note), Profile chat, Pixel Fog input and dissolve. Build and lint pass; a headless walk-through ran at 60 fps with no console errors.
 
+**Restyle (2026-12-14, creator's picks):** one full-window Fuji painting greets on the Daily Brief, then settles into its own line drawing; every other screen is warm and drawn with contour lines; only the mist moves, barely. See `DESIGN.md`.
+
 Things to know:
 - Garments are **drawn SVG stand-ins**, not photos. True fabric colour can only be judged once real photos arrive (Spike 1).
 - All Narvis lines in `ui/src/mock/` are **placeholder voice** for the creator to rewrite. None are prompts.
@@ -27,7 +29,7 @@ Things to know:
 - **Single Physics Law — Pixel Fog:** Fine warm-slate pixel fog that dissolves and re-assembles itself across the whole app: dictation (`GlyphMoundVoiceInput` from `C:\projects\products\studio0\src\components\ui\glyph-mound-voice-input.tsx` evolved to fine stipple/ink-mist dots, no hacker ASCII), Mode 2 outfit streaming, try-on reveal, and Swarm Rebuild mutations.
 - **Narvis's Presence:** He *is* the app — zero avatars, zero chatbot icons. **Warm editorial serif** (`Newsreader` / `Instrument Serif`) for his voice, quiet sans for UI controls, tiny `JetBrains Mono` strictly for plate numbers (`01/05`), color stops, and `-50 / +50` scores.
 - **Key Screen Decisions:**
-  - **Dashboard ("The Quiet Room"):** Daily-use bento — painted Fuji-morning greeting window + **Hairline Gallery Grid** (`1px` warm stone borders) for the Closet + editable inline **Taste Note** panel.
+  - **Dashboard ("The Quiet Room"):** greeting straight on the drawn mountain + one alabaster sheet for the Closet, garments resting on contour lines + editable inline **Taste Note** panel.
   - **Daily Brief Mode 1:** Fuji-morning contour horizon + Narvis serif greeting + 5 inline-editable direction cards + pixel-fog voice/prompt bar + one-click **Build Outfits**.
   - **Daily Brief Mode 2:** Tall gallery-plate Outfit Cards (`01/05`) with a thin left vertical **garment color-story swatch rail**, swipeable **garment stack ↔ virtual try-on**, Narvis's dry note, hairline **−50 / +50** horizon slider (cool slate ↔ warm peach) + instant inline *"Got time to talk?"* strip, and a **semi-traditional** docked **Freeform Cat** chat sidebar.
   - **Item Detail / Intake / Profile:** Split Item Detail with instant Front/Back flip, 4-row tailor spec, and inline *"This is wrong"* dispute strip; batch dump-and-approve Intake passing through pixel fog into paired Front+Back review cards with **Approve All**; conversational Profile onboarding with live right-hand Profile Card + reference photo slot.

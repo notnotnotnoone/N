@@ -1,6 +1,9 @@
 import { useCallback, useEffect, useState } from 'react'
 import { LayoutGroup, MotionConfig, motion } from 'motion/react'
 import { StoreContext, type Store, type View } from './lib/store'
+import { Horizon, Landscape } from './fog/Landscape'
+import { Contour } from './components/Contour'
+import { WEATHER } from './mock/narvis'
 import { CLOSET } from './mock/closet'
 import { PROFILE, TASTE_NOTE } from './mock/profile'
 import { ItemDetailSheet } from './components/ItemDetailSheet'
@@ -27,6 +30,7 @@ export function App() {
   const [profile, setProfile] = useState(PROFILE)
   const [today, setToday] = useState<Store['today']>(null)
   const [openId, setOpenId] = useState<string | null>(null)
+  const [greeting, setGreeting] = useState(true)
 
   useEffect(() => {
     const onHash = () => {
@@ -54,13 +58,18 @@ export function App() {
     setToday,
     openItem: setOpenId,
     go,
+    setGreeting,
   }
 
   return (
     <MotionConfig reducedMotion="user">
       <StoreContext.Provider value={store}>
+        <Landscape painted={view === 'brief' && greeting} />
+
         <header className="mx-auto flex h-16 max-w-[1360px] items-center justify-between px-8">
-          <p className="voice text-[16px] text-ink-muted italic">Monday, 14 December</p>
+          <p className="voice text-[16px] text-ink-primary/75 italic">Monday, 14 December. {WEATHER.replace(' · ', ', ')}.</p>
+          {/* What the painting leaves behind. The Quiet Room draws it large instead. */}
+          {view !== 'room' && !(view === 'brief' && greeting) && <Horizon className="mx-6 hidden h-10 min-w-0 flex-1 md:block" />}
           <nav className="flex gap-1">
             <LayoutGroup>
               {SCREENS.map((s) => (
@@ -68,15 +77,17 @@ export function App() {
                   key={s.view}
                   href={`#/${s.view}`}
                   aria-current={view === s.view ? 'page' : undefined}
-                  className={`relative px-3 py-2 text-[13px] ${view === s.view ? 'text-ink-primary' : 'text-ink-muted hover:text-ink-primary'}`}
+                  className={`relative px-3 py-2 text-[13px] ${view === s.view ? 'text-ink-primary' : 'text-ink-primary/65 hover:text-ink-primary'}`}
                 >
                   {s.name}
                   {view === s.view && (
                     <motion.span
                       layoutId="nav-mark"
                       transition={{ type: 'spring', duration: 0.3, bounce: 0 }}
-                      className="absolute right-3 bottom-0.5 left-3 h-px bg-ink-primary"
-                    />
+                      className="absolute right-2 -bottom-0.5 left-2"
+                    >
+                      <Contour lines={2} seed={1} />
+                    </motion.span>
                   )}
                 </a>
               ))}

@@ -4,6 +4,7 @@ import { useStore } from '../lib/store'
 import { FogVeil } from '../fog/FogVeil'
 import { Garment } from '../components/Garment'
 import { InlineEdit } from '../components/InlineEdit'
+import { Contour } from '../components/Contour'
 import { INTAKE_BATCH, type Item } from '../mock/closet'
 
 type Step = 'drop' | 'cleaning' | 'review'
@@ -73,10 +74,10 @@ export function IntakeScreen() {
               setOver(false)
               setStep('cleaning')
             }}
-            className={`grid h-[440px] place-items-center rounded-[20px] border border-dashed transition-colors ${
-              over ? 'border-ink-slate bg-mist-peach/30' : 'border-hairline-strong bg-paper-garment'
-            }`}
+            className={`relative grid h-[440px] place-items-center transition-colors ${over ? 'bg-mist-peach/30' : ''}`}
           >
+            <Contour lines={3} seed={2} className="absolute inset-x-0 top-0" />
+            <Contour lines={3} seed={2} className="absolute inset-x-0 bottom-0" />
             <div className="text-center">
               <p className="voice text-[24px]">Drop the whole batch here</p>
               <p className="mt-2 text-[12.5px] text-ink-muted">
@@ -93,19 +94,24 @@ export function IntakeScreen() {
 
         {step === 'review' && (
           <FogVeil veiled={false} appear>
-            <ul className="hairline-grid grid-cols-1 md:grid-cols-2">
+            <ul className="grid grid-cols-1 gap-5 md:grid-cols-2">
               {batch.map((p) => (
-                <li key={p.item.id} className="flex flex-col p-6">
-                  <div className="flex items-baseline justify-between gap-3">
-                    <p className="label">{p.item.category}</p>
-                    <p className="num text-[10.5px] text-ink-muted">{p.gap === undefined ? 'front only' : `paired · ${p.gap} s apart`}</p>
-                  </div>
-                  <div className="my-4 grid h-52 grid-cols-2 gap-px bg-hairline">
-                    <figure className="flex min-h-0 flex-col bg-paper-garment">
+                <li key={p.item.id} className="sheet flex flex-col p-6">
+                  <p className="text-right text-[11px] text-ink-muted">
+                    {p.gap === undefined ? (
+                      'front only'
+                    ) : (
+                      <>
+                        paired · <span className="num">{p.gap}</span> s apart
+                      </>
+                    )}
+                  </p>
+                  <div className="mt-4 grid h-52 grid-cols-2 gap-4">
+                    <figure className="flex min-h-0 flex-col">
                       <Garment item={p.item} shadow className="min-h-0 w-full flex-1 p-2" />
                       <figcaption className="pb-1 text-center text-[11px] text-ink-muted">Front</figcaption>
                     </figure>
-                    <figure className="flex min-h-0 flex-col bg-paper-garment">
+                    <figure className="flex min-h-0 flex-col">
                       {p.gap === undefined ? (
                         <p className="voice m-auto max-w-[150px] text-center text-[14px] text-ink-muted italic">
                           No back. A plain one doesn’t need it.
@@ -118,6 +124,7 @@ export function IntakeScreen() {
                       )}
                     </figure>
                   </div>
+                  <Contour lines={2} seed={p.item.label.length} className="my-3" />
                   <InlineEdit
                     label="Item name"
                     value={p.item.label}

@@ -149,12 +149,6 @@ export function PixelFogInput({ value, onChange, onSubmit, placeholder, phrase, 
         const hump = 0.26 * Math.exp(-(((x - c - w * 0.11 * Math.sin(t * 1.3 + 1)) / (w * 0.06)) ** 2))
         const height = env * 30 * (0.6 * tri + 0.4 * gau + hump) * loud
 
-        // The resting line: a few still grains, so the bar never looks empty.
-        if (hn(i, 1, 0) < 0.55) {
-          const a = 0.1 + 0.16 * gau
-          ctx.fillStyle = `rgba(63,80,123,${a.toFixed(3)})`
-          ctx.fillRect(x, h - 5 - hn(i, 2, 0) * 3, 1, 1)
-        }
         if (env < 0.01) continue
 
         for (let r = 0; r * pitch < height; r++) {
@@ -226,7 +220,7 @@ export function PixelFogInput({ value, onChange, onSubmit, placeholder, phrase, 
     <div
       ref={card}
       className={cn(
-        'relative overflow-hidden rounded-[20px] border border-hairline bg-paper-garment transition-colors duration-200 focus-within:border-hairline-strong',
+        'relative overflow-hidden rounded-[20px] border border-hairline-strong bg-paper-garment transition-colors duration-200 focus-within:border-ink-slate focus-within:ring-1 focus-within:ring-ink-slate',
         className,
       )}
     >

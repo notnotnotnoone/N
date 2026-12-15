@@ -134,10 +134,10 @@ Narvis scans the short labels across the whole closet, reads the vivid notes for
 - **Chat can change the app** through tools: swap items, fix descriptions, trigger try-ons, update the Taste Note.
 
 ### 6. The screens (layout outline)
-1. **Dashboard ("The Quiet Room", bento):** a painted Fuji-morning greeting hero tile with **Start Daily Brief** (plus today's outfit if one exists); the Closet in a **Hairline Gallery Grid** (`1px` warm stone frames) of cleaned-up garments on warm alabaster; instant category filters; **+ Add pieces**; the inline-editable **Taste Note** panel.
+1. **Dashboard ("The Quiet Room", bento):** a greeting beside the line drawing of the Fuji landscape, with **Start Daily Brief** (plus today's outfit if one exists); the Closet as one warm alabaster sheet, cleaned-up garments resting on contour lines; instant category filters; **+ Add pieces**; the inline-editable **Taste Note** panel.
 2. **Item detail:** split sheet with instant front/back flip, short label + 4-row vivid tailor's notes (*Fit*, *Fabric*, *True Color*, *Vibe/Condition*), and an inline **"This is wrong"** dispute strip with Narvis.
-3. **Intake / onboarding:** calm batch drop zone → Pixel Fog cleanup transition → paired front/back review cards in the Hairline Gallery Grid, with one-click **Approve All**.
-4. **Daily Brief:** Fuji-morning contour horizon, Narvis serif greeting, context input (Pixel Fog voice/prompt bar) and 5 inline-editable style directions (Mode 1) → streaming tall gallery-plate outfit cards with a left vertical garment color-story swatch rail, swipeable stack/try-on, hairline `−50 / +50` horizon slider, and instant inline *"Got time to talk?"* strip (Mode 2), with semi-traditional **Freeform Cat** docked alongside.
+3. **Intake / onboarding:** calm batch drop zone → Pixel Fog cleanup transition → paired front/back review cards on alabaster, with one-click **Approve All**.
+4. **Daily Brief:** a full-window Fuji-morning painting that settles into its own line drawing once outfits arrive, Narvis serif greeting, context input (Pixel Fog voice/prompt bar) and 5 inline-editable style directions (Mode 1) → streaming tall gallery-plate outfit cards with a left vertical garment color-story swatch rail, swipeable stack/try-on, hairline `−50 / +50` horizon slider, and instant inline *"Got time to talk?"* strip (Mode 2), with semi-traditional **Freeform Cat** docked alongside.
 5. **Profile onboarding chat:** semi-traditional conversational setup with Narvis on the left, live inline-editable **Profile Card** (build, daily contexts, anti-goals) and full-body reference photo slot on the right.
 
 ---

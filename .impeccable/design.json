@@ -1,0 +1,385 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-15T03:46:12+00:00",
+  "title": "Design System: N (working name)",
+  "extensions": {
+    "colorMeta": {
+      "paper-ground": {
+        "role": "neutral",
+        "displayName": "Rag Paper",
+        "canonical": "#f4eae2",
+        "tonalRamp": [
+          "oklch(15% 0.008 61)",
+          "oklch(26% 0.011 61)",
+          "oklch(37% 0.015 61)",
+          "oklch(48% 0.015 61)",
+          "oklch(61% 0.015 61)",
+          "oklch(73% 0.014 61)",
+          "oklch(85% 0.011 61)",
+          "oklch(95% 0.006 61)"
+        ]
+      },
+      "paper-garment": {
+        "role": "neutral",
+        "displayName": "Alabaster",
+        "canonical": "#f7f1eb",
+        "tonalRamp": [
+          "oklch(15% 0.006 68)",
+          "oklch(26% 0.008 68)",
+          "oklch(37% 0.010 68)",
+          "oklch(48% 0.010 68)",
+          "oklch(61% 0.010 68)",
+          "oklch(73% 0.009 68)",
+          "oklch(85% 0.007 68)",
+          "oklch(95% 0.004 68)"
+        ]
+      },
+      "mist-peach": {
+        "role": "secondary",
+        "displayName": "Peach Mist",
+        "canonical": "#ebc8b8",
+        "tonalRamp": [
+          "oklch(15% 0.025 46)",
+          "oklch(26% 0.034 46)",
+          "oklch(37% 0.043 46)",
+          "oklch(48% 0.045 46)",
+          "oklch(61% 0.045 46)",
+          "oklch(73% 0.041 46)",
+          "oklch(85% 0.032 46)",
+          "oklch(95% 0.018 46)"
+        ]
+      },
+      "mist-mauve": {
+        "role": "tertiary",
+        "displayName": "Mauve Mist",
+        "canonical": "#c8b7be",
+        "tonalRamp": [
+          "oklch(15% 0.012 351)",
+          "oklch(26% 0.016 351)",
+          "oklch(37% 0.020 351)",
+          "oklch(48% 0.022 351)",
+          "oklch(61% 0.022 351)",
+          "oklch(73% 0.019 351)",
+          "oklch(85% 0.015 351)",
+          "oklch(95% 0.009 351)"
+        ]
+      },
+      "mist-slate": {
+        "role": "tertiary",
+        "displayName": "Slate Mist",
+        "canonical": "#7989a7",
+        "tonalRamp": [
+          "oklch(15% 0.027 263)",
+          "oklch(26% 0.037 263)",
+          "oklch(37% 0.047 263)",
+          "oklch(48% 0.049 263)",
+          "oklch(61% 0.049 263)",
+          "oklch(73% 0.044 263)",
+          "oklch(85% 0.034 263)",
+          "oklch(95% 0.020 263)"
+        ]
+      },
+      "ink-slate": {
+        "role": "primary",
+        "displayName": "Slate Ink",
+        "canonical": "#3f507b",
+        "tonalRamp": [
+          "oklch(15% 0.041 267)",
+          "oklch(26% 0.056 267)",
+          "oklch(37% 0.071 267)",
+          "oklch(48% 0.075 267)",
+          "oklch(61% 0.075 267)",
+          "oklch(73% 0.067 267)",
+          "oklch(85% 0.052 267)",
+          "oklch(95% 0.030 267)"
+        ]
+      },
+      "ink-primary": {
+        "role": "primary",
+        "displayName": "Night Ink",
+        "canonical": "#1f2633",
+        "tonalRamp": [
+          "oklch(15% 0.015 263)",
+          "oklch(26% 0.020 263)",
+          "oklch(37% 0.025 263)",
+          "oklch(48% 0.026 263)",
+          "oklch(61% 0.026 263)",
+          "oklch(73% 0.024 263)",
+          "oklch(85% 0.018 263)",
+          "oklch(95% 0.011 263)"
+        ]
+      },
+      "ink-muted": {
+        "role": "neutral",
+        "displayName": "Muted Ink",
+        "canonical": "#5c6270",
+        "tonalRamp": [
+          "oklch(15% 0.013 267)",
+          "oklch(26% 0.018 267)",
+          "oklch(37% 0.022 267)",
+          "oklch(48% 0.024 267)",
+          "oklch(61% 0.024 267)",
+          "oklch(73% 0.021 267)",
+          "oklch(85% 0.016 267)",
+          "oklch(95% 0.009 267)"
+        ]
+      },
+      "hairline": {
+        "role": "neutral",
+        "displayName": "Hairline",
+        "canonical": "rgba(63, 80, 123, 0.14)",
+        "tonalRamp": [
+          "oklch(15% 0.041 267)",
+          "oklch(26% 0.056 267)",
+          "oklch(37% 0.071 267)",
+          "oklch(48% 0.075 267)",
+          "oklch(61% 0.075 267)",
+          "oklch(73% 0.067 267)",
+          "oklch(85% 0.052 267)",
+          "oklch(95% 0.030 267)"
+        ]
+      },
+      "hairline-strong": {
+        "role": "neutral",
+        "displayName": "Strong Hairline",
+        "canonical": "rgba(63, 80, 123, 0.28)",
+        "tonalRamp": [
+          "oklch(15% 0.041 267)",
+          "oklch(26% 0.056 267)",
+          "oklch(37% 0.071 267)",
+          "oklch(48% 0.075 267)",
+          "oklch(61% 0.075 267)",
+          "oklch(73% 0.067 267)",
+          "oklch(85% 0.052 267)",
+          "oklch(95% 0.030 267)"
+        ]
+      },
+      "rating-warm": {
+        "role": "secondary",
+        "displayName": "Warm End",
+        "canonical": "#dd9a7d",
+        "tonalRamp": [
+          "oklch(15% 0.050 44)",
+          "oklch(26% 0.068 44)",
+          "oklch(37% 0.086 44)",
+          "oklch(48% 0.090 44)",
+          "oklch(61% 0.090 44)",
+          "oklch(73% 0.081 44)",
+          "oklch(85% 0.063 44)",
+          "oklch(95% 0.036 44)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Quiet Room welcome."
+      },
+      "greeting": {
+        "displayName": "Greeting",
+        "purpose": "The line in the painted sky."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Screen and section titles."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Directions, cards, panel headings."
+      },
+      "voice": {
+        "displayName": "Voice",
+        "purpose": "Narvis lines, notes, spec values."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Descriptions and help text."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Field names."
+      },
+      "numeric": {
+        "displayName": "Numeric",
+        "purpose": "Figures only."
+      }
+    },
+    "shadows": [
+      {
+        "name": "sheet",
+        "value": "0 1px 2px rgba(63,60,80,0.07), 0 14px 34px -18px rgba(63,60,90,0.28)",
+        "purpose": "Alabaster sheets."
+      },
+      {
+        "name": "bead",
+        "value": "0 1px 4px rgba(31,38,51,0.18)",
+        "purpose": "Rating thumb."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease-out-soft",
+        "value": "cubic-bezier(0.23, 1, 0.32, 1)",
+        "purpose": "Presses and flips (140 to 180ms)."
+      },
+      {
+        "name": "paint-drain",
+        "value": "1100ms cubic-bezier(0.45, 0, 0.2, 1)",
+        "purpose": "Painting fades out after the greeting."
+      },
+      {
+        "name": "sheet-in",
+        "value": "320ms cubic-bezier(0.32, 0.72, 0, 1)",
+        "purpose": "Item drawer; exit 140ms."
+      },
+      {
+        "name": "mark-slide",
+        "value": "spring, duration 0.3s, bounce 0",
+        "purpose": "Contour mark between tabs."
+      },
+      {
+        "name": "mist-drift",
+        "value": "90s and 130s ease-in-out infinite alternate",
+        "purpose": "Mist banks; paused while a field has focus."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "md",
+        "value": "768px"
+      },
+      {
+        "name": "lg",
+        "value": "1024px"
+      },
+      {
+        "name": "xl",
+        "value": "1280px"
+      },
+      {
+        "name": "cards-3 (container)",
+        "value": "880px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Ink Button",
+      "kind": "button",
+      "description": "The one forward action of a screen.",
+      "html": "<button class=\"ds-btn ds-ink\">Build outfits</button>",
+      "css": ":host{--paper-ground:#f4eae2;--paper-garment:#f7f1eb;--mist-peach:#ebc8b8;--ink-slate:#3f507b;--ink-primary:#1f2633;--ink-muted:#5c6270;--hairline:rgba(63,80,123,.14);--hairline-strong:rgba(63,80,123,.28)}.ds-btn{font-family:Inter,system-ui,sans-serif;display:inline-flex;align-items:center;gap:8px;border-radius:999px;font-weight:500;cursor:pointer;transition:transform 140ms cubic-bezier(.23,1,.32,1),background-color 160ms ease,border-color 160ms ease}.ds-btn:active{transform:scale(.97)}.ds-btn:disabled{opacity:.45;transform:none;cursor:default}.ds-btn:focus-visible{outline:1.5px solid #3f507b;outline-offset:2px}.ds-ink{background:#1f2633;color:#f7f1eb;border:0;padding:10px 20px;font-size:13px}.ds-ink:not(:disabled):hover{background:#3f507b}",
+      "refersTo": "button-ink"
+    },
+    {
+      "name": "Line Button",
+      "kind": "button",
+      "description": "Secondary actions and answer chips.",
+      "html": "<button class=\"ds-btn ds-line\">Back to outfits</button>",
+      "css": ":host{--paper-ground:#f4eae2;--paper-garment:#f7f1eb;--mist-peach:#ebc8b8;--ink-slate:#3f507b;--ink-primary:#1f2633;--ink-muted:#5c6270;--hairline:rgba(63,80,123,.14);--hairline-strong:rgba(63,80,123,.28)}.ds-btn{font-family:Inter,system-ui,sans-serif;display:inline-flex;align-items:center;gap:8px;border-radius:999px;font-weight:500;cursor:pointer;transition:transform 140ms cubic-bezier(.23,1,.32,1),background-color 160ms ease,border-color 160ms ease}.ds-btn:active{transform:scale(.97)}.ds-btn:disabled{opacity:.45;transform:none;cursor:default}.ds-btn:focus-visible{outline:1.5px solid #3f507b;outline-offset:2px}.ds-line{background:transparent;color:#1f2633;border:1px solid rgba(63,80,123,.28);padding:7px 14px;font-size:12.5px}.ds-line:not(:disabled):hover{border-color:#3f507b;background:rgba(235,200,184,.28)}",
+      "refersTo": "button-line"
+    },
+    {
+      "name": "Contour Stroke",
+      "kind": "custom",
+      "description": "Divider, shelf and section mark.",
+      "html": "<div class=\"ds-rule\"><svg class=\"ds-contour\" aria-hidden=\"true\" viewBox=\"0 0 1000 20\" preserveAspectRatio=\"none\" style=\"display:block;width:100%;height:20px\"><path d=\"M0 6C90 2 170 2 260 5S430 10 520 6S700 1 800 5S940 9 1000 5\" transform=\"translate(0 0)\" fill=\"none\" stroke=\"#3f507b\" stroke-opacity=\"0.28\" vector-effect=\"non-scaling-stroke\"/><path d=\"M0 6C90 2 170 2 260 5S430 10 520 6S700 1 800 5S940 9 1000 5\" transform=\"translate(0 4)\" fill=\"none\" stroke=\"#3f507b\" stroke-opacity=\"0.19\" vector-effect=\"non-scaling-stroke\"/><path d=\"M0 6C90 2 170 2 260 5S430 10 520 6S700 1 800 5S940 9 1000 5\" transform=\"translate(0 8)\" fill=\"none\" stroke=\"#3f507b\" stroke-opacity=\"0.10\" vector-effect=\"non-scaling-stroke\"/></svg></div>",
+      "css": ":host{--paper-ground:#f4eae2;--paper-garment:#f7f1eb;--mist-peach:#ebc8b8;--ink-slate:#3f507b;--ink-primary:#1f2633;--ink-muted:#5c6270;--hairline:rgba(63,80,123,.14);--hairline-strong:rgba(63,80,123,.28)}.ds-rule{width:100%;min-width:220px}"
+    },
+    {
+      "name": "Navigation Item",
+      "kind": "nav",
+      "description": "Current destination marked by a two-line contour.",
+      "html": "<nav class=\"ds-nav\"><a href=\"#\" aria-current=\"page\">Daily Brief<svg class=\"ds-contour\" aria-hidden=\"true\" viewBox=\"0 0 1000 16\" preserveAspectRatio=\"none\" style=\"display:block;width:100%;height:16px\"><path d=\"M0 5C70 8 150 9 240 6S420 2 510 5S690 10 790 6S930 2 1000 6\" transform=\"translate(0 0)\" fill=\"none\" stroke=\"#3f507b\" stroke-opacity=\"0.28\" vector-effect=\"non-scaling-stroke\"/><path d=\"M0 5C70 8 150 9 240 6S420 2 510 5S690 10 790 6S930 2 1000 6\" transform=\"translate(0 4)\" fill=\"none\" stroke=\"#3f507b\" stroke-opacity=\"0.19\" vector-effect=\"non-scaling-stroke\"/></svg></a><a href=\"#\">Profile</a></nav>",
+      "css": ":host{--paper-ground:#f4eae2;--paper-garment:#f7f1eb;--mist-peach:#ebc8b8;--ink-slate:#3f507b;--ink-primary:#1f2633;--ink-muted:#5c6270;--hairline:rgba(63,80,123,.14);--hairline-strong:rgba(63,80,123,.28)}.ds-nav{font-family:Inter,system-ui,sans-serif;display:flex;gap:4px;align-items:flex-start;font-size:13px}.ds-nav a{padding:8px 12px;text-decoration:none;color:rgba(31,38,51,.65)}.ds-nav a:hover,.ds-nav a[aria-current]{color:#1f2633}.ds-nav a:focus-visible{outline:1.5px solid #3f507b;outline-offset:2px}"
+    },
+    {
+      "name": "Garment Sheet",
+      "kind": "card",
+      "description": "Lifted alabaster for clothes; no border.",
+      "html": "<article class=\"ds-sheet\"><h3>Long shelter</h3><svg class=\"ds-contour\" aria-hidden=\"true\" viewBox=\"0 0 1000 16\" preserveAspectRatio=\"none\" style=\"display:block;width:100%;height:16px\"><path d=\"M0 6C90 2 170 2 260 5S430 10 520 6S700 1 800 5S940 9 1000 5\" transform=\"translate(0 0)\" fill=\"none\" stroke=\"#3f507b\" stroke-opacity=\"0.28\" vector-effect=\"non-scaling-stroke\"/><path d=\"M0 6C90 2 170 2 260 5S430 10 520 6S700 1 800 5S940 9 1000 5\" transform=\"translate(0 4)\" fill=\"none\" stroke=\"#3f507b\" stroke-opacity=\"0.19\" vector-effect=\"non-scaling-stroke\"/></svg><p>Knee length keeps your thighs dry on a long walk.</p></article>",
+      "css": ":host{--paper-ground:#f4eae2;--paper-garment:#f7f1eb;--mist-peach:#ebc8b8;--ink-slate:#3f507b;--ink-primary:#1f2633;--ink-muted:#5c6270;--hairline:rgba(63,80,123,.14);--hairline-strong:rgba(63,80,123,.28)}.ds-sheet{width:260px;padding:14px 16px;background:#f7f1eb;border-radius:3px;color:#1f2633;box-shadow:0 1px 2px rgba(63,60,80,.07),0 14px 34px -18px rgba(63,60,90,.28)}.ds-sheet h3{font-family:Newsreader,Georgia,serif;font-weight:400;font-size:19px;margin:0 0 8px}.ds-sheet p{font-family:Newsreader,Georgia,serif;font-size:14.5px;line-height:1.42;margin:8px 0 0}",
+      "refersTo": "sheet"
+    },
+    {
+      "name": "Voice Bar",
+      "kind": "input",
+      "description": "Free-text and dictation prompt.",
+      "html": "<div class=\"ds-voice\"><textarea rows=\"2\" aria-label=\"Anything about today?\" placeholder=\"Anything about today?\"></textarea><button aria-label=\"Send\"><svg viewBox=\"0 0 24 24\" width=\"16\" height=\"16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\"><path d=\"m5 12 7-7 7 7M12 19V5\"/></svg></button></div>",
+      "css": ":host{--paper-ground:#f4eae2;--paper-garment:#f7f1eb;--mist-peach:#ebc8b8;--ink-slate:#3f507b;--ink-primary:#1f2633;--ink-muted:#5c6270;--hairline:rgba(63,80,123,.14);--hairline-strong:rgba(63,80,123,.28)}.ds-voice{display:flex;gap:12px;align-items:flex-start;padding:14px 16px 36px;background:#f7f1eb;border:1px solid rgba(63,80,123,.28);border-radius:20px}.ds-voice:focus-within{border-color:#3f507b;box-shadow:0 0 0 1px #3f507b}.ds-voice textarea{font-family:Inter,system-ui,sans-serif;flex:1;font-size:13.5px;line-height:20px;background:transparent;border:0;outline:0;resize:none;color:#1f2633}.ds-voice button{width:36px;height:36px;border:0;border-radius:999px;background:#1f2633;color:#f7f1eb;display:grid;place-items:center;cursor:pointer}.ds-voice button:active{transform:scale(.95)}.ds-voice button:focus-visible{outline:1.5px solid #3f507b;outline-offset:2px}",
+      "refersTo": "voice-bar"
+    },
+    {
+      "name": "Inline Edit",
+      "kind": "input",
+      "description": "Text editable where it sits.",
+      "html": "<textarea class=\"ds-edit\" rows=\"1\" aria-label=\"Taste note line\">Looks worn, not styled.</textarea>",
+      "css": ":host{--paper-ground:#f4eae2;--paper-garment:#f7f1eb;--mist-peach:#ebc8b8;--ink-slate:#3f507b;--ink-primary:#1f2633;--ink-muted:#5c6270;--hairline:rgba(63,80,123,.14);--hairline-strong:rgba(63,80,123,.28)}.ds-edit{font-family:Newsreader,Georgia,serif;display:block;width:240px;font-size:15.5px;line-height:1.375;color:#1f2633;background:transparent;border:0;border-radius:3px;resize:none;outline:0;transition:background-color 150ms}.ds-edit:hover{background:rgba(235,200,184,.25)}.ds-edit:focus{background:rgba(235,200,184,.35)}"
+    },
+    {
+      "name": "Rating Horizon",
+      "kind": "input",
+      "description": "-50 to +50 verdict on an outfit.",
+      "html": "<div class=\"ds-rate\"><span>-50</span><input type=\"range\" min=\"-50\" max=\"50\" value=\"0\" aria-label=\"Rate outfit\"><span>+50</span><output>0</output></div>",
+      "css": ":host{--paper-ground:#f4eae2;--paper-garment:#f7f1eb;--mist-peach:#ebc8b8;--ink-slate:#3f507b;--ink-primary:#1f2633;--ink-muted:#5c6270;--hairline:rgba(63,80,123,.14);--hairline-strong:rgba(63,80,123,.28)}.ds-rate{font-family:'JetBrains Mono',ui-monospace,monospace;display:flex;align-items:center;gap:12px;font-size:10px;color:#5c6270;width:280px}.ds-rate output{font-size:13px;color:#1f2633}.ds-rate input{appearance:none;flex:1;height:24px;background:linear-gradient(90deg,#3f507b,#7989a7 30%,#c8b7be 50%,#e2ab92 80%,#dd9a7d) center/100% 1px no-repeat;cursor:pointer}.ds-rate input::-webkit-slider-thumb{appearance:none;width:16px;height:16px;border-radius:999px;border:1.5px solid #1f2633;background:#f7f1eb;box-shadow:0 1px 4px rgba(31,38,51,.18)}.ds-rate input:active::-webkit-slider-thumb{transform:scale(1.2)}.ds-rate input:focus-visible{outline:1.5px solid #3f507b;outline-offset:2px}"
+    },
+    {
+      "name": "Chat Exchange",
+      "kind": "custom",
+      "description": "Narvis is page text; only the user gets a bubble.",
+      "html": "<div class=\"ds-chat\"><p class=\"ds-them\">Point at one by number.</p><p class=\"ds-me\">Roast #4</p></div>",
+      "css": ":host{--paper-ground:#f4eae2;--paper-garment:#f7f1eb;--mist-peach:#ebc8b8;--ink-slate:#3f507b;--ink-primary:#1f2633;--ink-muted:#5c6270;--hairline:rgba(63,80,123,.14);--hairline-strong:rgba(63,80,123,.28)}.ds-chat{display:flex;flex-direction:column;gap:16px;width:260px;color:#1f2633}.ds-them{font-family:Newsreader,Georgia,serif;font-size:16px;line-height:1.45;margin:0}.ds-me{font-family:Inter,system-ui,sans-serif;align-self:flex-end;font-size:13px;margin:0;padding:8px 14px;background:rgba(235,200,184,.45);border-radius:16px 16px 4px 16px}",
+      "refersTo": "chat-bubble-mine"
+    }
+  ],
+  "narrative": {
+    "northStar": "One Landscape",
+    "overview": "**Creative North Star: \"One Landscape\"**\n\nA Fuji morning on rag paper. On the Daily Brief it is a full-window painting that greets you; once there is work to do the paint drains away and only its drawing remains, as a small ink horizon and as contour strokes that divide, shelve and mark. The clothes then lead.\n\nThe system refuses the dashboard of bordered cards. Structure comes from space, contour linework and a few sheets of warm alabaster lying on the paper. It is calm and daily, not a showpiece: movement is barely there.",
+    "keyCharacteristics": [
+      "Warm paper, slate ink, no saturated accent; the garments supply the colour.",
+      "A wavy contour stroke where another system would draw a rule or a box.",
+      "Serif speaks, sans operates, mono counts.",
+      "Things dissolve into ink-mist and condense out of it."
+    ],
+    "rules": [
+      {
+        "name": "The Paint Stays in the Painting Rule",
+        "body": "Painted colour belongs to the greeting. Everywhere else the landscape is slate linework on paper.",
+        "section": "colors"
+      },
+      {
+        "name": "The Truthful Fabric Rule",
+        "body": "Garments sit on clean Alabaster; grain, tint and gradient never go over them.",
+        "section": "colors"
+      },
+      {
+        "name": "The Three Voices Rule",
+        "body": "Newsreader is what is said or named, Inter is what is operated, JetBrains Mono is for figures.",
+        "section": "typography"
+      },
+      {
+        "name": "The Lifted, Not Boxed Rule",
+        "body": "A sheet has no border. It exists to hold clothes or take input; text regions sit directly on the paper.",
+        "section": "elevation"
+      },
+      {
+        "name": "The Contour, Not Rule Rule",
+        "body": "Dividers, shelves, section marks, drop zones and the active-tab underline are contour strokes, not straight rules or boxes. Vary the seed between neighbours.",
+        "section": "shapes"
+      }
+    ],
+    "dos": [
+      "**Do** separate with a contour stroke or space.",
+      "**Do** keep garments on Alabaster with their true colours beside them.",
+      "**Do** keep text in the painting on open sky or pale water.",
+      "**Do** hold body text at 4.5:1 or better and respect reduced motion."
+    ],
+    "donts": [
+      "**Don't** make a dashboard of bordered cards.",
+      "**Don't** run linework behind words.",
+      "**Don't** give Narvis an avatar or a chatbot icon.",
+      "**Don't** add movement while the user is typing or rating.",
+      "**Don't** set prose or status sentences in the numeric font."
+    ]
+  }
+}

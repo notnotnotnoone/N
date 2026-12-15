@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react'
 import { FogVeil } from '../fog/FogVeil'
 import { PixelFogInput } from '../fog/PixelFogInput'
 import { CHAT_PHRASE } from '../mock/narvis'
+import { Contour } from './Contour'
 
 export interface Message {
   mine: boolean
@@ -27,8 +28,9 @@ export function FreeformCat({ messages, chips, thinking, draft, onDraft, onSend,
   }, [messages, thinking])
 
   return (
-    <aside aria-label="Freeform Cat" className={`flex min-h-0 flex-col border border-hairline bg-paper-ground ${className ?? ''}`}>
-      <h2 className="border-b border-hairline px-5 py-3 text-[12px] font-medium text-ink-muted">Freeform Cat</h2>
+    <aside aria-label="Freeform Cat" className={`flex min-h-0 flex-col ${className ?? ''}`}>
+      <h2 className="voice px-5 pt-3 text-[18px]">Freeform Cat</h2>
+      <Contour lines={3} seed={2} className="px-5" />
 
       <div ref={scroller} className="min-h-0 flex-1 overflow-y-auto px-5 py-4" aria-live="polite">
         <div className="flex flex-col gap-4">
@@ -51,7 +53,8 @@ export function FreeformCat({ messages, chips, thinking, draft, onDraft, onSend,
         </div>
       </div>
 
-      <div className="border-t border-hairline p-3">
+      <div className="px-3 pt-3">
+        <Contour seed={3} className="mb-2" />
         <div className="mb-2 flex flex-wrap gap-1.5">
           {chips.map((chip) => (
             <button key={chip} type="button" disabled={thinking} onClick={() => onSend(chip)} className="btn-line !px-2.5 !py-1 !text-[11.5px] !font-normal">

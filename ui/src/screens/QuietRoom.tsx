@@ -2,11 +2,11 @@ import { useState } from 'react'
 import { LayoutGroup, motion } from 'motion/react'
 import { ArrowRight, Plus } from 'lucide-react'
 import { useStore } from '../lib/store'
-import { ContourHorizon } from '../fog/ContourHorizon'
+import { Contour } from '../components/Contour'
 import { Garment } from '../components/Garment'
+import { Horizon } from '../fog/Landscape'
 import { TasteNotePanel } from '../components/TasteNotePanel'
 import { CATEGORIES, type Category } from '../mock/closet'
-import { WEATHER } from '../mock/narvis'
 
 export function QuietRoom() {
   const { items, today, go, openItem } = useStore()
@@ -16,25 +16,23 @@ export function QuietRoom() {
 
   return (
     <div className="mx-auto max-w-[1360px] px-8 pb-16">
-      <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_340px]">
-        {/* The window: a painted morning, and the one thing to do. */}
-        <section className="relative h-[400px] overflow-hidden border border-hairline">
-          <ContourHorizon peak={0.72} className="absolute inset-0 h-full w-full" />
-          <div className="relative max-w-[500px] p-10">
-            <p className="num text-[11px] text-ink-slate">{WEATHER}</p>
-            <h1 className="voice mt-3 text-[44px] leading-[1.08] tracking-[-0.01em] text-balance">
-              Good morning. The room is ready.
-            </h1>
-            <p className="voice mt-3 max-w-[360px] text-[17px] leading-snug text-ink-primary/75 italic">
-              {today ? `You’re wearing “${today.title}”. I approve, quietly.` : 'You have sixteen minutes and no plan. I have one.'}
-            </p>
-            <button type="button" onClick={() => go('brief')} className="btn-ink mt-7">
-              Start Daily Brief <ArrowRight className="size-4" strokeWidth={1.4} />
-            </button>
-          </div>
+      <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_340px]">
+        {/* No frame: the greeting sits straight on the drawn mountain. */}
+        <section className="relative flex min-h-[380px] flex-col pt-14">
+          <Horizon className="pointer-events-none absolute right-0 bottom-8 hidden h-[170px] w-[400px] xl:block" />
+          <h1 className="voice max-w-[520px] text-[48px] leading-[1.08] tracking-[-0.015em] text-balance">
+            Good morning. The room is ready.
+          </h1>
+          <Contour lines={3} seed={2} className="mt-4 !w-[260px]" />
+          <p className="voice mt-3 max-w-[380px] text-[18px] leading-snug text-ink-primary/75 italic">
+            {today ? `You’re wearing “${today.title}”. I approve, quietly.` : 'You have sixteen minutes and no plan. I have one.'}
+          </p>
+          <button type="button" onClick={() => go('brief')} className="btn-ink mt-7 self-start">
+            Start Daily Brief <ArrowRight className="size-4" strokeWidth={1.4} />
+          </button>
 
           {todays && todays.length > 0 && (
-            <div className="absolute right-5 bottom-5 flex items-end gap-1 border border-hairline bg-paper-garment px-3 pt-2 pb-3">
+            <div className="sheet mt-6 flex items-end gap-2 self-start px-4 pt-2 pb-2">
               {todays.map((item) => (
                 <button key={item.id} type="button" onClick={() => openItem(item.id)} aria-label={item.label}>
                   <Garment item={item} decorative className="h-16 w-14" />
@@ -44,10 +42,10 @@ export function QuietRoom() {
           )}
         </section>
 
-        <TasteNotePanel className="h-[400px]" />
+        <TasteNotePanel className="h-[380px]" />
       </div>
 
-      <section className="mt-12">
+      <section className="mt-10">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <h2 className="voice text-[30px] leading-none">
             Closet <span className="num ml-1 align-middle text-[12px] text-ink-muted">{shown.length}</span>
@@ -64,35 +62,29 @@ export function QuietRoom() {
                 >
                   {c}
                   {filter === c && (
-                    <motion.span
-                      layoutId="filter-mark"
-                      transition={{ type: 'spring', duration: 0.3, bounce: 0 }}
-                      className="absolute right-3 bottom-0.5 left-3 h-px bg-ink-slate"
-                    />
+                    <motion.span layoutId="filter-mark" transition={{ type: 'spring', duration: 0.3, bounce: 0 }} className="absolute right-2 -bottom-0.5 left-2">
+                      <Contour lines={2} seed={3} />
+                    </motion.span>
                   )}
                 </button>
               ))}
             </LayoutGroup>
-            <button type="button" onClick={() => go('intake')} className="btn-line ml-3">
+            <button type="button" onClick={() => go('intake')} className="btn-line ml-3 bg-paper-garment">
               <Plus className="size-3.5" strokeWidth={1.4} /> Add pieces
             </button>
           </div>
         </div>
 
-        {/* Cells draw their own right and bottom hairline, so a short last row stays clean. */}
-        <ul className="mt-5 grid grid-cols-[repeat(auto-fill,minmax(196px,1fr))] border-t border-l border-hairline">
-          {shown.map((item) => (
-            <li key={item.id} className="border-r border-b border-hairline bg-paper-garment">
-              <button type="button" onClick={() => openItem(item.id)} className="group block w-full px-4 pt-6 pb-4 text-left">
+        {/* One sheet of alabaster; each garment rests on its own contour. */}
+        <ul className="sheet mt-4 grid grid-cols-[repeat(auto-fill,minmax(196px,1fr))] px-2 py-3">
+          {shown.map((item, i) => (
+            <li key={item.id}>
+              <button type="button" onClick={() => openItem(item.id)} className="group block w-full px-3 pt-5 pb-4 text-left">
                 <span className="block h-[172px]">
-                  <Garment
-                    item={item}
-                    shadow
-                    decorative
-                    className="h-full w-full transition-transform duration-200 ease-out group-hover:-translate-y-1"
-                  />
+                  <Garment item={item} shadow decorative className="h-full w-full transition-transform duration-200 ease-out group-hover:-translate-y-1.5" />
                 </span>
-                <span className="mt-4 block text-[13px] leading-snug">{item.label}</span>
+                <Contour seed={i} lines={2} className="mt-1 transition-opacity group-hover:opacity-100" />
+                <span className="mt-1.5 block text-[13px] leading-snug">{item.label}</span>
                 <span className="mt-0.5 flex items-center gap-1.5 text-[11.5px] text-ink-muted">
                   <span className="size-2 rounded-full border border-hairline" style={{ background: item.color }} />
                   {item.colorName}
@@ -100,11 +92,11 @@ export function QuietRoom() {
               </button>
             </li>
           ))}
-          <li className="border-r border-b border-hairline">
+          <li>
             <button
               type="button"
               onClick={() => go('intake')}
-              className="grid h-full min-h-[246px] w-full place-items-center text-[12.5px] text-ink-muted transition-colors hover:bg-mist-peach/20 hover:text-ink-primary"
+              className="grid h-full min-h-[246px] w-full place-items-center text-[12.5px] text-ink-muted hover:text-ink-primary"
             >
               <span className="flex flex-col items-center gap-2">
                 <Plus className="size-5" strokeWidth={1} />
