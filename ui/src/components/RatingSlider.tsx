@@ -48,7 +48,10 @@ export function RatingSlider({ label, onTalk }: { label: string; onTalk: (score:
           />
         </div>
         <span className="num text-[10px] text-ink-muted">+50</span>
-        <output className="num w-8 text-right text-[13px] font-medium">{signed(score)}</output>
+        <output
+          className="num w-8 text-right text-[13px] font-medium"
+          style={{ color: score < 0 ? 'var(--ink-slate)' : score > 0 ? 'var(--ink-warm)' : undefined }}
+        >{signed(score)}</output>
       </div>
 
       <div className="flex h-8 items-center justify-between gap-2 text-[12px]" aria-live="polite">

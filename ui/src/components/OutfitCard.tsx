@@ -76,7 +76,7 @@ export function OutfitCard({ index, total, outfit, pieces, view, onView, onAsk, 
               role="tab"
               aria-selected={view === v}
               onClick={() => onView(v)}
-              className={`relative px-2 py-1 text-[11.5px] ${view === v ? 'text-ink-primary' : 'text-ink-muted hover:text-ink-primary'}`}
+              className={`relative px-2 py-1 text-[11.5px] ${view === v ? 'font-medium text-ink-slate' :'text-ink-muted hover:text-ink-primary'}`}
             >
               {v === 'pieces' ? 'Pieces' : 'On you'}
               {view === v && <Contour lines={2} seed={1} className="absolute inset-x-1 -bottom-1.5 !w-[calc(100%-0.5rem)]" />}

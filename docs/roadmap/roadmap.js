@@ -4,7 +4,7 @@ window.ROADMAP_DATA = {
   "now": "Locking in the real name and building V0 (the 100% mock-data aesthetic sandbox)",
   "prd": "docs/SPEC.md",
   "repo": "https://github.com/notnotnotnoone/N",
-  "updated": "2026-12-14",
+  "updated": "2026-12-15",
   "activeRelease": "0.1.0",
   "highways": [
     {
@@ -649,6 +649,10 @@ window.ROADMAP_DATA = {
     }
   ],
   "log": [
+    {
+      "date": "2026-12-15",
+      "text": "Added colour to the settled screens: dawn-to-dusk page ground, slate-ink actions and current-nav state, warm column fade, signed rating score colour."
+    },
     {
       "date": "2026-12-14",
       "text": "Committed the V0 critique look fixes: backdrop fades under text columns (creator kept the hidden peak), real wear button, Intake shelf and chat dock restyle, matching inputs, contrast and focus fixes."

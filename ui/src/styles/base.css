@@ -2,8 +2,11 @@
 @import "./tokens.css";
 
 @layer base {
+  /* Dawn at the top of the paper, cool mist at the foot; the ground stays rag paper. */
   html {
     background-color: var(--paper-ground);
+    background-image: linear-gradient(180deg, var(--dawn) 0%, var(--paper-ground) 46%, var(--dusk) 100%);
+    background-attachment: fixed;
   }
 
   /* body stays clear so the landscape behind it shows. */
@@ -66,7 +69,7 @@
     align-items: center;
     gap: 0.5rem;
     border-radius: 999px;
-    background: var(--ink-primary);
+    background: var(--ink-slate);
     color: var(--paper-garment);
     padding: 0.625rem 1.25rem;
     font-size: 13px;
@@ -106,7 +109,7 @@
 
   @media (hover: hover) and (pointer: fine) {
     .btn-ink:not(:disabled):hover {
-      background: var(--ink-slate);
+      background: var(--ink-primary);
     }
 
     .btn-line:not(:disabled):hover {
@@ -234,7 +237,7 @@
   transition: opacity 1100ms cubic-bezier(0.45, 0, 0.2, 1);
 }
 .faint {
-  opacity: 0.34;
+  opacity: 0.46;
 }
 [data-painted="true"] .faint,
 [data-painted="false"] .paint {
@@ -249,7 +252,7 @@
   background: linear-gradient(
     to right,
     transparent calc(var(--edge) - 540px),
-    rgba(244, 234, 226, 0.9) calc(var(--edge) - 430px)
+    rgba(248, 230, 218, 0.92) calc(var(--edge) - 430px)
   );
   opacity: 0;
   transition: opacity 600ms ease;

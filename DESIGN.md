@@ -120,6 +120,9 @@ Cool slate ink on warm morning paper, with peach held back for the user's own ma
 ### Secondary
 - **Peach Mist** (#ebc8b8): selection, the user's chat bubbles (45%), inline-edit hover and focus, line-button hover, drop-target wash.
 - **Warm End** (#dd9a7d): only the positive side of the rating horizon.
+- **Warm Ink** (#9a4f33): the positive score numeral, the readable twin of Warm End (5.3:1 on Alabaster). The negative score takes Slate Ink.
+- **Dawn** (#f6d8c8) and **Dusk** (#dfe2ec): the page ground grades from Dawn at the top through Rag Paper to Dusk at the foot, like the sky of the painting. Atmosphere only; garments and sheets stay on clean Alabaster. The right-hand column fade is tinted a warm peach to match.
+- **Slate Ink as action:** the filled button, the current nav item, closet filter and card tab are Slate Ink (the nav, filter and tab also go medium weight). Filled-button hover deepens to Night Ink.
 
 ### Tertiary
 - **Mauve Mist** (#c8b7be) and **Slate Mist** (#7989a7): fog grains, the rating gradient, the far ridge, the intake sorting tray.
@@ -196,7 +199,7 @@ The signature form is the **contour stroke**: four hand-drawn-feeling paths, str
 
 ### Buttons
 Quiet pills that give slightly when pressed (scale 0.97, 140ms).
-- **Ink** (filled): the one forward action of a screen. Hover turns Slate Ink.
+- **Ink** (filled, Slate Ink): the one forward action of a screen. Hover deepens to Night Ink.
 - **Line** (hairline-strong border): secondary actions, answer chips and "Wear this today". Hover takes a slate border and peach wash. Once chosen, the wear button fills with ink and takes a check; the other cards' wear buttons mute.
 - **Suggestion line:** in the chat dock, suggestions are italic voice lines in Slate Ink, each under its own contour, never a cloud of pills.
 - **Text:** Slate Ink with a thin Lucide plus, for adding and asking.

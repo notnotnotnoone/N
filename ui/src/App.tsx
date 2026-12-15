@@ -78,7 +78,7 @@ export function App() {
                   key={s.view}
                   href={`#/${s.view}`}
                   aria-current={view === s.view ? 'page' : undefined}
-                  className={`relative px-3 py-2 text-[13px] ${view === s.view ? 'text-ink-primary' : 'text-ink-primary/80 hover:text-ink-primary'}`}
+                  className={`relative px-3 py-2 text-[13px] ${view === s.view ? 'font-medium text-ink-slate' :'text-ink-primary/80 hover:text-ink-primary'}`}
                 >
                   {s.name}
                   {view === s.view && (

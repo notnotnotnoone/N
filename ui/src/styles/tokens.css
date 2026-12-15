@@ -8,6 +8,9 @@
   --ink-slate: #3f507b;
   --ink-primary: #1f2633;
   --ink-muted: #5c6270;
+  --ink-warm: #9a4f33;
+  --dawn: #f6d8c8;
+  --dusk: #dfe2ec;
   --hairline: rgba(63, 80, 123, 0.14);
   --hairline-strong: rgba(63, 80, 123, 0.28);
 }

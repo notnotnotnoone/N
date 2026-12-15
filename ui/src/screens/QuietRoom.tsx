@@ -56,7 +56,7 @@ export function QuietRoom() {
                   type="button"
                   aria-pressed={filter === c}
                   onClick={() => setFilter(c)}
-                  className={`relative px-3 py-2 text-[12.5px] ${filter === c ? 'text-ink-primary' : 'text-ink-muted hover:text-ink-primary'}`}
+                  className={`relative px-3 py-2 text-[12.5px] ${filter === c ? 'font-medium text-ink-slate' :'text-ink-muted hover:text-ink-primary'}`}
                 >
                   {c}
                   {filter === c && (
