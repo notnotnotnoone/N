@@ -634,6 +634,10 @@ window.ROADMAP_DATA = {
   "log": [
     {
       "date": "2026-12-14",
+      "text": "Aligned the faint backdrop with the Daily Brief painting and raised the mountain."
+    },
+    {
+      "date": "2026-12-14",
       "text": "Made the drawn landscape a faint full-window backdrop instead of placed copies."
     },
     {

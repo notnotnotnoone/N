@@ -1,4 +1,4 @@
-import { useId } from 'react'
+import { useEffect, useId, useState } from 'react'
 
 /**
  * One landscape, two states, always behind the app. Painted while Narvis greets
@@ -37,7 +37,7 @@ const SNOW =
 /** The waterline wanders a little; a ruled edge would give the paint away. */
 const SHORE = [553, 548, 556, 550, 557, 549, 554, 547, 556, 551, 555, 548, 552]
 
-const FLANK = 'M1052 262C1086 318 1170 420 1330 482L1120 520C1108 420 1084 330 1052 262Z'
+const FLANK = 'M1052 262C1086 318 1170 420 1330 482L1360 580L1130 580C1116 440 1084 330 1052 262Z'
 const BIRDS = 'M610 214q7-7 13 0q6-7 13 0M656 196q5-5 10 0q5-5 10 0M636 240q4-4 8 0q4-4 8 0'
 const CLOUDS = [
   { d: 'M690 112C750 104 786 112 830 106C876 101 930 108 988 100C944 112 902 110 868 117C820 124 748 112 690 112Z', o: 0.6 },
@@ -57,6 +57,26 @@ const SLOPES = [
   'M1092 300C1116 372 1160 440 1222 494',
   'M1120 292C1164 366 1234 436 1330 488',
 ]
+
+/**
+ * How far the cone is raised above its drawn position. Wide, short windows crop
+ * the top of the frame, so there the cone alone settles lower and its peak stays
+ * clear of the header. Shared by both states so they always line up.
+ */
+function useLift() {
+  const read = () => {
+    const scale = Math.max(window.innerWidth / W, window.innerHeight / 900)
+    const cropped = Math.max(0, (900 * scale - window.innerHeight) / 2)
+    return Math.round(Math.max(-40, (72 + cropped) / scale - 166))
+  }
+  const [lift, setLift] = useState(read)
+  useEffect(() => {
+    const onResize = () => setLift(read())
+    window.addEventListener('resize', onResize)
+    return () => window.removeEventListener('resize', onResize)
+  }, [])
+  return `translate(0 ${lift})`
+}
 
 /** Little conifers standing along the near ridge. */
 const TREES = Array.from({ length: 150 }, (_, i) => {
@@ -86,7 +106,7 @@ const RIPPLES = Array.from({ length: 70 }, (_, i) => {
  * The same scene as ink and wash, for when the colour has drained away. Same
  * geometry as the painting; strokes get lighter with distance.
  */
-function Drawing({ className }: { className?: string }) {
+function Drawing({ lift, className }: { lift: string; className?: string }) {
   const id = useId()
   const u = (name: string) => `url(#${id}${name})`
   const ink = '#3f507b'
@@ -100,9 +120,9 @@ function Drawing({ className }: { className?: string }) {
   ]
 
   return (
-    <svg aria-hidden viewBox="0 90 1440 540" preserveAspectRatio="xMidYMax slice" className={className}>
+    <svg aria-hidden viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" className={className}>
       <defs>
-        <linearGradient id={`${id}floor`} x1="0" y1="520" x2="0" y2="622" gradientUnits="userSpaceOnUse">
+        <linearGradient id={`${id}floor`} x1="0" y1="580" x2="0" y2="800" gradientUnits="userSpaceOnUse">
           <stop offset="0" stopColor="#fff" />
           <stop offset="1" stopColor="#000" />
         </linearGradient>
@@ -138,17 +158,19 @@ function Drawing({ className }: { className?: string }) {
           ))}
           <path d={BIRDS} {...hair} strokeOpacity="0.75" />
 
-          <path d={FUJI} fill={paper} />
-          <path d={FUJI} fill={u('cone')} />
-          <path d={FLANK} fill={u('hatch')} clipPath={u('mountain')} />
-          <g clipPath={u('mountain')}>
-            <path d={SNOW} fill="#fbf6f1" />
+          <g transform={lift}>
+            <path d={FUJI} fill={paper} />
+            <path d={FUJI} fill={u('cone')} />
+            <path d={FLANK} fill={u('hatch')} clipPath={u('mountain')} />
+            <g clipPath={u('mountain')}>
+              <path d={SNOW} fill="#fbf6f1" />
+            </g>
+            {SLOPES.map((d) => (
+              <path key={d} d={d} {...hair} strokeOpacity="0.42" />
+            ))}
+            <path d={SNOWLINE} {...hair} strokeOpacity="0.6" />
+            <path d={FUJI.split('L1470 540')[0]} {...hair} strokeOpacity="0.72" />
           </g>
-          {SLOPES.map((d) => (
-            <path key={d} d={d} {...hair} strokeOpacity="0.42" />
-          ))}
-          <path d={SNOWLINE} {...hair} strokeOpacity="0.6" />
-          <path d={FUJI.split('L1470 540')[0]} {...hair} strokeOpacity="0.72" />
 
           {layers.map(({ ys, wash, o, line }, i) => (
             <g key={i}>
@@ -164,6 +186,7 @@ function Drawing({ className }: { className?: string }) {
             </g>
           ))}
 
+          <path d={ridge(SHORE, 900)} fill={paper} />
           <path d={ridge(SHORE)} {...hair} strokeOpacity="0.4" />
           {RIPPLES.map((r, i) => (
             <path key={i} d={`M${r.x - r.len / 2} ${r.y}h${r.len}`} {...hair} strokeOpacity={Math.min(0.75, r.fade * 1.5)} />
@@ -174,6 +197,7 @@ function Drawing({ className }: { className?: string }) {
 }
 
 export function Landscape({ painted }: { painted: boolean }) {
+  const lift = useLift()
   return (
     <div aria-hidden className="pointer-events-none fixed inset-0 -z-10 overflow-hidden" data-painted={painted}>
       <svg viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" className="h-full w-full">
@@ -195,6 +219,15 @@ export function Landscape({ painted }: { painted: boolean }) {
             <stop offset="0.55" stopColor="#8f92ae" />
             <stop offset="1" stopColor="#d4bfc0" />
           </linearGradient>
+          {/* The shade thins out into the morning haze, so it has no lower edge. */}
+          <linearGradient id="flank" x1="0" y1="262" x2="0" y2="490" gradientUnits="userSpaceOnUse">
+            <stop offset="0" stopColor="#56678f" stopOpacity="0.2" />
+            <stop offset="0.6" stopColor="#56678f" stopOpacity="0.14" />
+            <stop offset="1" stopColor="#56678f" stopOpacity="0" />
+          </linearGradient>
+          <clipPath id="cone-clip">
+            <path d={FUJI} />
+          </clipPath>
           <radialGradient id="glow">
             <stop offset="0" stopColor="#fff7ec" />
             <stop offset="0.3" stopColor="#fbe4cf" stopOpacity="0.7" />
@@ -212,10 +245,12 @@ export function Landscape({ painted }: { painted: boolean }) {
               <path key={c.d} d={c.d} opacity={c.o} />
             ))}
           </g>
+          <g transform={lift}>
           <path d={FUJI} fill="url(#fuji)" />
           <path d={SNOW} fill="#f8efe9" />
           {/* The shaded flank: one broad wash that gives the cone its turn. */}
-          <path d={FLANK} fill="#56678f" opacity="0.16" />
+          <path d={FLANK} fill="url(#flank)" clipPath="url(#cone-clip)" />
+          </g>
           {/* Three birds, a long way off. */}
           <path d={BIRDS} fill="none" stroke="#3f507b" strokeOpacity="0.55" strokeWidth="1.2" strokeLinecap="round" />
 
@@ -242,7 +277,7 @@ export function Landscape({ painted }: { painted: boolean }) {
 
       </svg>
 
-      <Drawing className="faint absolute inset-x-0 bottom-0 h-[68vh] w-full" />
+      <Drawing lift={lift} className="faint absolute inset-0 h-full w-full" />
 
       <div className="mist mist-a" />
       <div className="mist mist-b" />

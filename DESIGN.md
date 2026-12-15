@@ -218,7 +218,7 @@ A 1px line grading slate to warm from -50 to +50, a centre tick, a 16px bead, th
 Narvis has no avatar and no bubble: his words are serif on the page. Only the user's words get a bubble.
 
 ### Landscape and Horizon (signature)
-`Landscape` paints behind the app and fades out over 1.1s when the greeting ends. `Horizon` is the same scene as ink and wash: same geometry, clouds, birds, treeline, mist and water, lines firmer up close, edges dissolving into the paper. It sits behind the whole app at 34% opacity, anchored to the bottom of the window, and must keep detail parity with the painting.
+`Landscape` paints behind the app and fades out over 1.1s when the greeting ends. `Horizon` is the same scene as ink and wash: same geometry, clouds, birds, treeline, mist and water, lines firmer up close, edges dissolving into the paper. It sits behind the whole app at 34% opacity, in the same frame as the painting so nothing shifts between screens, and must keep detail parity with the painting.
 
 ### Motion
 The one physics is fog: content dissolves into drifting grains and condenses back. Two mist banks cross the painting in 90s and 130s and hold while a field has focus. Sliders, flips and filters respond at once. Reduced motion stills all of it.
