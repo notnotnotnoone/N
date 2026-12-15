@@ -2,23 +2,32 @@
 
 The project's shared notes. Every agent reads this at the start of a session and updates it at the end.
 
-_Last updated: 2026-12-04_
+_Last updated: 2026-12-14_
 
 ## Working now
 - Founding transcript saved read-only at `docs/origin/`.
-- `CONSTITUTION.md` (ideology), `docs/SPEC.md` (product spec), `AGENTS.md`, `MAP.md`, `STATE.md` and `README.md` written.
-- No code yet.
+- `CONSTITUTION.md` (ideology), `docs/SPEC.md` (product spec), `AGENTS.md`, `MAP.md`, `STATE.md`, `README.md` (including AGY/Gemini-only 2.5-min cache-warm timer rule), and `docs/plans/v0-aesthetic-sandbox.md` (detailed V0 implementation plan) written.
+- Visual highway roadmap initialized via `roadmap-gen` at `docs/roadmap/` (`index.html`, `tasks.html`, `roadmap.js`) with CLI & validator in `scripts/` (25 tasks across V0 → Spike 1 → Spike 2 → V1/Spike 3 → V2).
+- `ui/` scaffolded with Vite + React 19 + TypeScript + Tailwind CSS v4 + Motion (`motion/react`) + Radix UI + Lucide (`npm run build` passes cleanly).
 
 ## Current target
-**Pick the real name.** "N" and "Narvis" are placeholders; the creator is working on replacements. When chosen, rename across all docs in one pass and record it here.
+**Build V0 (`0.1.0`, the 100% mock-data aesthetic sandbox)** following `docs/plans/v0-aesthetic-sandbox.md`: next up is `component-buffet-design-system` (Fuji Morning tokens, `ContourHorizon.tsx`, `PixelFogInput.tsx` ported from `GlyphMoundVoiceInput`, `FogVeil.tsx`, and believable `mock/` dataset). Real name ("N" / "Narvis" placeholders) can be swapped in one pass whenever it clicks.
+
+## Locked V0 Design Direction (2026-12-14)
+- **Visual World:** `12/20 Fuji morning` (`contour bands`, `6.5%` lightness steps) — calm, warm, mystical, foggy morning painting (`#F4EAE2` → `#EBC8B8` → `#C8B7BE` → `#7989A7` → `#3F507B`). Warm alabaster ground behind clothes so fabric colors read truthfully.
+- **Single Physics Law — Pixel Fog:** Fine warm-slate pixel fog that dissolves and re-assembles itself across the whole app: dictation (`GlyphMoundVoiceInput` from `C:\projects\products\studio0\src\components\ui\glyph-mound-voice-input.tsx` evolved to fine stipple/ink-mist dots, no hacker ASCII), Mode 2 outfit streaming, try-on reveal, and Swarm Rebuild mutations.
+- **Narvis's Presence:** He *is* the app — zero avatars, zero chatbot icons. **Warm editorial serif** (`Newsreader` / `Instrument Serif`) for his voice, quiet sans for UI controls, tiny `JetBrains Mono` strictly for plate numbers (`01/05`), color stops, and `-50 / +50` scores.
+- **Key Screen Decisions:**
+  - **Dashboard ("The Quiet Room"):** Daily-use bento — painted Fuji-morning greeting window + **Hairline Gallery Grid** (`1px` warm stone borders) for the Closet + editable inline **Taste Note** panel.
+  - **Daily Brief Mode 1:** Fuji-morning contour horizon + Narvis serif greeting + 5 inline-editable direction cards + pixel-fog voice/prompt bar + one-click **Build Outfits**.
+  - **Daily Brief Mode 2:** Tall gallery-plate Outfit Cards (`01/05`) with a thin left vertical **garment color-story swatch rail**, swipeable **garment stack ↔ virtual try-on**, Narvis's dry note, hairline **−50 / +50** horizon slider (cool slate ↔ warm peach) + instant inline *"Got time to talk?"* strip, and a **semi-traditional** docked **Freeform Cat** chat sidebar.
+  - **Item Detail / Intake / Profile:** Split Item Detail with instant Front/Back flip, 4-row tailor spec, and inline *"This is wrong"* dispute strip; batch dump-and-approve Intake passing through pixel fog into paired Front+Back review cards with **Approve All**; conversational Profile onboarding with live right-hand Profile Card + reference photo slot.
+- **Proposed V0 Stack:** Vite + React + TypeScript + Tailwind v4 + Motion (`motion/react`) in `ui/` (strictly zero direct AI calls).
 
 ## Next up
-1. **Make a roadmap** with the creator's tool: https://github.com/notnotnotnoone/roadmap-gen. Read its README first, then feed it `docs/SPEC.md` (phases in section 5), with `CONSTITUTION.md` as the guiding principles.
-2. **Start V0** (aesthetic sandbox on mock data):
-   - choose the frontend stack and record it here and in `MAP.md`;
-   - set up the `ui/` skeleton;
-   - assemble the 21st.dev component buffet;
-   - build the Swarm Rebuild motion.
+1. **Build Fuji Morning tokens, Pixel Fog engine (porting `GlyphMoundVoiceInput`), and believable mock closet dataset** (`component-buffet-design-system`).
+2. **Build V0 screens in order:** Dashboard/Closet/Item Detail → Intake & Profile → Daily Brief Mode 1 & 2 + Slider/Popup + Freeform Cat → Swarm Rebuild pass.
+3. **Pick the real name** (whenever it clicks) and rename placeholders across all docs + `roadmap.js` in one pass.
 
 ## Open questions for the creator
 - Real name for the app and the butler.

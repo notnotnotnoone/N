@@ -134,11 +134,11 @@ Narvis scans the short labels across the whole closet, reads the vivid notes for
 - **Chat can change the app** through tools: swap items, fix descriptions, trigger try-ons, update the Taste Note.
 
 ### 6. The screens (layout outline)
-1. **Dashboard (bento):** a hero tile with **Start Daily Brief** (plus today's outfit if one exists); the closet grid of cleaned-up garments; category filters; **+ Add pieces**; the Taste Note panel.
-2. **Item detail:** front/back flip, short and vivid descriptions, "This is wrong."
-3. **Intake / onboarding:** batch upload, review grid with front/back pairs, approve.
-4. **Daily Brief:** context box and style directions (Mode 1) → streaming outfit cards with the swipeable stack/try-on, slider and popup (Mode 2), with Freeform Cat docked alongside.
-5. **Profile onboarding chat:** the conversational setup with Narvis.
+1. **Dashboard ("The Quiet Room", bento):** a painted Fuji-morning greeting hero tile with **Start Daily Brief** (plus today's outfit if one exists); the Closet in a **Hairline Gallery Grid** (`1px` warm stone frames) of cleaned-up garments on warm alabaster; instant category filters; **+ Add pieces**; the inline-editable **Taste Note** panel.
+2. **Item detail:** split sheet with instant front/back flip, short label + 4-row vivid tailor's notes (*Fit*, *Fabric*, *True Color*, *Vibe/Condition*), and an inline **"This is wrong"** dispute strip with Narvis.
+3. **Intake / onboarding:** calm batch drop zone → Pixel Fog cleanup transition → paired front/back review cards in the Hairline Gallery Grid, with one-click **Approve All**.
+4. **Daily Brief:** Fuji-morning contour horizon, Narvis serif greeting, context input (Pixel Fog voice/prompt bar) and 5 inline-editable style directions (Mode 1) → streaming tall gallery-plate outfit cards with a left vertical garment color-story swatch rail, swipeable stack/try-on, hairline `−50 / +50` horizon slider, and instant inline *"Got time to talk?"* strip (Mode 2), with semi-traditional **Freeform Cat** docked alongside.
+5. **Profile onboarding chat:** semi-traditional conversational setup with Narvis on the left, live inline-editable **Profile Card** (build, daily contexts, anti-goals) and full-body reference photo slot on the right.
 
 ---
 
@@ -150,6 +150,10 @@ Build in this order. Don't start the next phase early; record ideas in `STATE.md
 The **complete frontend on 100% mock data**: dashboard, closet grid, item detail, intake flow, profile chat, Daily Brief Mode 1 and Mode 2, streaming swipeable outfit cards, slider and popup, Taste Note panel, Freeform Cat, Swarm Rebuild motion, all filled with believable fake clothes and fake Narvis responses.
 - **Goal:** lock in the look, the feel, the hierarchy and the motion.
 - **Why first:** see CONSTITUTION.md, Taste. In this project, "aesthetics first" replaces the usual "ugly first."
+- **Theme discovery system (3 ways):**
+  1. **Anchor Component (chosen for V0):** Browse the category for the single most important component (e.g. on 21st.dev), pick the best-looking one, and build the entire app's design language around it.
+  2. **Named Aesthetic / Theme:** Take inspiration from a specific visual era or movement (e.g. Frutiger Aero, 2022 learn-to-code, Teenage Engineering) and translate it to the UI.
+  3. **Way 3 _(TBD by creator)_:** Open slot for a third theme-finding path when defined.
 - **Done when:** the creator clicks through the whole mock experience and it feels like a product with taste.
 
 ### Spike 1: Narvis's brain, end to end

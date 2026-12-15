@@ -17,12 +17,15 @@ What every file and folder owns, and how data flows. If something isn't on this 
 | Path | Owns |
 |---|---|
 | `docs/SPEC.md` | The product spec: features, screens, phases, technical decisions, decision log, glossary. Changes as the product evolves. |
+| `docs/plans/` | Detailed phase implementation plans (currently `v0-aesthetic-sandbox.md`). |
 | `docs/origin/` | The founding Gemini transcript, read-only. History, not instructions. |
+| `docs/roadmap/` | Offline visual highway roadmap (`index.html`), task board (`tasks.html`), and single-source-of-truth data (`roadmap.js`). |
+| `scripts/` | Zero-dependency roadmap CLI (`roadmap.py`) and pre-commit validator (`check_roadmap.py`). |
 | `prompts/` | **Protected.** Every model-facing prompt for Narvis and image work, as Markdown. Agents don't edit without approval. |
 | `brain/` _(planned)_ | Brain Adapter, drivers (subscription proxy, OpenRouter API), tool definitions, prompt loader. No UI code. |
 | `vault/` _(planned)_ | Code for reading and writing local storage. No AI logic. |
 | `vault/data/` _(planned, git-ignored)_ | The user's actual closet: images, item descriptions, profile, Taste Note, ratings. |
-| `ui/` _(planned)_ | The web frontend: dashboard, closet, Daily Brief, cards, slider, popup, Freeform Cat. No direct model calls. |
+| `ui/` | The web frontend: dashboard, closet, Daily Brief, cards, slider, popup, Freeform Cat. No direct model calls. |
 
 ## Data flow (planned)
 ```
@@ -35,4 +38,4 @@ ratings: ui slider ──▶ vault (instant) ──[Got time to talk? yes]──
 ```
 
 ## Stack
-Not chosen yet; decided at the start of V0.
+Confirmed for V0 (`ui/`): **Vite + React 19 + TypeScript + Tailwind CSS v4 + Motion (`motion/react`) + Radix UI + Lucide**.

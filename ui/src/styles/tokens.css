@@ -1,0 +1,33 @@
+/* 12/20 Fuji morning — contour bands & warm rag-paper tokens */
+:root {
+  --paper-ground: #f4eae2;
+  --paper-garment: #f7f1eb;
+  --mist-peach: #ebc8b8;
+  --mist-mauve: #c8b7be;
+  --mist-slate: #7989a7;
+  --ink-slate: #3f507b;
+  --ink-primary: #1f2633;
+  --ink-muted: #6a707c;
+  --hairline: rgba(63, 80, 123, 0.14);
+  --hairline-strong: rgba(63, 80, 123, 0.28);
+
+  --font-serif: "Newsreader", Georgia, "Times New Roman", serif;
+  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+@theme {
+  --color-paper-ground: var(--paper-ground);
+  --color-paper-garment: var(--paper-garment);
+  --color-mist-peach: var(--mist-peach);
+  --color-mist-mauve: var(--mist-mauve);
+  --color-mist-slate: var(--mist-slate);
+  --color-ink-slate: var(--ink-slate);
+  --color-ink-primary: var(--ink-primary);
+  --color-ink-muted: var(--ink-muted);
+  --color-hairline: var(--hairline);
+
+  --font-serif: var(--font-serif);
+  --font-sans: var(--font-sans);
+  --font-mono: var(--font-mono);
+}
