@@ -214,7 +214,7 @@ window.ROADMAP_DATA = {
       "label": "Component Buffet",
       "area": "design",
       "targetRelease": "0.1.0",
-      "status": "unverified",
+      "status": "done",
       "stories": [
         "2"
       ],
@@ -225,8 +225,8 @@ window.ROADMAP_DATA = {
         "ui/src/fog",
         "ui/src/mock"
       ],
-      "notes": "Built in ui/ on mock data; build and lint pass, headless walk-through clean at 60fps. Waiting for the creator to click through.",
-      "completed": "2026-12-14"
+      "notes": "Creator approved V0 on 2026-12-15; polishing continues on a separate branch.",
+      "completed": "2026-12-15"
     },
     {
       "id": "v0-dashboard-closet-item-detail",
@@ -235,7 +235,7 @@ window.ROADMAP_DATA = {
       "label": "Dashboard & Closet",
       "area": "ui",
       "targetRelease": "0.1.0",
-      "status": "unverified",
+      "status": "done",
       "stories": [
         "2"
       ],
@@ -244,8 +244,8 @@ window.ROADMAP_DATA = {
         "ui/src/screens/QuietRoom.tsx",
         "ui/src/components/ItemDetailSheet.tsx"
       ],
-      "notes": "Built in ui/ on mock data; build and lint pass, headless walk-through clean at 60fps. Waiting for the creator to click through.",
-      "completed": "2026-12-14"
+      "notes": "Creator approved V0 on 2026-12-15; polishing continues on a separate branch.",
+      "completed": "2026-12-15"
     },
     {
       "id": "v0-intake-and-profile-chat",
@@ -254,7 +254,7 @@ window.ROADMAP_DATA = {
       "label": "Intake & Profile UI",
       "area": "ui",
       "targetRelease": "0.1.0",
-      "status": "unverified",
+      "status": "done",
       "stories": [
         "2"
       ],
@@ -263,8 +263,8 @@ window.ROADMAP_DATA = {
         "ui/src/screens/IntakeScreen.tsx",
         "ui/src/screens/ProfileScreen.tsx"
       ],
-      "notes": "Built in ui/ on mock data; build and lint pass, headless walk-through clean at 60fps. Waiting for the creator to click through.",
-      "completed": "2026-12-14"
+      "notes": "Creator approved V0 on 2026-12-15; polishing continues on a separate branch.",
+      "completed": "2026-12-15"
     },
     {
       "id": "v0-daily-brief-cards-feedback",
@@ -273,7 +273,7 @@ window.ROADMAP_DATA = {
       "label": "Daily Brief & Cat",
       "area": "ui",
       "targetRelease": "0.1.0",
-      "status": "unverified",
+      "status": "done",
       "stories": [
         "2"
       ],
@@ -283,8 +283,8 @@ window.ROADMAP_DATA = {
         "ui/src/components/OutfitCard.tsx",
         "ui/src/components/FreeformCat.tsx"
       ],
-      "notes": "Built in ui/ on mock data; build and lint pass, headless walk-through clean at 60fps. Waiting for the creator to click through.",
-      "completed": "2026-12-14"
+      "notes": "Creator approved V0 on 2026-12-15; polishing continues on a separate branch.",
+      "completed": "2026-12-15"
     },
     {
       "id": "v0-swarm-rebuild-motion",
@@ -293,7 +293,7 @@ window.ROADMAP_DATA = {
       "label": "Swarm Rebuild",
       "area": "motion",
       "targetRelease": "0.1.0",
-      "status": "unverified",
+      "status": "done",
       "stories": [
         "2"
       ],
@@ -303,19 +303,19 @@ window.ROADMAP_DATA = {
         "ui/src/fog/FogVeil.tsx",
         "ui/src/fog/useFogSwap.ts"
       ],
-      "notes": "Built in ui/ on mock data; build and lint pass, headless walk-through clean at 60fps. Waiting for the creator to click through.",
-      "completed": "2026-12-14"
+      "notes": "Creator approved V0 on 2026-12-15; polishing continues on a separate branch.",
+      "completed": "2026-12-15"
     },
     {
       "id": "v0-painting-and-contour-restyle",
       "targetRelease": "0.1.0",
       "title": "Restyle V0: a Fuji painting that greets the Daily Brief, then contour linework everywhere",
-      "status": "unverified",
+      "status": "done",
       "area": "ui",
       "stories": [],
-      "notes": "Creator picked greets-then-settles, contour lines, barely-there movement. Impeccable finish review fixes applied; waiting on the creator's own look.",
+      "notes": "Creator approved V0 on 2026-12-15; polishing continues on a separate branch.",
       "label": "Painting Restyle",
-      "completed": "2026-12-14",
+      "completed": "2026-12-15",
       "refs": [
         "ui/src/fog/Landscape.tsx",
         "ui/src/components/Contour.tsx",
@@ -327,12 +327,12 @@ window.ROADMAP_DATA = {
       "id": "v0-critique-look-fixes",
       "targetRelease": "0.1.0",
       "title": "Fix the look findings from the V0 design critique",
-      "status": "unverified",
+      "status": "done",
       "area": "ui",
       "stories": [],
-      "notes": "Checked in screenshots at 1440x900 and 1280x800; creator still to judge the look. Behaviour findings left out of scope.",
+      "notes": "Creator approved V0 on 2026-12-15; polishing continues on a separate branch.",
       "label": "Critique Look Pass",
-      "completed": "2026-12-14",
+      "completed": "2026-12-15",
       "refs": [
         "ui/src/styles/base.css",
         "ui/src/components/FreeformCat.tsx",
@@ -649,6 +649,38 @@ window.ROADMAP_DATA = {
     }
   ],
   "log": [
+    {
+      "date": "2026-12-15",
+      "text": "Creator approved V0; marked all seven V0 implementation tasks done. Polishing continues on a separate branch."
+    },
+    {
+      "date": "2026-12-15",
+      "text": "Completed v0-critique-look-fixes toward 0.1.0; no release was created."
+    },
+    {
+      "date": "2026-12-15",
+      "text": "Completed v0-painting-and-contour-restyle toward 0.1.0; no release was created."
+    },
+    {
+      "date": "2026-12-15",
+      "text": "Completed v0-swarm-rebuild-motion toward 0.1.0; no release was created."
+    },
+    {
+      "date": "2026-12-15",
+      "text": "Completed v0-daily-brief-cards-feedback toward 0.1.0; no release was created."
+    },
+    {
+      "date": "2026-12-15",
+      "text": "Completed v0-intake-and-profile-chat toward 0.1.0; no release was created."
+    },
+    {
+      "date": "2026-12-15",
+      "text": "Completed v0-dashboard-closet-item-detail toward 0.1.0; no release was created."
+    },
+    {
+      "date": "2026-12-15",
+      "text": "Completed component-buffet-design-system toward 0.1.0; no release was created."
+    },
     {
       "date": "2026-12-15",
       "text": "Added colour to the settled screens: dawn-to-dusk page ground, slate-ink actions and current-nav state, warm column fade, signed rating score colour."
