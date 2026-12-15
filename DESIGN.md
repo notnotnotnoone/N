@@ -150,7 +150,8 @@ The painting uses its own literal pigments (sky, ridge, water and snow gradients
 - **Greeting** (400, clamp 30 to 40px, 1.24, balanced): the line in the sky.
 - **Headline** (400, 30 to 36px): screen and section titles, item name.
 - **Title** (400, 18 to 24px): directions, outfit cards, panel headings.
-- **Voice** (400, 14.5 to 16px, about 1.4): Narvis's lines, outfit notes, spec values, taste lines.
+- **Voice** (400, 14.5 to 16px, about 1.4): outfit notes, spec values, taste lines.
+- **Conversation** (400, 18px, 1.45): Narvis's turns, the same size in the chat dock and on Profile. In the dock only his latest is Night Ink; earlier ones recede to Muted Ink.
 - **Body** (400, 13px, 1.625): descriptions and help text.
 - **Label** (500, 11.5px, 0.02em, sentence case, Muted Ink): field names beside or above their value.
 - **Numeric** (10 to 13px): counts, scores, hex values, outfit plates.
@@ -196,7 +197,8 @@ The signature form is the **contour stroke**: four hand-drawn-feeling paths, str
 ### Buttons
 Quiet pills that give slightly when pressed (scale 0.97, 140ms).
 - **Ink** (filled): the one forward action of a screen. Hover turns Slate Ink.
-- **Line** (hairline-strong border): secondary actions and answer chips. Hover takes a slate border and peach wash.
+- **Line** (hairline-strong border): secondary actions, answer chips and "Wear this today". Hover takes a slate border and peach wash. Once chosen, the wear button fills with ink and takes a check; the other cards' wear buttons mute.
+- **Suggestion line:** in the chat dock, suggestions are italic voice lines in Slate Ink, each under its own contour, never a cloud of pills.
 - **Text:** Slate Ink with a thin Lucide plus, for adding and asking.
 - **Disabled:** 45% opacity, no press. **Focus:** 1.5px Slate Ink outline, 2px offset.
 
@@ -208,7 +210,8 @@ Outfit cards stack upper, bottoms and shoes, separated by contour strokes, with 
 
 ### Inputs
 - **Voice bar:** bordered Alabaster, mic and send as 36px circles, a slate stipple that rises only while listening or thinking. Still at rest.
-- **Inline edit:** text that is editable where it sits; peach wash on hover and focus, Enter or Escape commits.
+- **Inline edit:** text that is editable where it sits; peach wash on hover and focus, a slate contour underline while focused, Enter or Escape commits.
+- **One text entry:** the Brief, the chat dock and Profile all use the voice bar.
 - **Focus:** border turns Slate Ink with a 1px ring.
 
 ### Rating horizon
@@ -218,6 +221,8 @@ A 1px line grading slate to warm from -50 to +50, a centre tick, a 16px bead, th
 Narvis has no avatar and no bubble: his words are serif on the page. Only the user's words get a bubble.
 
 ### Landscape and Horizon (signature)
+Where a screen sets text down its right side (Taste Note, Profile card, chat dock), one shared fade (`.column-fade`) takes the backdrop to paper beneath it.
+
 `Landscape` paints behind the app and fades out over 1.1s when the greeting ends. `Horizon` is the same scene as ink and wash: same geometry, clouds, birds, treeline, mist and water, lines firmer up close, edges dissolving into the paper. It sits behind the whole app at 34% opacity, in the same frame as the painting so nothing shifts between screens, and must keep detail parity with the painting.
 
 ### Motion

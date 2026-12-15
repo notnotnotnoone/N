@@ -32,7 +32,7 @@ export function InlineEdit({
         }
       }}
       className={cn(
-        'field-sizing-content block w-full shrink-0 resize-none rounded-[3px] outline-none transition-[background-color] duration-150 hover:bg-mist-peach/25 focus:bg-mist-peach/35',
+        'inline-edit field-sizing-content block w-full shrink-0 resize-none rounded-[3px] outline-none transition-[background-color] duration-150 hover:bg-mist-peach/25 focus:bg-mist-peach/35',
         className,
       )}
     />

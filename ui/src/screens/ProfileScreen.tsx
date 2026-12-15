@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { ImagePlus, Plus, X } from 'lucide-react'
 import { useStore } from '../lib/store'
 import { FogVeil } from '../fog/FogVeil'
+import { PixelFogInput } from '../fog/PixelFogInput'
 import { InlineEdit } from '../components/InlineEdit'
 import { Contour } from '../components/Contour'
 import { CLOSING, QUESTIONS, type Profile } from '../mock/profile'
@@ -51,7 +52,7 @@ export function ProfileScreen() {
                 </p>
               ) : (
                 <FogVeil key={i} veiled={false} appear={i > 0}>
-                  <p className="voice text-[23px] leading-[1.35] text-pretty">{line.text}</p>
+                  <p className="voice text-[18px] leading-[1.45] text-pretty">{line.text}</p>
                 </FogVeil>
               ),
             )}
@@ -75,24 +76,16 @@ export function ProfileScreen() {
                   </button>
                 ))}
               </div>
-              <form
-                onSubmit={(e) => {
-                  e.preventDefault()
-                  answer(draft)
-                }}
-                className="mt-4 flex items-center gap-3 rounded-full border border-hairline-strong bg-paper-garment py-1.5 pr-1.5 pl-5 focus-within:border-ink-slate focus-within:ring-1 focus-within:ring-ink-slate"
-              >
-                <input
-                  value={draft}
-                  onChange={(e) => setDraft(e.target.value)}
-                  aria-label="Your answer"
-                  placeholder="Or say it your way"
-                  className="flex-1 text-[13.5px] outline-none"
-                />
-                <button type="submit" disabled={!draft.trim() || thinking} className="btn-ink">
-                  Answer
-                </button>
-              </form>
+              <PixelFogInput
+                className="sheet mt-4"
+                value={draft}
+                onChange={setDraft}
+                onSubmit={answer}
+                thinking={thinking}
+                // The mock microphone "hears" one of the answers already on offer.
+                phrase={question.chips[0]}
+                placeholder="Or say it your way"
+              />
             </div>
           </div>
         )}

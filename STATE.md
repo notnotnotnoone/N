@@ -18,6 +18,8 @@ Built: Quiet Room, Item Detail with "This is wrong", Intake dump-and-approve, Da
 
 **Restyle (2026-12-14, creator's picks):** one full-window Fuji painting greets on the Daily Brief, then settles; a faint ink-and-wash drawing of the same scene sits behind every other screen, with contour lines on top; only the mist moves, barely. See `DESIGN.md`.
 
+**Look pass from the critique (2026-12-14):** the backdrop fades to paper under the right-hand text columns; "Wear this today" is a real button with a chosen state; Intake review is one closet-style shelf; the chat dock's suggestions are written lines, not pills; Profile uses the same fog input as elsewhere. Creator approved how far the mountain fades (keep it); the rest is unverified until they have looked. The critique's behaviour findings were left alone on purpose.
+
 Things to know:
 - Garments are **drawn SVG stand-ins**, not photos. True fabric colour can only be judged once real photos arrive (Spike 1).
 - All Narvis lines in `ui/src/mock/` are **placeholder voice** for the creator to rewrite. None are prompts.

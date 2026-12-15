@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react'
 import { motion } from 'motion/react'
-import { MessageCircle } from 'lucide-react'
+import { Check, MessageCircle } from 'lucide-react'
 import { useStore } from '../lib/store'
 import { FogVeil } from '../fog/FogVeil'
 import { useFogSwap } from '../fog/useFogSwap'
+import { cn } from '../lib/utils'
 import type { Item } from '../mock/closet'
 import type { Outfit } from '../mock/narvis'
 import { Contour } from './Contour'
@@ -135,8 +136,14 @@ export function OutfitCard({ index, total, outfit, pieces, view, onView, onAsk, 
             type="button"
             aria-pressed={chosen}
             onClick={() => setToday(chosen ? null : { title: outfit.title, items: ids })}
-            className={`w-full pt-1 pb-0.5 text-[12px] font-medium ${chosen ? 'text-ink-primary' : 'text-ink-slate hover:text-ink-primary'}`}
+            className={cn(
+              'mt-1.5 mb-1 w-full justify-center',
+              chosen ? 'btn-ink !py-2' : 'btn-line',
+              // Once another card is chosen, this one steps back but stays pressable.
+              today && !chosen && '!border-hairline !text-ink-muted',
+            )}
           >
+            {chosen && <Check className="size-3.5" strokeWidth={1.8} />}
             {chosen ? 'Wearing this today' : 'Wear this today'}
           </button>
         </div>

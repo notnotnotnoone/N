@@ -316,7 +316,7 @@ export function DailyBrief() {
                   onTalk={(score) => startTalk(score, look.outfit.title)}
                 />
               ) : (
-                <div className="num grid h-full place-items-center text-[11px] text-ink-muted">
+                <div className="num grid h-full place-items-center rounded-[3px] bg-paper-garment/65 text-[11px] text-ink-muted">
                   {String(i + 1).padStart(2, '0')}/{String(looks.length).padStart(2, '0')}
                 </div>
               )}

@@ -64,7 +64,10 @@ export function App() {
   return (
     <MotionConfig reducedMotion="user">
       <StoreContext.Provider value={store}>
-        <Landscape painted={view === 'brief' && greeting} />
+        <Landscape
+          painted={view === 'brief' && greeting}
+          column={view === 'room' || view === 'profile' || (view === 'brief' && !greeting)}
+        />
 
         <header className="mx-auto flex h-16 max-w-[1360px] items-center justify-between px-8">
           <p className="voice text-[16px] text-ink-primary/75 italic">Monday, 14 December. {WEATHER.replace(' · ', ', ')}.</p>
@@ -75,7 +78,7 @@ export function App() {
                   key={s.view}
                   href={`#/${s.view}`}
                   aria-current={view === s.view ? 'page' : undefined}
-                  className={`relative px-3 py-2 text-[13px] ${view === s.view ? 'text-ink-primary' : 'text-ink-primary/65 hover:text-ink-primary'}`}
+                  className={`relative px-3 py-2 text-[13px] ${view === s.view ? 'text-ink-primary' : 'text-ink-primary/80 hover:text-ink-primary'}`}
                 >
                   {s.name}
                   {view === s.view && (

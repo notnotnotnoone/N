@@ -324,6 +324,23 @@ window.ROADMAP_DATA = {
       ]
     },
     {
+      "id": "v0-critique-look-fixes",
+      "targetRelease": "0.1.0",
+      "title": "Fix the look findings from the V0 design critique",
+      "status": "unverified",
+      "area": "ui",
+      "stories": [],
+      "notes": "Checked in screenshots at 1440x900 and 1280x800; creator still to judge the look. Behaviour findings left out of scope.",
+      "label": "Critique Look Pass",
+      "completed": "2026-12-14",
+      "refs": [
+        "ui/src/styles/base.css",
+        "ui/src/components/FreeformCat.tsx",
+        "ui/src/screens/IntakeScreen.tsx",
+        "DESIGN.md"
+      ]
+    },
+    {
       "id": "vault-local-storage",
       "stage": 1,
       "title": "Implement plain local-file vault/ storage for items, images, profile, Taste Note, and ratings with git-ignored vault/data/",
@@ -632,6 +649,22 @@ window.ROADMAP_DATA = {
     }
   ],
   "log": [
+    {
+      "date": "2026-12-14",
+      "text": "Committed the V0 critique look fixes: backdrop fades under text columns (creator kept the hidden peak), real wear button, Intake shelf and chat dock restyle, matching inputs, contrast and focus fixes."
+    },
+    {
+      "date": "2026-12-14",
+      "text": "Fixed the look findings from the V0 critique: faded backdrop under text columns, real wear button, Intake shelf, quieter chat dock, one text input."
+    },
+    {
+      "date": "2026-12-14",
+      "text": "Marked v0-critique-look-fixes implementation complete; verification is pending."
+    },
+    {
+      "date": "2026-12-14",
+      "text": "Added task v0-critique-look-fixes toward 0.1.0: Fix the look findings from the V0 design critique"
+    },
     {
       "date": "2026-12-14",
       "text": "Aligned the faint backdrop with the Daily Brief painting and raised the mountain."

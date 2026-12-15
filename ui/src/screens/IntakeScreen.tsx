@@ -74,11 +74,12 @@ export function IntakeScreen() {
               setOver(false)
               setStep('cleaning')
             }}
-            className={`relative grid h-[440px] place-items-center transition-colors ${over ? 'bg-mist-peach/30' : ''}`}
+            className={`relative grid h-[calc(100vh-250px)] min-h-[380px] place-items-center transition-colors ${over ? 'bg-mist-peach/30' : ''}`}
           >
             <Contour lines={3} seed={2} className="absolute inset-x-0 top-0" />
             <Contour lines={3} seed={2} className="absolute inset-x-0 bottom-0" />
-            <div className="text-center">
+            {/* A soft patch of paper, so the drawing never strikes through the words. */}
+            <div className="bg-[radial-gradient(closest-side,rgba(244,234,226,0.92)_40%,rgba(244,234,226,0))] px-40 py-20 text-center">
               <p className="voice text-[24px]">Drop the whole batch here</p>
               <p className="mt-2 text-[12.5px] text-ink-muted">
                 This is the sandbox: whatever you drop, I’ll use the sample batch and keep your files to myself.
@@ -94,9 +95,10 @@ export function IntakeScreen() {
 
         {step === 'review' && (
           <FogVeil veiled={false} appear>
-            <ul className="grid grid-cols-1 gap-5 md:grid-cols-2">
-              {batch.map((p) => (
-                <li key={p.item.id} className="sheet flex flex-col p-6">
+            {/* The closet's shelf, before they are in it: one sheet, each piece on its own contour. */}
+            <ul className="sheet grid grid-cols-1 px-2 py-3 sm:grid-cols-2 lg:grid-cols-4">
+              {batch.map((p, i) => (
+                <li key={p.item.id} className="flex flex-col px-3 pt-4 pb-3">
                   <p className="text-right text-[11px] text-ink-muted">
                     {p.gap === undefined ? (
                       'front only'
@@ -106,37 +108,33 @@ export function IntakeScreen() {
                       </>
                     )}
                   </p>
-                  <div className="mt-4 grid h-52 grid-cols-2 gap-4">
-                    <figure className="flex min-h-0 flex-col">
-                      <Garment item={p.item} shadow className="min-h-0 w-full flex-1 p-2" />
-                      <figcaption className="pb-1 text-center text-[11px] text-ink-muted">Front</figcaption>
-                    </figure>
-                    <figure className="flex min-h-0 flex-col">
-                      {p.gap === undefined ? (
-                        <p className="voice m-auto max-w-[150px] text-center text-[14px] text-ink-muted italic">
-                          No back. A plain one doesn’t need it.
-                        </p>
-                      ) : (
-                        <>
-                          <Garment item={p.item} view="back" shadow className="min-h-0 w-full flex-1 p-2" />
-                          <figcaption className="pb-1 text-center text-[11px] text-ink-muted">Back</figcaption>
-                        </>
-                      )}
-                    </figure>
+                  <div className="mt-3 grid h-44 grid-cols-2 gap-2">
+                    <Garment item={p.item} shadow className="h-full min-h-0 w-full" />
+                    {p.gap === undefined ? (
+                      <p className="voice m-auto max-w-[120px] text-center text-[13.5px] leading-snug text-ink-muted italic">
+                        No back. A plain one doesn’t need it.
+                      </p>
+                    ) : (
+                      <Garment item={p.item} view="back" shadow className="h-full min-h-0 w-full" />
+                    )}
                   </div>
-                  <Contour lines={2} seed={p.item.label.length} className="my-3" />
+                  <Contour lines={2} seed={i} className="mt-1" />
+                  <div className="grid grid-cols-2 gap-2 text-center text-[11px] text-ink-muted">
+                    <span>Front</span>
+                    {p.gap !== undefined && <span>Back</span>}
+                  </div>
                   <InlineEdit
                     label="Item name"
                     value={p.item.label}
                     onChange={(label) => setBatch((b) => b.map((x) => (x.item.id === p.item.id ? { ...x, item: { ...x.item, label } } : x)))}
-                    className="voice text-[20px]"
+                    className="voice mt-3 text-[19px] leading-tight"
                   />
-                  <p className="mt-1 text-[12.5px] leading-relaxed text-ink-muted">
+                  <p className="mt-1 mb-4 text-[12.5px] leading-relaxed text-ink-muted">
                     {p.item.spec.fit}. {p.item.spec.fabric}.
                   </p>
-                  <div className="mt-4 flex justify-end">
+                  <div className="mt-auto flex min-h-[34px] items-center">
                     {p.approved ? (
-                      <span className="flex items-center gap-1.5 py-2 text-[12.5px] text-ink-slate">
+                      <span className="flex items-center gap-1.5 text-[12.5px] text-ink-slate">
                         <Check className="size-4" strokeWidth={1.6} /> In the closet
                       </span>
                     ) : (
@@ -165,7 +163,7 @@ function Cleaning() {
 
   return (
     <FogVeil veiled={veiled} colors={INTAKE_BATCH.map((p) => p.item.color)}>
-      <ul className="flex h-[440px] flex-wrap content-center items-center justify-center gap-6 rounded-[20px] bg-mist-mauve/30 p-8">
+      <ul className="flex h-[calc(100vh-250px)] min-h-[380px] flex-wrap content-center items-center justify-center gap-6 rounded-[20px] bg-mist-mauve/30 p-8">
         {SHOTS.map((shot, i) => (
           <li
             key={`${shot.item.id}-${shot.view}`}

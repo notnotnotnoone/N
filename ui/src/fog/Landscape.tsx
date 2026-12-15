@@ -38,7 +38,7 @@ const SNOW =
 const SHORE = [553, 548, 556, 550, 557, 549, 554, 547, 556, 551, 555, 548, 552]
 
 const FLANK = 'M1052 262C1086 318 1170 420 1330 482L1360 580L1130 580C1116 440 1084 330 1052 262Z'
-const BIRDS = 'M610 214q7-7 13 0q6-7 13 0M656 196q5-5 10 0q5-5 10 0M636 240q4-4 8 0q4-4 8 0'
+const BIRDS = 'M780 214q7-7 13 0q6-7 13 0M826 196q5-5 10 0q5-5 10 0M806 240q4-4 8 0q4-4 8 0'
 const CLOUDS = [
   { d: 'M690 112C750 104 786 112 830 106C876 101 930 108 988 100C944 112 902 110 868 117C820 124 748 112 690 112Z', o: 0.6 },
   { d: 'M1130 232C1230 222 1330 228 1440 220L1440 232C1340 238 1220 242 1130 232Z', o: 0.6 },
@@ -196,10 +196,11 @@ function Drawing({ lift, className }: { lift: string; className?: string }) {
   )
 }
 
-export function Landscape({ painted }: { painted: boolean }) {
+/** `column` fades the drawing to paper where a screen sets text down its right side. */
+export function Landscape({ painted, column }: { painted: boolean; column: boolean }) {
   const lift = useLift()
   return (
-    <div aria-hidden className="pointer-events-none fixed inset-0 -z-10 overflow-hidden" data-painted={painted}>
+    <div aria-hidden className="pointer-events-none fixed inset-0 -z-10 overflow-hidden" data-painted={painted} data-column={column}>
       <svg viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" className="h-full w-full">
         <defs>
           <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
@@ -278,6 +279,7 @@ export function Landscape({ painted }: { painted: boolean }) {
       </svg>
 
       <Drawing lift={lift} className="faint absolute inset-0 h-full w-full" />
+      <div className="column-fade absolute inset-0" />
 
       <div className="mist mist-a" />
       <div className="mist mist-b" />

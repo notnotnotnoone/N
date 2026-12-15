@@ -115,6 +115,18 @@
     }
   }
 
+  /* Edit-in-place text draws a slate contour under itself while it has focus. */
+  .inline-edit {
+    padding-bottom: 5px;
+    background-repeat: no-repeat;
+    background-position: left bottom;
+    background-size: 100% 6px;
+  }
+
+  .inline-edit:focus {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1000 8' preserveAspectRatio='none'%3E%3Cpath d='M0 5C90 1 170 1 260 4S430 7 520 4S700 1 800 4S940 7 1000 3' fill='none' stroke='%233f507b' stroke-width='1.5' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E");
+  }
+
   .voice {
     font-family: var(--font-serif);
     font-optical-sizing: auto;
@@ -227,6 +239,23 @@
 [data-painted="true"] .faint,
 [data-painted="false"] .paint {
   opacity: 0;
+}
+
+/* One paper fade for every right-hand text column (Taste Note, Profile card, chat
+   dock), measured from the 1360px page's right edge so linework never runs
+   through words. */
+.column-fade {
+  --edge: calc(50% + min(50%, 680px));
+  background: linear-gradient(
+    to right,
+    transparent calc(var(--edge) - 540px),
+    rgba(244, 234, 226, 0.9) calc(var(--edge) - 430px)
+  );
+  opacity: 0;
+  transition: opacity 600ms ease;
+}
+[data-column="true"] .column-fade {
+  opacity: 1;
 }
 
 /* Barely-there movement: two banks of mist, a minute and a half across. */
