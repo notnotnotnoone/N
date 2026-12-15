@@ -68,7 +68,7 @@ export function DailyBrief() {
     setPlan((p) => ({
       round: p.round + 1,
       greeting: rainy
-        ? 'Rain, walking, and no cargos. Leather on your feet, then. Five again, all of them dry below the knee.'
+        ? 'Weather and wash noted. No cargos, and leather where it’s wet. Five again.'
         : 'Noted. I’ve rebuilt them around that. If they look suspiciously similar, it is because you own sixteen things.',
       directions: directionsFor(rainy ? PLAN_RAIN : [...PLAN_A].reverse()),
     }))
@@ -145,8 +145,19 @@ export function DailyBrief() {
       const action = reply.action
       if (action?.type === 'swap') {
         show(action.index)
+        const [was, now] = itemsFor([action.from, action.to]).map((i) => i.label.toLowerCase())
         setLooks((all) =>
-          all.map((l, i) => (i === action.index ? { ...l, view: 'pieces', pieces: l.pieces.map((p) => (p === action.from ? action.to : p)) } : l)),
+          all.map((l, i) =>
+            i === action.index
+              ? {
+                  ...l,
+                  view: 'pieces',
+                  pieces: l.pieces.map((p) => (p === action.from ? action.to : p)),
+                  // The old reasoning no longer applies, so say so instead of keeping it.
+                  outfit: { ...l.outfit, note: `Your swap: ${now} in, ${was} out. My case was built on the ${was}, so judge this one on the mirror.` },
+                }
+              : l,
+          ),
         )
       }
       if (action?.type === 'tryOn') {
@@ -169,8 +180,8 @@ export function DailyBrief() {
   if (mode === 'plan') {
     return (
       <div className="mx-auto max-w-[1360px] px-8 pb-10">
-        <section className="relative h-[320px] overflow-hidden border border-hairline">
-          <ContourHorizon peak={0.76} className="absolute inset-0 h-full w-full" />
+        <section className="relative h-[330px] overflow-hidden border border-hairline">
+          <ContourHorizon peak={0.76} className="absolute inset-x-0 top-0 h-[400px] w-full" />
           <div className="relative max-w-[640px] px-10 py-9">
             <p className="num text-[11px] text-ink-slate">{WEATHER}</p>
             <FogVeil veiled={rebuilding} className="mt-3">

@@ -1,6 +1,6 @@
 # MAP.md
 
-What every file and folder owns, and how data flows. If something isn't on this map, add it or delete it. Entries marked _(planned)_ don't exist yet.
+What every file and folder owns, and how data flows. If something isn't on this map, add it or delete it. Entries marked _(planned)_ don't exist yet. Data flow below is still the plan; V0 runs on mock data only.
 
 ## Root
 | Path | Owns |
@@ -26,6 +26,26 @@ What every file and folder owns, and how data flows. If something isn't on this 
 | `vault/` _(planned)_ | Code for reading and writing local storage. No AI logic. |
 | `vault/data/` _(planned, git-ignored)_ | The user's actual closet: images, item descriptions, profile, Taste Note, ratings. |
 | `ui/` | The web frontend: dashboard, closet, Daily Brief, cards, slider, popup, Freeform Cat. No direct model calls. |
+
+## Inside `ui/`
+Config and boilerplate: `index.html` (fonts), `package.json` + lockfile, `vite.config.ts`, `tsconfig*.json`, `.oxlintrc.json`, `.gitignore`, `public/favicon.svg`, `README.md`.
+
+| Path (under `ui/src/`) | Owns |
+|---|---|
+| `main.tsx`, `App.tsx` | Entry point; header, view switching (`#/room`, `#/brief`, `#/intake`, `#/profile`) and in-memory state. |
+| `lib/store.ts` | Shared mock state (closet, Taste Note, profile, today's outfit). |
+| `lib/utils.ts` | Class-name helper. |
+| `styles/tokens.css`, `styles/base.css` | Fuji Morning tokens; resets, grain, buttons, sheet, slider. |
+| `fog/ContourHorizon.tsx` | The painted Fuji-morning backdrop. |
+| `fog/PixelFogInput.tsx` | Voice/prompt bar with the ink-mist mound (ported from studio0). |
+| `fog/FogVeil.tsx`, `fog/useFogSwap.ts` | Dissolve/condense wrapper, and the Swarm Rebuild swap. |
+| `mock/closet.ts`, `mock/narvis.ts`, `mock/profile.ts` | Fake closet and intake batch, canned Narvis lines and logic, fake profile. |
+| `components/Garment.tsx`, `components/TryOnFigure.tsx` | Drawn garments; mock try-on. |
+| `components/OutfitCard.tsx`, `components/RatingSlider.tsx` | Outfit plate; -50/+50 with "Got time to talk?". |
+| `components/FreeformCat.tsx` | Docked chat panel. |
+| `components/ItemDetailSheet.tsx` | Front/back, tailor's notes, "This is wrong". |
+| `components/TasteNotePanel.tsx`, `components/InlineEdit.tsx` | Editable Taste Note; edit-in-place text. |
+| `screens/` | `QuietRoom`, `DailyBrief`, `IntakeScreen`, `ProfileScreen`. |
 
 ## Data flow (planned)
 ```

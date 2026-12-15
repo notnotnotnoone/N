@@ -14,7 +14,7 @@ function ridge(ys: number[], close = true) {
     const x1 = i * step
     d += `C${x0 + step / 2} ${ys[i - 1]} ${x1 - step / 2} ${ys[i]} ${x1} ${ys[i]}`
   }
-  return close ? `${d}L1200 420L0 420Z` : d
+  return close ? `${d}L1200 440L0 440Z` : d
 }
 
 const RIDGES = [

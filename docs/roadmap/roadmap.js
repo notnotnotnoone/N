@@ -214,15 +214,19 @@ window.ROADMAP_DATA = {
       "label": "Component Buffet",
       "area": "design",
       "targetRelease": "0.1.0",
-      "status": "doing",
+      "status": "unverified",
       "stories": [
         "2"
       ],
       "refs": [
         "docs/SPEC.md",
-        "CONSTITUTION.md"
+        "CONSTITUTION.md",
+        "ui/src/styles/tokens.css",
+        "ui/src/fog",
+        "ui/src/mock"
       ],
-      "notes": "Explore widely, then edit hard; content is the main character, not chrome."
+      "notes": "Built in ui/ on mock data; build and lint pass, headless walk-through clean at 60fps. Waiting for the creator to click through.",
+      "completed": "2026-12-14"
     },
     {
       "id": "v0-dashboard-closet-item-detail",
@@ -231,14 +235,17 @@ window.ROADMAP_DATA = {
       "label": "Dashboard & Closet",
       "area": "ui",
       "targetRelease": "0.1.0",
-      "status": "todo",
+      "status": "unverified",
       "stories": [
         "2"
       ],
       "refs": [
-        "docs/SPEC.md"
+        "docs/SPEC.md",
+        "ui/src/screens/QuietRoom.tsx",
+        "ui/src/components/ItemDetailSheet.tsx"
       ],
-      "notes": "Includes This is wrong trigger, hero Start Daily Brief tile, and + Add pieces entry."
+      "notes": "Built in ui/ on mock data; build and lint pass, headless walk-through clean at 60fps. Waiting for the creator to click through.",
+      "completed": "2026-12-14"
     },
     {
       "id": "v0-intake-and-profile-chat",
@@ -247,14 +254,17 @@ window.ROADMAP_DATA = {
       "label": "Intake & Profile UI",
       "area": "ui",
       "targetRelease": "0.1.0",
-      "status": "todo",
+      "status": "unverified",
       "stories": [
         "2"
       ],
       "refs": [
-        "docs/SPEC.md"
+        "docs/SPEC.md",
+        "ui/src/screens/IntakeScreen.tsx",
+        "ui/src/screens/ProfileScreen.tsx"
       ],
-      "notes": "Front/back pair cards with one-click Approve and anti-goal profile chat mock."
+      "notes": "Built in ui/ on mock data; build and lint pass, headless walk-through clean at 60fps. Waiting for the creator to click through.",
+      "completed": "2026-12-14"
     },
     {
       "id": "v0-daily-brief-cards-feedback",
@@ -263,14 +273,18 @@ window.ROADMAP_DATA = {
       "label": "Daily Brief & Cat",
       "area": "ui",
       "targetRelease": "0.1.0",
-      "status": "todo",
+      "status": "unverified",
       "stories": [
         "2"
       ],
       "refs": [
-        "docs/SPEC.md"
+        "docs/SPEC.md",
+        "ui/src/screens/DailyBrief.tsx",
+        "ui/src/components/OutfitCard.tsx",
+        "ui/src/components/FreeformCat.tsx"
       ],
-      "notes": "Slider, popup, and card swipes must be deterministic and instant."
+      "notes": "Built in ui/ on mock data; build and lint pass, headless walk-through clean at 60fps. Waiting for the creator to click through.",
+      "completed": "2026-12-14"
     },
     {
       "id": "v0-swarm-rebuild-motion",
@@ -279,15 +293,18 @@ window.ROADMAP_DATA = {
       "label": "Swarm Rebuild",
       "area": "motion",
       "targetRelease": "0.1.0",
-      "status": "todo",
+      "status": "unverified",
       "stories": [
         "2"
       ],
       "refs": [
         "CONSTITUTION.md",
-        "docs/SPEC.md"
+        "docs/SPEC.md",
+        "ui/src/fog/FogVeil.tsx",
+        "ui/src/fog/useFogSwap.ts"
       ],
-      "notes": "Motion over decoration; no gradients, glow, or glass clutter."
+      "notes": "Built in ui/ on mock data; build and lint pass, headless walk-through clean at 60fps. Waiting for the creator to click through.",
+      "completed": "2026-12-14"
     },
     {
       "id": "vault-local-storage",
@@ -598,6 +615,46 @@ window.ROADMAP_DATA = {
     }
   ],
   "log": [
+    {
+      "date": "2026-12-14",
+      "text": "V0 mock sandbox built and polished after a visual pass; all five build tasks await the creator's click-through."
+    },
+    {
+      "date": "2026-12-14",
+      "text": "Marked v0-swarm-rebuild-motion implementation complete; verification is pending."
+    },
+    {
+      "date": "2026-12-14",
+      "text": "Started v0-swarm-rebuild-motion toward 0.1.0."
+    },
+    {
+      "date": "2026-12-14",
+      "text": "Marked v0-daily-brief-cards-feedback implementation complete; verification is pending."
+    },
+    {
+      "date": "2026-12-14",
+      "text": "Started v0-daily-brief-cards-feedback toward 0.1.0."
+    },
+    {
+      "date": "2026-12-14",
+      "text": "Marked v0-intake-and-profile-chat implementation complete; verification is pending."
+    },
+    {
+      "date": "2026-12-14",
+      "text": "Started v0-intake-and-profile-chat toward 0.1.0."
+    },
+    {
+      "date": "2026-12-14",
+      "text": "Marked v0-dashboard-closet-item-detail implementation complete; verification is pending."
+    },
+    {
+      "date": "2026-12-14",
+      "text": "Started v0-dashboard-closet-item-detail toward 0.1.0."
+    },
+    {
+      "date": "2026-12-14",
+      "text": "Marked component-buffet-design-system implementation complete; verification is pending."
+    },
     {
       "date": "2026-12-14",
       "text": "Built the first pass of the V0 sandbox in ui/: design tokens, pixel fog, drawn mock closet, and all five screens. Visual check pending."

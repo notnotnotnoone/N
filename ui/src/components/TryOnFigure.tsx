@@ -1,3 +1,4 @@
+import { useId } from 'react'
 import type { Item } from '../mock/closet'
 import { Garment } from './Garment'
 
@@ -10,6 +11,7 @@ export function TryOnFigure({ pieces, className }: { pieces: Item[]; className?:
   const shoes = by('Shoes')
   const hat = by('Extras')
   const skin = '#c49c84'
+  const torso = useId().replace(/[^a-zA-Z0-9]/g, '')
 
   return (
     <svg viewBox="0 0 240 540" className={className} role="img" aria-label="Mock try-on of this outfit">
@@ -22,7 +24,14 @@ export function TryOnFigure({ pieces, className }: { pieces: Item[]; className?:
       <ellipse cx="195" cy="247" rx="8" ry="13" fill={skin} />
 
       {bottom && <Garment item={bottom} x={18} y={232} width={204} height={265} decorative />}
-      {top && <Garment item={top} x={20} y={72} width={200} height={200} decorative />}
+      <clipPath id={torso}>
+        <rect x="69" y="60" width="102" height="230" />
+      </clipPath>
+      {top && (
+        <g clipPath={outer ? `url(#${torso})` : undefined}>
+          <Garment item={top} x={20} y={72} width={200} height={200} decorative />
+        </g>
+      )}
       {outer && <Garment item={outer} open x={13} y={68} width={214} height={outer.kind === 'overcoat' ? 310 : 214} decorative />}
       {shoes && (
         <>

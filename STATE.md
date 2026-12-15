@@ -8,10 +8,19 @@ _Last updated: 2026-12-14_
 - Founding transcript saved read-only at `docs/origin/`.
 - `CONSTITUTION.md` (ideology), `docs/SPEC.md` (product spec), `AGENTS.md`, `MAP.md`, `STATE.md`, `README.md` (including AGY/Gemini-only 2.5-min cache-warm timer rule), and `docs/plans/v0-aesthetic-sandbox.md` (detailed V0 implementation plan) written.
 - Visual highway roadmap initialized via `roadmap-gen` at `docs/roadmap/` (`index.html`, `tasks.html`, `roadmap.js`) with CLI & validator in `scripts/` (25 tasks across V0 → Spike 1 → Spike 2 → V1/Spike 3 → V2).
+- V0 mock sandbox built in `ui/` (see Current target).
 - `ui/` scaffolded with Vite + React 19 + TypeScript + Tailwind CSS v4 + Motion (`motion/react`) + Radix UI + Lucide (`npm run build` passes cleanly).
 
 ## Current target
-**Build V0 (`0.1.0`, the 100% mock-data aesthetic sandbox)** following `docs/plans/v0-aesthetic-sandbox.md`: next up is `component-buffet-design-system` (Fuji Morning tokens, `ContourHorizon.tsx`, `PixelFogInput.tsx` ported from `GlyphMoundVoiceInput`, `FogVeil.tsx`, and believable `mock/` dataset). Real name ("N" / "Narvis" placeholders) can be swapped in one pass whenever it clicks.
+**Creator click-through of V0 (`0.1.0`).** The mock sandbox is built in `ui/` (branch `v0-aesthetic-sandbox`, not merged). All five build tasks are `unverified` until the creator has clicked through it.
+
+Built: Quiet Room, Item Detail with "This is wrong", Intake dump-and-approve, Daily Brief Mode 1 and 2, try-on swap, -50/+50 slider with "Got time to talk?" and a 3-turn interview, Freeform Cat (swap, try-on, roast, why, note), Profile chat, Pixel Fog input and dissolve. Build and lint pass; a headless walk-through ran at 60 fps with no console errors.
+
+Things to know:
+- Garments are **drawn SVG stand-ins**, not photos. True fabric colour can only be judged once real photos arrive (Spike 1).
+- All Narvis lines in `ui/src/mock/` are **placeholder voice** for the creator to rewrite. None are prompts.
+- Refreshing the page resets everything. Dictation is faked (it "hears" a set phrase).
+- No new dependencies were installed, so the plan's design-library shortlist step was skipped.
 
 ## Locked V0 Design Direction (2026-12-14)
 - **Visual World:** `12/20 Fuji morning` (`contour bands`, `6.5%` lightness steps) — calm, warm, mystical, foggy morning painting (`#F4EAE2` → `#EBC8B8` → `#C8B7BE` → `#7989A7` → `#3F507B`). Warm alabaster ground behind clothes so fabric colors read truthfully.
@@ -25,9 +34,9 @@ _Last updated: 2026-12-14_
 - **Proposed V0 Stack:** Vite + React + TypeScript + Tailwind v4 + Motion (`motion/react`) in `ui/` (strictly zero direct AI calls).
 
 ## Next up
-1. **Build Fuji Morning tokens, Pixel Fog engine (porting `GlyphMoundVoiceInput`), and believable mock closet dataset** (`component-buffet-design-system`).
-2. **Build V0 screens in order:** Dashboard/Closet/Item Detail → Intake & Profile → Daily Brief Mode 1 & 2 + Slider/Popup + Freeform Cat → Swarm Rebuild pass.
-3. **Pick the real name** (whenever it clicks) and rename placeholders across all docs + `roadmap.js` in one pass.
+1. **Creator clicks through V0** and says what feels wrong (look, motion, voice).
+2. Fix that pass, then mark the V0 tasks done and merge the branch.
+3. **Pick the real name** and rename placeholders across all docs + `roadmap.js` in one pass.
 
 ## Open questions for the creator
 - Real name for the app and the butler.

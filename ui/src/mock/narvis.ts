@@ -221,15 +221,18 @@ export function interview(score: number, title: string, answers: string[]): Turn
     return { text: 'About these pieces in particular, or that kind of thing generally? Be precise; I’m writing it down.', chips: ['Just these pieces', 'Generally'] }
   }
   const about = answers[0].replace(/^The /, '').toLowerCase()
-  const scope = answers[1] === 'Generally' ? 'as a rule' : `in “${title}”, not everywhere`
+  const general = /general/i.test(answers[1])
+  const verdict = liked ? 'Likes' : 'Wary of'
   const rule =
     about === 'no effort'
-      ? `Outfits that need no thought land well (${scope}).`
-      : `${liked ? 'Likes' : 'Wary of'} the ${about} ${scope}.`
+      ? `Outfits that need no thought land well, like “${title}”.`
+      : general
+        ? `${verdict} that kind of ${about}; “${title}” is the example.`
+        : `${verdict} the ${about} in “${title}”, not everywhere.`
   if (answers.length === 2) {
     return { text: `Here is what I’d keep: “${rule}” Say no if I’ve overreached.`, chips: ['Keep it', 'No, forget it'] }
   }
-  const keep = answers[2] === 'Keep it'
+  const keep = /keep|yes|sure|fine/i.test(answers[2])
   return { rule: keep ? rule : null, text: keep ? 'Kept. It’s in your Taste Note.' : 'Forgotten. One rating is not a personality.' }
 }
 

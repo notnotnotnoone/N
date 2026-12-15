@@ -121,14 +121,15 @@ function ThisIsWrong({ item }: { item: Item }) {
       setSettled(true)
       setLines((l) => [...l, { mine: false, text: first.concede }])
       // The correction lands on the record itself.
-      const colour = /navy|black|blue|green|brown|grey|charcoal|olive|cream|white/i.exec(first.claim)?.[0]
+      const shade = /navy|black|blue|green|brown|grey|gray|charcoal|olive|cream|white/i
+      const colour = (shade.exec(claim) ?? shade.exec(first.claim))?.[0]
       setItems((items) =>
         items.map((i) =>
           i.id !== item.id
             ? i
             : colour
               ? { ...i, colorName: colour[0].toUpperCase() + colour.slice(1).toLowerCase(), spec: { ...i.spec, color: `Your reading: ${colour.toLowerCase()}` } }
-              : { ...i, spec: { ...i.spec, vibe: `${i.spec.vibe}. You say: ${first.claim}` } },
+              : { ...i, spec: { ...i.spec, vibe: `${i.spec.vibe}. You say: ${claim.replace(/[.!]+$/, '')}` } },
         ),
       )
     }, 700)

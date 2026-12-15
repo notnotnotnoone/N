@@ -268,6 +268,8 @@ function isDark(hex: string) {
 
 const LIGHT = 'rgba(255,250,240,0.16)'
 const SHADE = 'rgba(0,0,0,0.16)'
+const NAP = 'rgba(255,250,240,0.09)'
+const PIT = 'rgba(0,0,0,0.1)'
 
 /** Weave and nap, as a repeating tile: cheaper and crisper than noise filters. */
 const WEAVE: Record<Texture, { size: number; rotate?: number; tile: ReactNode }> = {
@@ -301,24 +303,24 @@ const WEAVE: Record<Texture, { size: number; rotate?: number; tile: ReactNode }>
     ),
   },
   wool: {
-    size: 11,
+    size: 7,
     tile: (
       <>
-        <circle cx="2" cy="3" r="0.9" fill={LIGHT} />
-        <circle cx="7" cy="1.5" r="0.7" fill={SHADE} />
-        <circle cx="9" cy="7" r="1" fill={LIGHT} />
-        <circle cx="4" cy="9" r="0.8" fill={SHADE} />
-        <circle cx="6" cy="5" r="0.5" fill={LIGHT} />
+        <circle cx="1.2" cy="1.8" r="0.55" fill={NAP} />
+        <circle cx="4.6" cy="0.9" r="0.45" fill={PIT} />
+        <circle cx="5.8" cy="4.4" r="0.6" fill={NAP} />
+        <circle cx="2.4" cy="5.6" r="0.5" fill={PIT} />
+        <circle cx="3.6" cy="3.2" r="0.35" fill={NAP} />
       </>
     ),
   },
   fleece: {
-    size: 8,
+    size: 5,
     tile: (
       <>
-        <circle cx="2" cy="2" r="0.7" fill={LIGHT} />
-        <circle cx="6" cy="5" r="0.7" fill={SHADE} />
-        <circle cx="3" cy="6.5" r="0.5" fill={SHADE} />
+        <circle cx="1.2" cy="1.2" r="0.45" fill={NAP} />
+        <circle cx="3.6" cy="3" r="0.45" fill={PIT} />
+        <circle cx="1.8" cy="4.1" r="0.35" fill={PIT} />
       </>
     ),
   },
@@ -328,8 +330,8 @@ const WEAVE: Record<Texture, { size: number; rotate?: number; tile: ReactNode }>
     rotate: 24,
     tile: (
       <>
-        <rect width="10" height="62" fill="rgba(255,255,255,0.09)" />
-        <rect x="24" width="3" height="62" fill="rgba(255,255,255,0.12)" />
+        <rect width="10" height="62" fill="rgba(255,255,255,0.05)" />
+        <rect x="24" width="3" height="62" fill="rgba(255,255,255,0.07)" />
       </>
     ),
   },
@@ -426,7 +428,7 @@ export function Garment({ item, view = 'front', open, shadow, className, decorat
           {/* A soft fold or two, so it reads as cloth rather than a shape. */}
           <path
             d={vh > 220 ? `M70 70C84 130 66 190 74 ${vh}M134 90C122 150 140 200 130 ${vh}` : 'M62 70C74 110 66 150 78 190M140 86C128 116 138 150 130 186'}
-            stroke="rgba(20,16,30,0.11)"
+            stroke="rgba(20,16,30,0.07)"
             strokeWidth="9"
             strokeLinecap="round"
             fill="none"

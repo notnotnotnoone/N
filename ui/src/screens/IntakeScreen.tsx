@@ -162,7 +162,7 @@ function Cleaning() {
         {SHOTS.map((shot, i) => (
           <li
             key={`${shot.item.id}-${shot.view}`}
-            className="h-44 w-40 border-[6px] border-paper-garment bg-[#ddd3cf] p-2 shadow-[0_8px_24px_-12px_rgba(31,38,51,0.4)]"
+            className="h-40 w-36 border-[6px] border-paper-garment bg-[#ddd3cf] p-2 shadow-[0_8px_24px_-12px_rgba(31,38,51,0.4)]"
             style={{ transform: `rotate(${TILT[i % TILT.length]}deg)` }}
           >
             <Garment item={shot.item} view={shot.view} decorative className="h-full w-full" />
