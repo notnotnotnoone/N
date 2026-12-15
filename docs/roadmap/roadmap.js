@@ -634,6 +634,10 @@ window.ROADMAP_DATA = {
   "log": [
     {
       "date": "2026-12-14",
+      "text": "Redrew the small landscape as ink and wash to match the Daily Brief painting."
+    },
+    {
+      "date": "2026-12-14",
       "text": "Restyled V0 around one Fuji painting that settles into contour linework; added PRODUCT.md and DESIGN.md."
     },
     {

@@ -99,7 +99,7 @@ components:
 
 **Creative North Star: "One Landscape"**
 
-A Fuji morning on rag paper. On the Daily Brief it is a full-window painting that greets you; once there is work to do the paint drains away and only its drawing remains, as a small ink horizon and as contour strokes that divide, shelve and mark. The clothes then lead.
+A Fuji morning on rag paper. On the Daily Brief it is a full-window painting that greets you; once there is work to do the paint drains away and only its drawing remains, as a small ink-and-wash horizon and as contour strokes that divide, shelve and mark. The clothes then lead.
 
 The system refuses the dashboard of bordered cards. Structure comes from space, contour linework and a few sheets of warm alabaster lying on the paper. It is calm and daily, not a showpiece: movement is barely there.
 
@@ -133,7 +133,7 @@ Cool slate ink on warm morning paper, with peach held back for the user's own ma
 The painting uses its own literal pigments (sky, ridge, water and snow gradients in `ui/src/fog/Landscape.tsx`). They are paint, not interface tokens.
 
 ### Named Rules
-**The Paint Stays in the Painting Rule.** Painted colour belongs to the greeting. Everywhere else the landscape is slate linework on paper.
+**The Paint Stays in the Painting Rule.** Full painted colour belongs to the greeting. Everywhere else the landscape is ink on paper with a light wash of the same pigments (`Horizon`), and interface linework stays slate.
 
 **The Truthful Fabric Rule.** Garments sit on clean Alabaster; grain, tint and gradient never go over them.
 
@@ -218,7 +218,7 @@ A 1px line grading slate to warm from -50 to +50, a centre tick, a 16px bead, th
 Narvis has no avatar and no bubble: his words are serif on the page. Only the user's words get a bubble.
 
 ### Landscape and Horizon (signature)
-`Landscape` paints behind the app and fades out over 1.1s when the greeting ends. `Horizon` is the same mountain, sun, ridges and shore in slate at 42%, shown whole and never behind words.
+`Landscape` paints behind the app and fades out over 1.1s when the greeting ends. `Horizon` is the same scene as ink and wash: same geometry, clouds, birds, treeline, mist and water, lines firmer up close, edges dissolving into the paper. It never sits behind words, and it must keep detail parity with the painting.
 
 ### Motion
 The one physics is fog: content dissolves into drifting grains and condenses back. Two mist banks cross the painting in 90s and 130s and hold while a field has focus. Sliders, flips and filters respond at once. Reduced motion stills all of it.

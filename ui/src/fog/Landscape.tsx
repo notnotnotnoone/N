@@ -1,3 +1,5 @@
+import { useId } from 'react'
+
 /**
  * One landscape, two states. Painted behind the whole app while Narvis greets
  * you; otherwise it survives only as its own line drawing (`Horizon`), placed
@@ -35,6 +37,27 @@ const SNOW =
 /** The waterline wanders a little; a ruled edge would give the paint away. */
 const SHORE = [553, 548, 556, 550, 557, 549, 554, 547, 556, 551, 555, 548, 552]
 
+const FLANK = 'M1052 262C1086 318 1170 420 1330 482L1120 520C1108 420 1084 330 1052 262Z'
+const BIRDS = 'M610 214q7-7 13 0q6-7 13 0M656 196q5-5 10 0q5-5 10 0M636 240q4-4 8 0q4-4 8 0'
+const CLOUDS = [
+  { d: 'M690 112C750 104 786 112 830 106C876 101 930 108 988 100C944 112 902 110 868 117C820 124 748 112 690 112Z', o: 0.6 },
+  { d: 'M1130 232C1230 222 1330 228 1440 220L1440 232C1340 238 1220 242 1130 232Z', o: 0.6 },
+  { d: 'M600 368C690 360 790 366 912 358C830 374 690 376 600 368Z', o: 0.75 },
+  { d: 'M0 214C90 204 200 210 300 202C220 220 90 224 0 222Z', o: 0.55 },
+]
+/** The lower edge of the snow only: its sides belong to the mountain's own outline. */
+const SNOWLINE =
+  'M1148 268C1132 262 1124 254 1116 250C1113 266 1112 286 1106 300C1098 280 1092 256 1084 240C1080 252 1078 262 1072 266C1066 254 1060 246 1054 244C1050 270 1046 306 1038 326C1032 298 1028 262 1018 246C1012 252 1006 268 998 272C996 258 990 246 984 244C976 262 962 282 946 292'
+/** Lines that wrap the cone and give it its turn. */
+const SLOPES = [
+  'M990 270C966 340 916 410 838 468',
+  'M1004 300C990 364 956 432 900 488',
+  'M1026 340C1022 396 1006 450 978 500',
+  'M1062 290C1072 360 1090 430 1120 496',
+  'M1092 300C1116 372 1160 440 1222 494',
+  'M1120 292C1164 366 1234 436 1330 488',
+]
+
 /** Little conifers standing along the near ridge. */
 const TREES = Array.from({ length: 150 }, (_, i) => {
   const cluster = Math.floor(i / 10)
@@ -59,31 +82,104 @@ const RIPPLES = Array.from({ length: 70 }, (_, i) => {
   return { x, y, len, fade: under ? 0.5 - depth * 0.36 : 0.22 - depth * 0.12 }
 })
 
-/** The painting's own drawing: same mountain, sun, ridges and shore, in ink. */
+/**
+ * The same scene as ink and wash, for wherever the colour has drained away.
+ * Same geometry as the painting; strokes get lighter with distance and the
+ * edges dissolve into the paper, so it never reads as a cut-out icon.
+ */
 export function Horizon({ className }: { className?: string }) {
+  const id = useId()
+  const u = (name: string) => `url(#${id}${name})`
+  const ink = '#3f507b'
   const paper = 'var(--paper-ground)'
+  const hair = { fill: 'none', stroke: ink, vectorEffect: 'non-scaling-stroke' as const, strokeLinecap: 'round' as const }
+  // Far to near: deeper wash, firmer line.
+  const layers = [
+    { ys: FAR, wash: '#c8b7be', o: 0.78, line: 0.34 },
+    { ys: MID, wash: '#9497b1', o: 0.74, line: 0.5 },
+    { ys: NEAR, wash: '#5b6b91', o: 0.78, line: 0.72 },
+  ]
+
   return (
-    <svg
-      aria-hidden
-      viewBox="0 140 1440 440"
-      preserveAspectRatio="xMidYMax meet"
-      className={className}
-      fill="none"
-      stroke="#3f507b"
-      strokeOpacity="0.42"
-    >
-      <g vectorEffect="non-scaling-stroke">
-        <circle cx="742" cy="330" r="33" vectorEffect="non-scaling-stroke" />
-        <path d={FUJI} fill={paper} vectorEffect="non-scaling-stroke" />
-        <path d={SNOW} vectorEffect="non-scaling-stroke" />
-        {[FAR, MID, NEAR].map((ys, i) => (
-          <g key={i}>
-            {/* Paper fill hides what is behind; only the crest is inked. */}
-            <path d={ridge(ys, 570)} fill={paper} stroke="none" />
-            <path d={ridge(ys)} vectorEffect="non-scaling-stroke" />
+    <svg aria-hidden viewBox="240 90 1200 540" preserveAspectRatio="xMidYMax meet" className={className}>
+      <defs>
+        <linearGradient id={`${id}sides`} x1="0" y1="0" x2="1440" y2="0" gradientUnits="userSpaceOnUse">
+          <stop offset="0.17" stopColor="#000" />
+          <stop offset="0.4" stopColor="#fff" />
+          <stop offset="0.86" stopColor="#fff" />
+          <stop offset="1" stopColor="#000" />
+        </linearGradient>
+        <linearGradient id={`${id}floor`} x1="0" y1="550" x2="0" y2="630" gradientUnits="userSpaceOnUse">
+          <stop offset="0" stopColor="#fff" />
+          <stop offset="1" stopColor="#000" />
+        </linearGradient>
+        <mask id={`${id}x`} maskUnits="userSpaceOnUse" x="0" y="0" width="1440" height="900">
+          <rect width="1440" height="900" fill={u('sides')} />
+        </mask>
+        <mask id={`${id}y`} maskUnits="userSpaceOnUse" x="0" y="0" width="1440" height="900">
+          <rect width="1440" height="900" fill={u('floor')} />
+        </mask>
+        <linearGradient id={`${id}cone`} x1="0" y1="166" x2="0" y2="520" gradientUnits="userSpaceOnUse">
+          <stop offset="0" stopColor="#6d7da0" stopOpacity="0.92" />
+          <stop offset="1" stopColor="#d4bfc0" stopOpacity="0.55" />
+        </linearGradient>
+        <radialGradient id={`${id}glow`}>
+          <stop offset="0" stopColor="#ebc8b8" stopOpacity="0.85" />
+          <stop offset="1" stopColor="#ebc8b8" stopOpacity="0" />
+        </radialGradient>
+        <radialGradient id={`${id}mist`}>
+          <stop offset="0" stopColor={paper} stopOpacity="0.95" />
+          <stop offset="1" stopColor={paper} stopOpacity="0" />
+        </radialGradient>
+        <pattern id={`${id}hatch`} width="11" height="11" patternUnits="userSpaceOnUse" patternTransform="rotate(58)">
+          <path d="M0 0H11" stroke={ink} strokeOpacity="0.45" strokeWidth="2" />
+        </pattern>
+        <clipPath id={`${id}mountain`}>
+          <path d={FUJI} />
+        </clipPath>
+      </defs>
+
+      <g mask={u('x')}>
+        <g mask={u('y')}>
+          <circle cx="742" cy="330" r="170" fill={u('glow')} />
+          <circle cx="742" cy="330" r="33" fill="#fdf4e8" />
+          <circle cx="742" cy="330" r="33" {...hair} strokeOpacity="0.45" />
+          {CLOUDS.map((c) => (
+            <path key={c.d} d={c.d} {...hair} strokeOpacity="0.28" />
+          ))}
+          <path d={BIRDS} {...hair} strokeOpacity="0.75" />
+
+          <path d={FUJI} fill={paper} />
+          <path d={FUJI} fill={u('cone')} />
+          <path d={FLANK} fill={u('hatch')} clipPath={u('mountain')} />
+          <g clipPath={u('mountain')}>
+            <path d={SNOW} fill="#fbf6f1" />
           </g>
-        ))}
-        <path d="M0 560H300M360 566H610M700 560H1080M1150 567H1440M180 578H330M930 576H1140" vectorEffect="non-scaling-stroke" />
+          {SLOPES.map((d) => (
+            <path key={d} d={d} {...hair} strokeOpacity="0.42" />
+          ))}
+          <path d={SNOWLINE} {...hair} strokeOpacity="0.6" />
+          <path d={FUJI.split('L1470 540')[0]} {...hair} strokeOpacity="0.72" />
+
+          {layers.map(({ ys, wash, o, line }, i) => (
+            <g key={i}>
+              {i === 2 && <path d={TREES} fill="#46577f" opacity="0.8" />}
+              <path d={ridge(ys, 570)} fill={paper} />
+              <path d={ridge(ys, 570)} fill={wash} opacity={o} />
+              <path d={ridge(ys)} {...hair} strokeOpacity={line} />
+              {[8, 17].map((by) => (
+                <path key={by} d={ridge(shift(ys, by))} {...hair} stroke="#fbf3ec" strokeOpacity="0.55" />
+              ))}
+              {/* Mist pools between one ridge and the next. */}
+              <ellipse cx={[330, 1120, 1330][i]} cy={[492, 512, 532][i]} rx={[380, 320, 220][i]} ry="20" fill={u('mist')} />
+            </g>
+          ))}
+
+          <path d={ridge(SHORE)} {...hair} strokeOpacity="0.4" />
+          {RIPPLES.map((r, i) => (
+            <path key={i} d={`M${r.x - r.len / 2} ${r.y}h${r.len}`} {...hair} strokeOpacity={Math.min(0.75, r.fade * 1.5)} />
+          ))}
+        </g>
       </g>
     </svg>
   )
@@ -124,17 +220,16 @@ export function Landscape({ painted }: { painted: boolean }) {
           <circle cx="742" cy="330" r="33" fill="#fdf4e8" />
           {/* High thin cloud, laid on in single strokes. */}
           <g fill="#fbf1ea">
-            <path d="M690 112C750 104 786 112 830 106C876 101 930 108 988 100C944 112 902 110 868 117C820 124 748 112 690 112Z" opacity="0.6" />
-            <path d="M1130 232C1230 222 1330 228 1440 220L1440 232C1340 238 1220 242 1130 232Z" opacity="0.6" />
-            <path d="M600 368C690 360 790 366 912 358C830 374 690 376 600 368Z" opacity="0.75" />
-            <path d="M0 214C90 204 200 210 300 202C220 220 90 224 0 222Z" opacity="0.55" />
+            {CLOUDS.map((c) => (
+              <path key={c.d} d={c.d} opacity={c.o} />
+            ))}
           </g>
           <path d={FUJI} fill="url(#fuji)" />
           <path d={SNOW} fill="#f8efe9" />
           {/* The shaded flank: one broad wash that gives the cone its turn. */}
-          <path d="M1052 262C1086 318 1170 420 1330 482L1120 520C1108 420 1084 330 1052 262Z" fill="#56678f" opacity="0.16" />
+          <path d={FLANK} fill="#56678f" opacity="0.16" />
           {/* Three birds, a long way off. */}
-          <path d="M610 214q7-7 13 0q6-7 13 0M656 196q5-5 10 0q5-5 10 0M636 240q4-4 8 0q4-4 8 0" fill="none" stroke="#3f507b" strokeOpacity="0.55" strokeWidth="1.2" strokeLinecap="round" />
+          <path d={BIRDS} fill="none" stroke="#3f507b" strokeOpacity="0.55" strokeWidth="1.2" strokeLinecap="round" />
 
           <path d={ridge(FAR, 570)} fill="#c8b7be" />
           {[8, 17].map((by) => (

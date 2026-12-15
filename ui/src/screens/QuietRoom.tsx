@@ -19,7 +19,7 @@ export function QuietRoom() {
       <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_340px]">
         {/* No frame: the greeting sits straight on the drawn mountain. */}
         <section className="relative flex min-h-[380px] flex-col pt-14">
-          <Horizon className="pointer-events-none absolute right-0 bottom-8 hidden h-[170px] w-[400px] xl:block" />
+          <Horizon className="pointer-events-none absolute right-0 bottom-0 hidden h-[300px] w-[min(720px,calc(100%-340px))] xl:block" />
           <h1 className="voice max-w-[520px] text-[48px] leading-[1.08] tracking-[-0.015em] text-balance">
             Good morning. The room is ready.
           </h1>

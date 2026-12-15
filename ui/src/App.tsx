@@ -69,7 +69,7 @@ export function App() {
         <header className="mx-auto flex h-16 max-w-[1360px] items-center justify-between px-8">
           <p className="voice text-[16px] text-ink-primary/75 italic">Monday, 14 December. {WEATHER.replace(' · ', ', ')}.</p>
           {/* What the painting leaves behind. The Quiet Room draws it large instead. */}
-          {view !== 'room' && !(view === 'brief' && greeting) && <Horizon className="mx-6 hidden h-10 min-w-0 flex-1 md:block" />}
+          {view !== 'room' && !(view === 'brief' && greeting) && <Horizon className="mx-6 hidden h-12 min-w-0 flex-1 md:block" />}
           <nav className="flex gap-1">
             <LayoutGroup>
               {SCREENS.map((s) => (
