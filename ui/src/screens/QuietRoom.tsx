@@ -4,7 +4,6 @@ import { ArrowRight, Plus } from 'lucide-react'
 import { useStore } from '../lib/store'
 import { Contour } from '../components/Contour'
 import { Garment } from '../components/Garment'
-import { Horizon } from '../fog/Landscape'
 import { TasteNotePanel } from '../components/TasteNotePanel'
 import { CATEGORIES, type Category } from '../mock/closet'
 
@@ -18,8 +17,7 @@ export function QuietRoom() {
     <div className="mx-auto max-w-[1360px] px-8 pb-16">
       <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_340px]">
         {/* No frame: the greeting sits straight on the drawn mountain. */}
-        <section className="relative flex min-h-[380px] flex-col pt-14">
-          <Horizon className="pointer-events-none absolute right-0 bottom-0 hidden h-[300px] w-[min(720px,calc(100%-340px))] xl:block" />
+        <section className="flex min-h-[380px] flex-col pt-14">
           <h1 className="voice max-w-[520px] text-[48px] leading-[1.08] tracking-[-0.015em] text-balance">
             Good morning. The room is ready.
           </h1>

@@ -1,9 +1,9 @@
 import { useId } from 'react'
 
 /**
- * One landscape, two states. Painted behind the whole app while Narvis greets
- * you; otherwise it survives only as its own line drawing (`Horizon`), placed
- * where it can be seen whole and never behind words. Still, apart from the mist.
+ * One landscape, two states, always behind the app. Painted while Narvis greets
+ * you; otherwise a faint ink-and-wash drawing of the same scene. Still, apart
+ * from the mist.
  */
 
 const W = 1440
@@ -83,11 +83,10 @@ const RIPPLES = Array.from({ length: 70 }, (_, i) => {
 })
 
 /**
- * The same scene as ink and wash, for wherever the colour has drained away.
- * Same geometry as the painting; strokes get lighter with distance and the
- * edges dissolve into the paper, so it never reads as a cut-out icon.
+ * The same scene as ink and wash, for when the colour has drained away. Same
+ * geometry as the painting; strokes get lighter with distance.
  */
-export function Horizon({ className }: { className?: string }) {
+function Drawing({ className }: { className?: string }) {
   const id = useId()
   const u = (name: string) => `url(#${id}${name})`
   const ink = '#3f507b'
@@ -101,21 +100,12 @@ export function Horizon({ className }: { className?: string }) {
   ]
 
   return (
-    <svg aria-hidden viewBox="240 90 1200 540" preserveAspectRatio="xMidYMax meet" className={className}>
+    <svg aria-hidden viewBox="0 90 1440 540" preserveAspectRatio="xMidYMax slice" className={className}>
       <defs>
-        <linearGradient id={`${id}sides`} x1="0" y1="0" x2="1440" y2="0" gradientUnits="userSpaceOnUse">
-          <stop offset="0.17" stopColor="#000" />
-          <stop offset="0.4" stopColor="#fff" />
-          <stop offset="0.86" stopColor="#fff" />
-          <stop offset="1" stopColor="#000" />
-        </linearGradient>
-        <linearGradient id={`${id}floor`} x1="0" y1="550" x2="0" y2="630" gradientUnits="userSpaceOnUse">
+        <linearGradient id={`${id}floor`} x1="0" y1="520" x2="0" y2="622" gradientUnits="userSpaceOnUse">
           <stop offset="0" stopColor="#fff" />
           <stop offset="1" stopColor="#000" />
         </linearGradient>
-        <mask id={`${id}x`} maskUnits="userSpaceOnUse" x="0" y="0" width="1440" height="900">
-          <rect width="1440" height="900" fill={u('sides')} />
-        </mask>
         <mask id={`${id}y`} maskUnits="userSpaceOnUse" x="0" y="0" width="1440" height="900">
           <rect width="1440" height="900" fill={u('floor')} />
         </mask>
@@ -139,8 +129,7 @@ export function Horizon({ className }: { className?: string }) {
         </clipPath>
       </defs>
 
-      <g mask={u('x')}>
-        <g mask={u('y')}>
+      <g mask={u('y')}>
           <circle cx="742" cy="330" r="170" fill={u('glow')} />
           <circle cx="742" cy="330" r="33" fill="#fdf4e8" />
           <circle cx="742" cy="330" r="33" {...hair} strokeOpacity="0.45" />
@@ -164,8 +153,8 @@ export function Horizon({ className }: { className?: string }) {
           {layers.map(({ ys, wash, o, line }, i) => (
             <g key={i}>
               {i === 2 && <path d={TREES} fill="#46577f" opacity="0.8" />}
-              <path d={ridge(ys, 570)} fill={paper} />
-              <path d={ridge(ys, 570)} fill={wash} opacity={o} />
+              <path d={ridge(ys, 900)} fill={paper} />
+              <path d={ridge(ys, 900)} fill={wash} opacity={o} />
               <path d={ridge(ys)} {...hair} strokeOpacity={line} />
               {[8, 17].map((by) => (
                 <path key={by} d={ridge(shift(ys, by))} {...hair} stroke="#fbf3ec" strokeOpacity="0.55" />
@@ -179,7 +168,6 @@ export function Horizon({ className }: { className?: string }) {
           {RIPPLES.map((r, i) => (
             <path key={i} d={`M${r.x - r.len / 2} ${r.y}h${r.len}`} {...hair} strokeOpacity={Math.min(0.75, r.fade * 1.5)} />
           ))}
-        </g>
       </g>
     </svg>
   )
@@ -253,6 +241,8 @@ export function Landscape({ painted }: { painted: boolean }) {
         </g>
 
       </svg>
+
+      <Drawing className="faint absolute inset-x-0 bottom-0 h-[68vh] w-full" />
 
       <div className="mist mist-a" />
       <div className="mist mist-b" />

@@ -16,7 +16,7 @@ _Last updated: 2026-12-14_
 
 Built: Quiet Room, Item Detail with "This is wrong", Intake dump-and-approve, Daily Brief Mode 1 and 2, try-on swap, -50/+50 slider with "Got time to talk?" and a 3-turn interview, Freeform Cat (swap, try-on, roast, why, note), Profile chat, Pixel Fog input and dissolve. Build and lint pass; a headless walk-through ran at 60 fps with no console errors.
 
-**Restyle (2026-12-14, creator's picks):** one full-window Fuji painting greets on the Daily Brief, then settles into its own line drawing; every other screen is warm and drawn with contour lines; only the mist moves, barely. See `DESIGN.md`.
+**Restyle (2026-12-14, creator's picks):** one full-window Fuji painting greets on the Daily Brief, then settles; a faint ink-and-wash drawing of the same scene sits behind every other screen, with contour lines on top; only the mist moves, barely. See `DESIGN.md`.
 
 Things to know:
 - Garments are **drawn SVG stand-ins**, not photos. True fabric colour can only be judged once real photos arrive (Spike 1).

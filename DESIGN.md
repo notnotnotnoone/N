@@ -99,7 +99,7 @@ components:
 
 **Creative North Star: "One Landscape"**
 
-A Fuji morning on rag paper. On the Daily Brief it is a full-window painting that greets you; once there is work to do the paint drains away and only its drawing remains, as a small ink-and-wash horizon and as contour strokes that divide, shelve and mark. The clothes then lead.
+A Fuji morning on rag paper. On the Daily Brief it is a full-window painting that greets you; once there is work to do the paint drains away and only its drawing remains, as a faint ink-and-wash backdrop and as contour strokes that divide, shelve and mark. The clothes then lead.
 
 The system refuses the dashboard of bordered cards. Structure comes from space, contour linework and a few sheets of warm alabaster lying on the paper. It is calm and daily, not a showpiece: movement is barely there.
 
@@ -162,7 +162,7 @@ Button text is Inter 500 at 12.5 to 13px.
 
 ## Layout
 
-A centred 1360px column with a 32px gutter under a 64px header (date and weather left, four text destinations right, the small horizon between them from 768px up).
+A centred 1360px column with a 32px gutter under a 64px header (date and weather left, four text destinations right, nothing between them).
 
 - **Brief, plan:** one viewport. The greeting keeps the sky (600px max, at least 58vh with the header); directions auto-fit at 190px minimum on the pale water; voice bar and Build at the bottom.
 - **Brief, outfits:** fixed height. A snapping row of whole cards, two, or three from 880px of container, beside a 320px chat dock.
@@ -218,7 +218,7 @@ A 1px line grading slate to warm from -50 to +50, a centre tick, a 16px bead, th
 Narvis has no avatar and no bubble: his words are serif on the page. Only the user's words get a bubble.
 
 ### Landscape and Horizon (signature)
-`Landscape` paints behind the app and fades out over 1.1s when the greeting ends. `Horizon` is the same scene as ink and wash: same geometry, clouds, birds, treeline, mist and water, lines firmer up close, edges dissolving into the paper. It never sits behind words, and it must keep detail parity with the painting.
+`Landscape` paints behind the app and fades out over 1.1s when the greeting ends. `Horizon` is the same scene as ink and wash: same geometry, clouds, birds, treeline, mist and water, lines firmer up close, edges dissolving into the paper. It sits behind the whole app at 34% opacity, anchored to the bottom of the window, and must keep detail parity with the painting.
 
 ### Motion
 The one physics is fog: content dissolves into drifting grains and condenses back. Two mist banks cross the painting in 90s and 130s and hold while a field has focus. Sliders, flips and filters respond at once. Reduced motion stills all of it.
@@ -233,7 +233,7 @@ The one physics is fog: content dissolves into drifting grains and condenses bac
 
 ### Don't:
 - **Don't** make a dashboard of bordered cards.
-- **Don't** run linework behind words.
+- **Don't** run linework behind words, except the faint backdrop.
 - **Don't** give Narvis an avatar or a chatbot icon.
 - **Don't** add movement while the user is typing or rating.
 - **Don't** set prose or status sentences in the numeric font.
