@@ -2,7 +2,7 @@
 
 The project's shared notes. Every agent reads this at the start of a session and updates it at the end.
 
-_Last updated: 2026-12-14_
+_Last updated: 2026-12-15_
 
 ## Working now
 - Founding transcript saved read-only at `docs/origin/`.
@@ -19,6 +19,8 @@ Built: Quiet Room, Item Detail with "This is wrong", Intake dump-and-approve, Da
 **Restyle (2026-12-14, creator's picks):** one full-window Fuji painting greets on the Daily Brief, then settles; a faint ink-and-wash drawing of the same scene sits behind every other screen, with contour lines on top; only the mist moves, barely. See `DESIGN.md`.
 
 **Look pass from the critique (2026-12-14):** the backdrop fades to paper under the right-hand text columns; "Wear this today" is a real button with a chosen state; Intake review is one closet-style shelf; the chat dock's suggestions are written lines, not pills; Profile uses the same fog input as elsewhere. Creator approved how far the mountain fades (keep it); the rest is unverified until they have looked. The critique's behaviour findings were left alone on purpose.
+
+**Type, boldness and delight pass (2026-12-15, creator asked for "more delightful, a bit bolder, better typeset"):** display sizes raised across the app (Quiet Room welcome 66px, Daily Brief greeting 50px, Intake 56px, Item Detail 40px), voice and body type raised, the plan's five directions given plates 01–05 that match the outfit cards and Freeform Cat's "by number", and clothes, taste lines and spec values set in Newsreader where they are named. Small delights: the rating bead warms or cools with the score, the chosen outfit sheet lifts, Front/Back slides, primary arrows nudge, suggestion lines lean on hover, what you chose to wear condenses onto the Quiet Room, new Taste Note lines land wet, and a paper wash keeps the plan legible on short windows. Keyboard focus no longer scrolls the Taste Note or Profile lists sideways; unused font weights dropped. `DESIGN.md` updated. Unverified until the creator looks; behaviour and copy untouched.
 
 Things to know:
 - Garments are **drawn SVG stand-ins**, not photos. True fabric colour can only be judged once real photos arrive (Spike 1).

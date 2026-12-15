@@ -16,41 +16,44 @@ colors:
 typography:
   display:
     fontFamily: "Newsreader, Georgia, Times New Roman, serif"
-    fontSize: "48px"
+    fontSize: "clamp(42px, 4.8vw, 66px)"
     fontWeight: 400
-    lineHeight: 1.08
-    letterSpacing: "-0.015em"
+    lineHeight: 1.02
+    letterSpacing: "-0.028em"
   greeting:
     fontFamily: "Newsreader, Georgia, Times New Roman, serif"
-    fontSize: "clamp(30px, 2.6vw, 40px)"
+    fontSize: "clamp(32px, 3.3vw, 50px)"
     fontWeight: 400
-    lineHeight: 1.24
-    letterSpacing: "-0.01em"
+    lineHeight: 1.14
+    letterSpacing: "-0.022em"
   headline:
     fontFamily: "Newsreader, Georgia, Times New Roman, serif"
-    fontSize: "30px"
+    fontSize: "clamp(38px, 4.2vw, 56px)"
     fontWeight: 400
-    lineHeight: 1
+    lineHeight: 1.04
+    letterSpacing: "-0.025em"
   title:
     fontFamily: "Newsreader, Georgia, Times New Roman, serif"
     fontSize: "22px"
     fontWeight: 400
-    lineHeight: 1.25
+    lineHeight: 1.12
+    letterSpacing: "-0.012em"
   voice:
     fontFamily: "Newsreader, Georgia, Times New Roman, serif"
-    fontSize: "16px"
+    fontSize: "17px"
     fontWeight: 400
-    lineHeight: 1.45
+    lineHeight: 1.35
+    letterSpacing: "-0.005em"
   body:
     fontFamily: "Inter, -apple-system, BlinkMacSystemFont, sans-serif"
-    fontSize: "13px"
+    fontSize: "14px"
     fontWeight: 400
-    lineHeight: 1.625
+    lineHeight: 1.55
   label:
     fontFamily: "Inter, -apple-system, BlinkMacSystemFont, sans-serif"
-    fontSize: "11.5px"
+    fontSize: "12px"
     fontWeight: 500
-    letterSpacing: "0.02em"
+    letterSpacing: "0.01em"
   numeric:
     fontFamily: "JetBrains Mono, ui-monospace, SFMono-Regular, monospace"
     fontSize: "11px"
@@ -70,13 +73,13 @@ components:
     backgroundColor: "{colors.ink-primary}"
     textColor: "{colors.paper-garment}"
     rounded: "{rounded.pill}"
-    padding: "10px 20px"
+    padding: "11px 22px"
   button-ink-hover:
     backgroundColor: "{colors.ink-slate}"
   button-line:
     textColor: "{colors.ink-primary}"
     rounded: "{rounded.pill}"
-    padding: "7px 14px"
+    padding: "8px 15px"
   button-line-hover:
     backgroundColor: "rgba(235, 200, 184, 0.28)"
   sheet:
@@ -142,36 +145,38 @@ The painting uses its own literal pigments (sky, ridge, water and snow gradients
 
 ## Typography
 
-**Voice Font:** Newsreader (Georgia fallback), optical sizing on, italic for asides.
-**Interface Font:** Inter.
-**Numeric Font:** JetBrains Mono, tabular.
+**Voice Font:** Newsreader (Georgia fallback), optical sizing on, regular 400 only, italic for asides.
+**Interface Font:** Inter, 400 and 500 only.
+**Numeric Font:** JetBrains Mono, 400 and 500, tabular.
 
-**Character:** A bookish serif for anything said or named, a plain small sans for anything pressed.
+**Character:** The serif is set large and given room; it carries the morning, the names and the verdict. A plain small sans operates everything; mono only counts and labels the plates.
 
 ### Hierarchy
-- **Display** (400, 48px, 1.08): the Quiet Room welcome.
-- **Greeting** (400, clamp 30 to 40px, 1.24, balanced): the line in the sky.
-- **Headline** (400, 30 to 36px): screen and section titles, item name.
-- **Title** (400, 18 to 24px): directions, outfit cards, panel headings.
-- **Voice** (400, 14.5 to 16px, about 1.4): outfit notes, spec values, taste lines.
-- **Conversation** (400, 18px, 1.45): Narvis's turns, the same size in the chat dock and on Profile. In the dock only his latest is Night Ink; earlier ones recede to Muted Ink.
-- **Body** (400, 13px, 1.625): descriptions and help text.
-- **Label** (500, 11.5px, 0.02em, sentence case, Muted Ink): field names beside or above their value.
-- **Numeric** (10 to 13px): counts, scores, hex values, outfit plates.
+- **Display** (400, clamp 42 to 66px, 1.02, -0.028em, balanced): the Quiet Room welcome.
+- **Greeting** (400, clamp 32 to 50px, 1.14, -0.022em, balanced, 660px max): the line in the sky on the Daily Brief.
+- **Headline** (400, clamp 38 to 56px, 1.04, -0.025em, balanced): screen titles such as Intake. Item Detail names sit at clamp 32 to 40px; section headings run 32 to 36px (Closet 36, Profile 32), panel headings 24 to 27px (Freeform Cat 27, Taste Note 24).
+- **Title** (400, 21 to 25px, 1.12 to 1.15, -0.01em, balanced): directions 25px, outfit cards 22px, intake items 21px.
+- **Voice** (400, 15.5 to 21px, 1.35 to 1.45, slight negative tracking): outfit notes 15.5px, taste lines 16.5px, garment names in the closet and every spec value 17px, Narvis's chat turns 19px, the line under the Quiet Room welcome 20px italic, Profile questions 21px.
+- **Conversation** (400, 19px, 1.42, -0.003em): Narvis's turns in the chat dock; Profile runs at 21px. In the dock only his latest is Night Ink; earlier ones recede to Muted Ink.
+- **Body** (400, 13 to 14px, 1.5 to 1.6): direction lines, helper text and input text at 14px; dense card specs and captions at 13px. Prose wraps pretty.
+- **Label** (500, 12px, 0.01em, sentence case, Muted Ink): field names beside or above their value.
+- **Numeric** (10.5 to 14px): plate numbers 11px, the Closet count 12.5px, rating scale marks 10.5px, the signed score 14px, hex values 11.5px.
 
-Button text is Inter 500 at 12.5 to 13px.
+Button text is Inter 500 at 13 to 14px. Headings balance their lines; nothing in the voice font is synthetically bolded.
 
 ### Named Rules
 **The Three Voices Rule.** Newsreader is what is said or named, Inter is what is operated, JetBrains Mono is for figures.
+
+**The Shared Plate Rule.** The numbers are one system: the plan's five directions carry 01–05 above their contours, the outfit cards carry 01/05, and Freeform Cat's "point at one by number" points at both. Plates are the only numerals on the plan.
 
 ## Layout
 
 A centred 1360px column with a 32px gutter under a 64px header (date and weather left, four text destinations right, nothing between them).
 
-- **Brief, plan:** one viewport. The greeting keeps the sky (600px max, at least 58vh with the header); directions auto-fit at 190px minimum on the pale water; voice bar and Build at the bottom.
-- **Brief, outfits:** fixed height. A snapping row of whole cards, two, or three from 880px of container, beside a 320px chat dock.
+- **Brief, plan:** one viewport. The greeting keeps the sky (660px max, at least 58vh with the header); directions auto-fit at 190px minimum on the pale water, each with its plate above its contour; voice bar and Build at the bottom. On windows shorter than 820px a patch of paper (`.plan-wash`) rises behind the plan so the directions stay on pale ground when the ridges ride up.
+- **Brief, outfits:** fixed height. A snapping row of whole cards, two, or three from 880px of container, beside a 340px chat dock.
 - **Quiet Room:** welcome beside a 340px Taste Note, then an auto-fill garment grid (196px minimum) on one sheet.
-- **Profile:** conversation (560px measure) beside a 420px card.
+- **Profile:** conversation (580px measure) beside a 420px card.
 
 Rhythm runs 4, 8, 16, 32, 40px. Density is open around words and compact inside outfit cards.
 
@@ -181,7 +186,9 @@ Flat paper with one kind of lift. A sheet lies on the landscape; nothing else fl
 
 ### Shadow Vocabulary
 - **Sheet** (`0 1px 2px rgba(63,60,80,0.07), 0 14px 34px -18px rgba(63,60,90,0.28)`): outfit cards, the closet, intake review cards, today's pieces, the Brief's voice bar.
+- **Chosen sheet** (`0 2px 4px rgba(63,60,80,0.08), 0 30px 48px -22px rgba(63,60,90,0.46)`): the outfit chosen to wear today, lifted 4px above its neighbours.
 - **Bead** (`0 1px 4px rgba(31,38,51,0.18)`): the rating thumb.
+- **Ink hover** (`0 10px 22px -14px rgba(31,38,51,0.65)`): a filled button under the cursor.
 
 ### Named Rules
 **The Lifted, Not Boxed Rule.** A sheet has no border. It exists to hold clothes or take input; text regions sit directly on the paper.
@@ -199,37 +206,42 @@ The signature form is the **contour stroke**: four hand-drawn-feeling paths, str
 
 ### Buttons
 Quiet pills that give slightly when pressed (scale 0.97, 140ms).
-- **Ink** (filled, Slate Ink): the one forward action of a screen. Hover deepens to Night Ink.
-- **Line** (hairline-strong border): secondary actions, answer chips and "Wear this today". Hover takes a slate border and peach wash. Once chosen, the wear button fills with ink and takes a check; the other cards' wear buttons mute.
-- **Suggestion line:** in the chat dock, suggestions are italic voice lines in Slate Ink, each under its own contour, never a cloud of pills.
+- **Ink** (filled, Slate Ink, 13.5px, 11px 22px): the one forward action of a screen. Hover deepens to Night Ink, adds a soft ink shadow, and nudges a trailing arrow (`.btn-arrow`) 3px right.
+- **Line** (hairline-strong border, 13px, 8px 15px): secondary actions, answer chips and "Wear this today". Hover takes a slate border and peach wash. Once chosen, the wear button fills with ink and takes a check; the other cards' wear buttons mute.
+- **Suggestion line:** in the chat dock, suggestions are italic voice lines in Slate Ink, each under its own contour, never a cloud of pills. Hover leans the line 6px to the right under a peach wash.
 - **Text:** Slate Ink with a thin Lucide plus, for adding and asking.
 - **Disabled:** 45% opacity, no press. **Focus:** 1.5px Slate Ink outline, 2px offset.
 
 ### Navigation
-Plain 13px words. The current one is Night Ink with a two-line contour beneath that slides between items; the same mark serves closet filters and card tabs. The item drawer's Front/Back switch is the exception, a filled pill.
+Plain 13.5px words. The current one is Night Ink with a two-line contour beneath that slides between items; the same mark serves closet filters and card tabs. The item drawer's Front/Back switch is the exception, a filled ink pill that slides between the two options.
 
 ### Sheets (garment cards)
-Outfit cards stack upper, bottoms and shoes, separated by contour strokes, with a 12px strip of each garment's true colour down the left edge. In the closet each garment rests on its own two-line contour and rises 6px on hover.
+Outfit cards stack upper, bottoms and shoes, separated by contour strokes, with a 12px strip of each garment's true colour down the left edge. Notes are never clipped; the garment stack gives up the space. The outfit chosen to wear today lifts 4px, takes the Chosen sheet shadow and turns its plate to Night Ink while its button inks in.
+
+In the closet each garment rests on its own two-line contour, rises 8px and darkens that contour on hover. Garment names are set in Newsreader at 17px, the same voice as item names elsewhere; colour names stay Inter at 12px.
+
+### Taste Note
+Lines are Newsreader at 16.5px, each over its contour. A new line — added here or by Narvis in the chat — lands under a peach wash that dries over about 1.9s (`.fresh-ink`).
 
 ### Inputs
-- **Voice bar:** bordered Alabaster, mic and send as 36px circles, a slate stipple that rises only while listening or thinking. Still at rest.
+- **Voice bar:** bordered Alabaster, 14px input text, mic and send as 36px circles, a slate stipple that rises only while listening or thinking. Still at rest.
 - **Inline edit:** text that is editable where it sits; peach wash on hover and focus, a slate contour underline while focused, Enter or Escape commits.
 - **One text entry:** the Brief, the chat dock and Profile all use the voice bar.
 - **Focus:** border turns Slate Ink with a 1px ring.
 
 ### Rating horizon
-A 1px line grading slate to warm from -50 to +50, a centre tick, a 16px bead, the signed score in mono.
+A 1px line grading slate to warm from -50 to +50, a centre tick, a 17px bead, the signed score in mono. The bead takes the temperature of the score as it moves: slate ink on the cool side, warm peach on the warm, Alabaster at zero.
 
 ### The voice (chat)
 Narvis has no avatar and no bubble: his words are serif on the page. Only the user's words get a bubble.
 
 ### Landscape and Horizon (signature)
-Where a screen sets text down its right side (Taste Note, Profile card, chat dock), one shared fade (`.column-fade`) takes the backdrop to paper beneath it.
+Where a screen sets text down its right side (Taste Note, Profile card, chat dock), one shared fade (`.column-fade`) takes the backdrop to paper beneath it. On short windows the Daily Brief plan gets the same treatment through `.plan-wash`, a soft paper patch that only appears under 820px of height.
 
-`Landscape` paints behind the app and fades out over 1.1s when the greeting ends. `Horizon` is the same scene as ink and wash: same geometry, clouds, birds, treeline, mist and water, lines firmer up close, edges dissolving into the paper. It sits behind the whole app at 34% opacity, in the same frame as the painting so nothing shifts between screens, and must keep detail parity with the painting.
+`Landscape` paints behind the app and fades out over 1.1s when the greeting ends. `Drawing` is the same scene as ink and wash: same geometry, clouds, birds, treeline, mist and water, lines firmer up close, edges dissolving into the paper. It sits behind the whole app at 46% opacity, in the same frame as the painting so nothing shifts between screens, and must keep detail parity with the painting.
 
 ### Motion
-The one physics is fog: content dissolves into drifting grains and condenses back. Two mist banks cross the painting in 90s and 130s and hold while a field has focus. Sliders, flips and filters respond at once. Reduced motion stills all of it.
+The one physics is fog: content dissolves into drifting grains and condenses back. Two mist banks cross the painting in 90s and 130s and hold while a field has focus. Small responses are deterministic and in the same hand: arrows nudge on hover, suggestion lines lean, the chosen sheet lifts, what you chose to wear condenses onto its sheet on the Quiet Room, the rating bead warms or cools, the Front/Back pill slides, and a fresh Taste Note line dries. Reduced motion stills all of it.
 
 ## Do's and Don'ts
 

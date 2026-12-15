@@ -32,6 +32,7 @@ interface Look {
 
 const RAINY = /rain|wet|drizzle|walk|dirty|cargo|cold|puddle/i
 const OPENING: Message = { mine: false, text: 'Point at one by number. Complain freely.' }
+const plate = (n: number) => String(n).padStart(2, '0')
 
 export function DailyBrief() {
   const { items, setTasteNote, setGreeting } = useStore()
@@ -200,74 +201,78 @@ export function DailyBrief() {
     return (
       <div className="mx-auto flex min-h-[calc(100vh-64px)] max-w-[1360px] flex-col px-8 pb-7">
         {/* The sky belongs to the greeting; nothing else goes up here. */}
-        <section className="min-h-[calc(58vh-64px)] max-w-[600px] pt-[5vh]">
+        <section className="min-h-[calc(58vh-64px)] max-w-[660px] pt-[5vh]">
           <FogVeil veiled={rebuilding}>
-            <h1 className="voice text-[clamp(30px,2.6vw,40px)] leading-[1.24] tracking-[-0.01em] text-balance">{shownPlan.greeting}</h1>
+            <h1 className="voice text-[clamp(32px,3.3vw,50px)] leading-[1.14] tracking-[-0.022em] text-balance">{shownPlan.greeting}</h1>
           </FogVeil>
         </section>
 
         {/* The plan sits on the pale water, unboxed. */}
-        <FogVeil veiled={rebuilding} className="mt-auto">
-          <ul className="grid grid-cols-[repeat(auto-fit,minmax(190px,1fr))] gap-x-8 gap-y-5">
-            {shownPlan.directions.map((d, i) => (
-              <li key={d.id} className="group relative">
-                <Contour seed={i} lines={2} />
-                <button
-                  type="button"
-                  aria-label={`Delete direction ${i + 1}`}
-                  onClick={() => setPlan((p) => ({ ...p, directions: p.directions.filter((x) => x.id !== d.id) }))}
-                  className="absolute top-4 right-0 p-1 text-ink-muted opacity-0 group-hover:opacity-100 focus-visible:opacity-100"
-                >
-                  <X className="size-3.5" strokeWidth={1.4} />
-                </button>
-                <InlineEdit
-                  label={`Direction ${i + 1} title`}
-                  value={d.title}
-                  placeholder="Name it"
-                  autoFocus={d.id.startsWith('own-') && !d.title}
-                  onChange={(title) => editDirection(d.id, { title })}
-                  className="voice mt-2 pr-5 text-[22px] leading-tight"
-                />
-                <InlineEdit
-                  label={`Direction ${i + 1} description`}
-                  value={d.line}
-                  placeholder="One line about the mood"
-                  onChange={(line) => editDirection(d.id, { line })}
-                  className="mt-1.5 text-[13px] leading-relaxed text-ink-primary/75"
-                />
-              </li>
-            ))}
-          </ul>
-        </FogVeil>
+        <div className="plan-wash relative mt-auto">
+          <FogVeil veiled={rebuilding}>
+            <ul className="grid grid-cols-[repeat(auto-fit,minmax(190px,1fr))] gap-x-8 gap-y-6">
+              {shownPlan.directions.map((d, i) => (
+                <li key={d.id} className="group relative">
+                  {/* The plate numbers are the ones Freeform Cat points at. */}
+                  <span className="num block text-[11px] leading-none text-ink-slate/85">{plate(i + 1)}</span>
+                  <Contour seed={i} lines={2} className="mt-2" />
+                  <button
+                    type="button"
+                    aria-label={`Delete direction ${i + 1}`}
+                    onClick={() => setPlan((p) => ({ ...p, directions: p.directions.filter((x) => x.id !== d.id) }))}
+                    className="absolute top-0 right-0 p-1 text-ink-muted opacity-0 transition-opacity group-hover:opacity-100 focus-visible:opacity-100"
+                  >
+                    <X className="size-3.5" strokeWidth={1.4} />
+                  </button>
+                  <InlineEdit
+                    label={`Direction ${i + 1} title`}
+                    value={d.title}
+                    placeholder="Name it"
+                    autoFocus={d.id.startsWith('own-') && !d.title}
+                    onChange={(title) => editDirection(d.id, { title })}
+                    className="voice mt-2.5 w-full pr-6 text-[25px] leading-[1.12] tracking-[-0.014em]"
+                  />
+                  <InlineEdit
+                    label={`Direction ${i + 1} description`}
+                    value={d.line}
+                    placeholder="One line about the mood"
+                    onChange={(line) => editDirection(d.id, { line })}
+                    className="mt-2 w-full text-[14px] leading-[1.5] text-pretty text-ink-primary/80"
+                  />
+                </li>
+              ))}
+            </ul>
+          </FogVeil>
 
-        <div className="mt-4 flex justify-end gap-5 text-[12.5px]">
-          <button type="button" onClick={() => addDirection()} className="flex items-center gap-1.5 text-ink-slate hover:text-ink-primary">
-            <Plus className="size-3.5" strokeWidth={1.4} /> Add your own
-          </button>
-          <button type="button" disabled={!spare} onClick={() => addDirection(spare)} className="text-ink-slate hover:text-ink-primary disabled:opacity-30">
-            Ask for one more
-          </button>
-        </div>
-
-        <div className="mt-5 flex flex-wrap items-center gap-4">
-          <PixelFogInput
-            className="sheet min-w-[320px] flex-1"
-            value={context}
-            onChange={setContext}
-            onSubmit={replan}
-            thinking={planning}
-            phrase={CONTEXT_PHRASE}
-            placeholder="Anything about today? Weather, plans, what’s in the wash."
-          />
-          <div className="flex items-center gap-3">
-            {looks.length > 0 && (
-              <button type="button" onClick={() => setMode('outfits')} className="btn-line">
-                Back to outfits
-              </button>
-            )}
-            <button type="button" onClick={build} disabled={!plan.directions.length || rebuilding} className="btn-ink !px-7 !py-3.5">
-              Build outfits <ArrowRight className="size-4" strokeWidth={1.4} />
+          <div className="mt-5 flex justify-end gap-6 text-[13px]">
+            <button type="button" onClick={() => addDirection()} className="flex items-center gap-1.5 text-ink-slate transition-colors hover:text-ink-primary">
+              <Plus className="size-4" strokeWidth={1.4} /> Add your own
             </button>
+            <button type="button" disabled={!spare} onClick={() => addDirection(spare)} className="text-ink-slate transition-colors hover:text-ink-primary disabled:opacity-35">
+              Ask for one more
+            </button>
+          </div>
+
+          <div className="mt-5 flex flex-wrap items-center gap-4">
+            <PixelFogInput
+              className="sheet min-w-[320px] flex-1"
+              value={context}
+              onChange={setContext}
+              onSubmit={replan}
+              thinking={planning}
+              phrase={CONTEXT_PHRASE}
+              placeholder="Anything about today? Weather, plans, what’s in the wash."
+            />
+            <div className="flex items-center gap-3">
+              {looks.length > 0 && (
+                <button type="button" onClick={() => setMode('outfits')} className="btn-line py-3">
+                  Back to outfits
+                </button>
+              )}
+              <button type="button" onClick={build} disabled={!plan.directions.length || rebuilding} className="btn-ink px-8 py-4 text-[14px]">
+                Build outfits <ArrowRight className="btn-arrow size-4" strokeWidth={1.5} />
+              </button>
+            </div>
           </div>
         </div>
       </div>
@@ -277,14 +282,14 @@ export function DailyBrief() {
   return (
     <div className="mx-auto flex h-[calc(100vh-64px)] min-h-[680px] max-w-[1360px] flex-col px-8 pb-5">
       <div className="flex items-baseline justify-between gap-4 pb-3">
-        <button type="button" onClick={() => setMode('plan')} className="flex items-center gap-1.5 text-[12.5px] text-ink-muted hover:text-ink-primary">
+        <button type="button" onClick={() => setMode('plan')} className="flex items-center gap-1.5 text-[13px] text-ink-muted transition-colors hover:text-ink-primary">
           <ArrowLeft className="size-3.5" strokeWidth={1.4} /> The plan
         </button>
-        <h1 className="voice text-[18px] italic">
+        <h1 className="voice text-[21px] leading-tight tracking-[-0.01em] italic">
           {arrived < looks.length ? 'Coming out of the fog, one at a time.' : 'Today’s options. Rate them honestly; I will.'}
         </h1>
         {/* Only whole cards show, so say plainly that there are more. */}
-        <div className="flex w-20 justify-end gap-1">
+        <div className="flex w-24 justify-end gap-1.5">
           {([['Earlier outfits', ChevronLeft, -1, more.earlier], ['Later outfits', ChevronRight, 1, more.later]] as const).map(([name, Icon, way, open]) => (
             <button
               key={name}
@@ -292,16 +297,17 @@ export function DailyBrief() {
               aria-label={name}
               disabled={!open}
               onClick={() => strip.current?.scrollBy({ left: way * (strip.current.clientWidth + 16), behavior: 'smooth' })}
-              className="btn-line !p-1.5"
+              className="btn-line !p-2"
             >
-              <Icon className="size-3.5" strokeWidth={1.4} />
+              <Icon className="size-4" strokeWidth={1.4} />
             </button>
           ))}
         </div>
       </div>
 
       <div className="flex min-h-0 flex-1 gap-4">
-        <ol ref={strip} onScroll={measure} className="@container flex min-h-0 min-w-0 flex-1 snap-x snap-mandatory gap-4 overflow-x-auto pb-2">
+        {/* The negative margin and top padding give a chosen card room to lift without clipping. */}
+        <ol ref={strip} onScroll={measure} className="-mt-2 flex min-h-0 min-w-0 flex-1 snap-x snap-mandatory gap-4 overflow-x-auto pt-2 pb-2 @container">
           {looks.map((look, i) => (
             <li key={look.key} id={`plate-${i}`} className="h-full w-[calc((100cqw-1rem)/2)] shrink-0 snap-start @min-[880px]:w-[calc((100cqw-2rem)/3)]">
               {i < arrived ? (
@@ -316,8 +322,8 @@ export function DailyBrief() {
                   onTalk={(score) => startTalk(score, look.outfit.title)}
                 />
               ) : (
-                <div className="num grid h-full place-items-center rounded-[3px] bg-paper-garment/65 text-[11px] text-ink-muted">
-                  {String(i + 1).padStart(2, '0')}/{String(looks.length).padStart(2, '0')}
+                <div className="num grid h-full place-items-center rounded-[3px] bg-paper-garment/65 text-[11.5px] text-ink-muted">
+                  {plate(i + 1)}/{plate(looks.length)}
                 </div>
               )}
             </li>
@@ -325,7 +331,7 @@ export function DailyBrief() {
         </ol>
 
         <FreeformCat
-          className="mb-2 w-[320px] shrink-0"
+          className="mb-2 w-[340px] shrink-0"
           messages={messages}
           chips={chips}
           thinking={thinking}

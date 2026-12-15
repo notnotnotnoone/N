@@ -31,20 +31,20 @@ export function FreeformCat({ messages, chips, thinking, draft, onDraft, onSend,
 
   return (
     <aside aria-label="Freeform Cat" className={`flex min-h-0 flex-col ${className ?? ''}`}>
-      <h2 className="voice px-5 pt-3 text-[24px] italic">Freeform Cat</h2>
-      <Contour lines={3} seed={2} className="px-5" />
+      <h2 className="voice px-5 pt-3.5 text-[27px] leading-none tracking-[-0.012em] italic">Freeform Cat</h2>
+      <Contour lines={3} seed={2} className="mt-2.5 px-5" />
 
-      <div ref={scroller} className="min-h-0 flex-1 overflow-y-auto px-5 py-4" aria-live="polite">
+      <div ref={scroller} className="min-h-0 flex-1 overflow-y-auto px-5 py-5" aria-live="polite">
         <div className="flex flex-col gap-4">
           {messages.map((m, i) =>
             m.mine ? (
-              <p key={i} className="max-w-[88%] self-end rounded-2xl rounded-br-sm bg-mist-peach/45 px-4 py-2.5 text-[13.5px] leading-relaxed">
+              <p key={i} className="max-w-[88%] self-end rounded-2xl rounded-br-[4px] bg-mist-peach/50 px-4 py-2.5 text-[14px] leading-[1.5]">
                 {m.text}
               </p>
             ) : (
               <FogVeil key={i} veiled={false} appear={i > 0}>
                 {/* What he said last stands out; earlier remarks recede. */}
-                <p className={`voice text-[18px] leading-[1.45] text-pretty ${i === latest ? '' : 'text-ink-muted'}`}>{m.text}</p>
+                <p className={`voice text-[19px] leading-[1.42] tracking-[-0.003em] text-pretty ${i === latest ? '' : 'text-ink-muted'}`}>{m.text}</p>
               </FogVeil>
             ),
           )}
@@ -56,9 +56,9 @@ export function FreeformCat({ messages, chips, thinking, draft, onDraft, onSend,
         </div>
       </div>
 
-      <div className="px-3 pt-3">
+      <div className="px-3 pt-2">
         {/* Things you might say, written down the margin rather than piled up as pills. */}
-        <ul className="mb-2 px-2">
+        <ul className="mb-2.5 px-2">
           {chips.map((chip, i) => (
             <li key={chip}>
               <Contour seed={i} />
@@ -66,7 +66,7 @@ export function FreeformCat({ messages, chips, thinking, draft, onDraft, onSend,
                 type="button"
                 disabled={thinking}
                 onClick={() => onSend(chip)}
-                className="voice w-full rounded-[3px] py-0.5 text-left text-[15px] leading-snug text-ink-slate italic hover:bg-mist-peach/25 hover:text-ink-primary disabled:opacity-45"
+                className="voice w-full rounded-[3px] py-1 text-left text-[16px] leading-snug text-ink-slate italic transition-[padding,background-color,color] duration-200 hover:bg-mist-peach/25 hover:pl-1.5 hover:text-ink-primary disabled:opacity-45"
               >
                 {chip}
               </button>

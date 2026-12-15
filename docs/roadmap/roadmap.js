@@ -651,6 +651,10 @@ window.ROADMAP_DATA = {
   "log": [
     {
       "date": "2026-12-15",
+      "text": "Refined the V0 look on the creator's ask (bolder, more delightful, better typeset): larger display and voice type, shared plate numbers 01-05 on the plan, serif garment and taste lines, temperature-taking rating bead, lifting chosen outfit sheet, sliding Front/Back pill, arrow nudges, wet-ink Taste Note lines, fog-condensing today's pieces, and a paper wash for the plan on short windows."
+    },
+    {
+      "date": "2026-12-15",
       "text": "Creator approved V0; marked all seven V0 implementation tasks done. Polishing continues on a separate branch."
     },
     {

@@ -14,6 +14,10 @@
   body {
     color: var(--ink-primary);
     font-family: var(--font-sans);
+    font-size: 14px;
+    line-height: 1.55;
+    font-optical-sizing: auto;
+    font-synthesis-weight: none;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
@@ -64,32 +68,48 @@
       0 14px 34px -18px rgba(63, 60, 90, 0.28);
   }
 
+  /* Chosen today: the same sheet, lifted a little further off the paper. */
+  .sheet-chosen {
+    box-shadow:
+      0 2px 4px rgba(63, 60, 80, 0.08),
+      0 30px 48px -22px rgba(63, 60, 90, 0.46);
+  }
+
   .btn-ink {
     display: inline-flex;
     align-items: center;
+    justify-content: center;
     gap: 0.5rem;
     border-radius: 999px;
     background: var(--ink-slate);
     color: var(--paper-garment);
-    padding: 0.625rem 1.25rem;
-    font-size: 13px;
+    padding: 0.6875rem 1.375rem;
+    font-size: 13.5px;
     font-weight: 500;
     letter-spacing: 0.005em;
+    line-height: 1.25;
     transition:
       transform 140ms var(--ease-out-soft),
-      background-color 160ms ease;
+      background-color 160ms ease,
+      box-shadow 220ms ease;
+  }
+
+  .btn-ink .btn-arrow {
+    transition: transform 240ms var(--ease-out-soft);
   }
 
   .btn-line {
     display: inline-flex;
     align-items: center;
+    justify-content: center;
     gap: 0.4rem;
     border-radius: 999px;
     border: 1px solid var(--hairline-strong);
     color: var(--ink-primary);
-    padding: 0.4375rem 0.875rem;
-    font-size: 12.5px;
+    padding: 0.5rem 0.9375rem;
+    font-size: 13px;
     font-weight: 500;
+    line-height: 1.25;
     transition:
       transform 140ms var(--ease-out-soft),
       background-color 160ms ease,
@@ -110,6 +130,11 @@
   @media (hover: hover) and (pointer: fine) {
     .btn-ink:not(:disabled):hover {
       background: var(--ink-primary);
+      box-shadow: 0 10px 22px -14px rgba(31, 38, 51, 0.65);
+    }
+
+    .btn-ink:not(:disabled):hover .btn-arrow {
+      transform: translateX(3px);
     }
 
     .btn-line:not(:disabled):hover {
@@ -133,19 +158,39 @@
   .voice {
     font-family: var(--font-serif);
     font-optical-sizing: auto;
+    font-kerning: normal;
   }
 
   .num {
     font-family: var(--font-mono);
     font-variant-numeric: tabular-nums;
+    letter-spacing: 0.01em;
   }
 
   /* Section labels: quiet sans, never mono. */
   .label {
-    font-size: 11.5px;
+    font-size: 12px;
     font-weight: 500;
+    line-height: 1.4;
     color: var(--ink-muted);
-    letter-spacing: 0.02em;
+    letter-spacing: 0.01em;
+  }
+
+  /* A new Taste Note line lands like ink that is still wet, then dries. */
+  .fresh-ink {
+    animation: wet-ink 1900ms var(--ease-out-soft) both;
+  }
+}
+
+@keyframes wet-ink {
+  0% {
+    background-color: rgba(235, 200, 184, 0.62);
+  }
+  55% {
+    background-color: rgba(235, 200, 184, 0.32);
+  }
+  100% {
+    background-color: rgba(235, 200, 184, 0);
   }
 }
 
@@ -203,26 +248,43 @@
   height: 24px;
   background: transparent;
 }
+/* The bead takes on the temperature of the score as it moves. */
 .horizon-range::-webkit-slider-thumb {
   appearance: none;
-  width: 16px;
-  height: 16px;
-  margin-top: 4px;
+  width: 17px;
+  height: 17px;
+  margin-top: 3.5px;
   border-radius: 999px;
   border: 1.5px solid var(--ink-primary);
-  background: var(--paper-garment);
+  background: var(--bead, var(--paper-garment));
   box-shadow: 0 1px 4px rgba(31, 38, 51, 0.18);
-  transition: transform 140ms var(--ease-out-soft);
+  transition:
+    transform 140ms var(--ease-out-soft),
+    background-color 160ms ease;
 }
 .horizon-range::-moz-range-thumb {
-  width: 13px;
-  height: 13px;
+  width: 14px;
+  height: 14px;
   border-radius: 999px;
   border: 1.5px solid var(--ink-primary);
-  background: var(--paper-garment);
+  background: var(--bead, var(--paper-garment));
+  transition:
+    transform 140ms var(--ease-out-soft),
+    background-color 160ms ease;
+}
+@media (hover: hover) and (pointer: fine) {
+  .horizon-range:hover::-webkit-slider-thumb {
+    transform: scale(1.1);
+  }
+  .horizon-range:hover::-moz-range-thumb {
+    transform: scale(1.1);
+  }
 }
 .horizon-range:active::-webkit-slider-thumb {
-  transform: scale(1.2);
+  transform: scale(1.22);
+}
+.horizon-range:active::-moz-range-thumb {
+  transform: scale(1.22);
 }
 
 /* Quiet scrollbars. */
@@ -259,6 +321,26 @@
 }
 [data-column="true"] .column-fade {
   opacity: 1;
+}
+
+/* On short windows the Daily Brief plan rides up into the ridges. A patch of
+   morning paper rises behind it so the directions stay on pale ground. */
+.plan-wash::before {
+  content: "";
+  position: absolute;
+  inset: -40px -32px -28px;
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(to bottom, rgba(244, 234, 226, 0) 0, rgba(244, 234, 226, 0.9) 48px, rgba(244, 234, 226, 0.9) 100%);
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 5%, #000 95%, transparent);
+  mask-image: linear-gradient(to right, transparent, #000 5%, #000 95%, transparent);
+  opacity: 0;
+  transition: opacity 300ms ease;
+}
+@media (max-height: 820px) {
+  .plan-wash::before {
+    opacity: 1;
+  }
 }
 
 /* Barely-there movement: two banks of mist, a minute and a half across. */

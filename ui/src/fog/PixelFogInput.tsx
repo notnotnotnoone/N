@@ -225,7 +225,7 @@ export function PixelFogInput({ value, onChange, onSubmit, placeholder, phrase, 
       )}
     >
       <div className="relative flex items-start gap-3 px-4 pt-3.5 pb-9">
-        <div className="relative min-h-[40px] flex-1 text-[13.5px] leading-5">
+        <div className="relative min-h-[42px] flex-1 text-[14px] leading-[1.5]">
           {listening ? (
             <p aria-live="polite">
               {words.map((word, i) => (

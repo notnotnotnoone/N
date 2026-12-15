@@ -56,19 +56,23 @@ export function OutfitCard({ index, total, outfit, pieces, view, onView, onAsk, 
     <FogVeil veiled={!formed} appear colors={pieces.map((p) => p.color)} className="h-full">
       <article
         aria-label={`Outfit ${index + 1}: ${outfit.title}`}
-        className="sheet flex h-full flex-col"
+        className={cn(
+          'sheet flex h-full flex-col transition-[transform,box-shadow] duration-300 ease-[var(--ease-out-soft)]',
+          // Chosen: the sheet lifts a little further off the paper.
+          chosen && 'sheet-chosen -translate-y-1',
+        )}
       >
-        <header className="flex items-start gap-3 px-4 pt-3.5">
-          <span className="num pt-1 text-[10.5px] text-ink-muted">
+        <header className="flex items-start gap-3 px-5 pt-4">
+          <span className={cn('num pt-[5px] text-[11px] leading-none', chosen ? 'text-ink-primary' : 'text-ink-slate/85')}>
             {plate(index + 1)}/{plate(total)}
           </span>
-          <h3 className="voice flex-1 text-[19px] leading-tight">{outfit.title}</h3>
-          <button type="button" onClick={onAsk} aria-label={`Ask about outfit ${index + 1}`} className="-mt-0.5 p-1 text-ink-muted hover:text-ink-primary">
-            <MessageCircle className="size-4" strokeWidth={1.2} />
+          <h3 className="voice flex-1 text-[22px] leading-[1.12] tracking-[-0.012em] text-balance">{outfit.title}</h3>
+          <button type="button" onClick={onAsk} aria-label={`Ask about outfit ${index + 1}`} className="-mt-0.5 -mr-1.5 p-1.5 text-ink-muted transition-colors hover:text-ink-primary">
+            <MessageCircle className="size-[18px]" strokeWidth={1.2} />
           </button>
         </header>
 
-        <div className="flex gap-1 px-4 pt-2" role="tablist" aria-label="View">
+        <div className="flex gap-1.5 px-5 pt-2" role="tablist" aria-label="View">
           {(['pieces', 'on'] as const).map((v) => (
             <button
               key={v}
@@ -76,15 +80,15 @@ export function OutfitCard({ index, total, outfit, pieces, view, onView, onAsk, 
               role="tab"
               aria-selected={view === v}
               onClick={() => onView(v)}
-              className={`relative px-2 py-1 text-[11.5px] ${view === v ? 'font-medium text-ink-slate' :'text-ink-muted hover:text-ink-primary'}`}
+              className={`relative px-2.5 py-1.5 text-[12px] transition-colors ${view === v ? 'font-medium text-ink-slate' :'text-ink-muted hover:text-ink-primary'}`}
             >
               {v === 'pieces' ? 'Pieces' : 'On you'}
-              {view === v && <Contour lines={2} seed={1} className="absolute inset-x-1 -bottom-1.5 !w-[calc(100%-0.5rem)]" />}
+              {view === v && <Contour lines={2} seed={1} className="absolute inset-x-2 -bottom-1 !w-[calc(100%-1rem)]" />}
             </button>
           ))}
         </div>
 
-        <div className="relative mt-1 min-h-0 flex-1 overflow-hidden">
+        <div className="relative mt-1.5 min-h-0 flex-1 overflow-hidden">
           <motion.div
             className="flex h-full w-[200%] touch-pan-y select-none"
             initial={false}
@@ -116,20 +120,20 @@ export function OutfitCard({ index, total, outfit, pieces, view, onView, onAsk, 
               <FogVeil veiled={!rendered} colors={pieces.map((p) => p.color)} className="h-full">
                 <div className="flex h-full flex-col bg-[linear-gradient(#efe6e0_0%,#f3ece5_72%,#e6dcd6_72%,#efe8e2_100%)]">
                   <TryOnFigure pieces={pieces} className="min-h-0 w-full flex-1 p-3" />
-                  <p className="pb-2 text-center text-[10.5px] text-ink-muted">Mock render. The real one keeps every crease.</p>
+                  <p className="pb-2.5 text-center text-[11.5px] text-ink-muted">Mock render. The real one keeps every crease.</p>
                 </div>
               </FogVeil>
               {!rendered && (
-                <p className="voice absolute inset-x-0 bottom-8 text-center text-[14px] text-ink-muted italic">Still rendering.</p>
+                <p className="voice absolute inset-x-0 bottom-8 text-center text-[15px] text-ink-muted italic">Still rendering.</p>
               )}
             </div>
           </motion.div>
         </div>
 
-        <div className="px-4 pb-2">
-          <Contour seed={index + 2} lines={3} className="mb-2" />
-          <p className="voice h-[84px] overflow-y-auto text-[14.5px] leading-[1.42] text-pretty">{outfit.note}</p>
-          <div className="mt-2">
+        <div className="px-5 pb-2.5">
+          <Contour seed={index + 2} lines={3} className="mb-2.5" />
+          <p className="voice min-h-[84px] text-[15.5px] leading-[1.45] tracking-[-0.003em] text-pretty">{outfit.note}</p>
+          <div className="mt-3">
             <RatingSlider label={outfit.title} onTalk={onTalk} />
           </div>
           <button
@@ -137,13 +141,13 @@ export function OutfitCard({ index, total, outfit, pieces, view, onView, onAsk, 
             aria-pressed={chosen}
             onClick={() => setToday(chosen ? null : { title: outfit.title, items: ids })}
             className={cn(
-              'mt-1.5 mb-1 w-full justify-center',
-              chosen ? 'btn-ink !py-2' : 'btn-line',
+              'mt-2 mb-1 w-full py-2.5 text-[13px]',
+              chosen ? 'btn-ink' : 'btn-line',
               // Once another card is chosen, this one steps back but stays pressable.
               today && !chosen && '!border-hairline !text-ink-muted',
             )}
           >
-            {chosen && <Check className="size-3.5" strokeWidth={1.8} />}
+            {chosen && <Check className="size-4" strokeWidth={1.8} />}
             {chosen ? 'Wearing this today' : 'Wear this today'}
           </button>
         </div>

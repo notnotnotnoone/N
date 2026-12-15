@@ -70,7 +70,7 @@ export function App() {
         />
 
         <header className="mx-auto flex h-16 max-w-[1360px] items-center justify-between px-8">
-          <p className="voice text-[16px] text-ink-primary/75 italic">Monday, 14 December. {WEATHER.replace(' · ', ', ')}.</p>
+          <p className="voice text-[17px] leading-none tracking-[-0.005em] text-ink-primary/80 italic">Monday, 14 December. {WEATHER.replace(' · ', ', ')}.</p>
           <nav className="flex gap-1">
             <LayoutGroup>
               {SCREENS.map((s) => (
@@ -78,7 +78,7 @@ export function App() {
                   key={s.view}
                   href={`#/${s.view}`}
                   aria-current={view === s.view ? 'page' : undefined}
-                  className={`relative px-3 py-2 text-[13px] ${view === s.view ? 'font-medium text-ink-slate' :'text-ink-primary/80 hover:text-ink-primary'}`}
+                  className={`relative px-3.5 py-2 text-[13.5px] transition-colors duration-150 ${view === s.view ? 'font-medium text-ink-slate' :'text-ink-primary/75 hover:text-ink-primary'}`}
                 >
                   {s.name}
                   {view === s.view && (

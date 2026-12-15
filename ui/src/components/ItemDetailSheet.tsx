@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { motion } from 'motion/react'
 import { Dialog } from 'radix-ui'
 import { X } from 'lucide-react'
 import { useStore } from '../lib/store'
@@ -48,7 +49,7 @@ function Sheet({ item }: { item: Item }) {
         >
           <Garment key={view} item={item} view={view} shadow className="flip-in h-full max-h-[560px] w-full" />
         </button>
-        <div className="flex justify-center gap-1 pb-6" role="tablist" aria-label="Photo">
+        <div className="flex justify-center gap-1 pb-7" role="tablist" aria-label="Photo">
           {(['front', 'back'] as const).map((v) => (
             <button
               key={v}
@@ -56,37 +57,44 @@ function Sheet({ item }: { item: Item }) {
               role="tab"
               aria-selected={view === v}
               onClick={() => setView(v)}
-              className={`rounded-full px-3.5 py-1.5 text-[12px] capitalize ${
-                view === v ? 'bg-ink-primary text-paper-garment' : 'text-ink-muted hover:text-ink-primary'
+              className={`relative rounded-full px-4 py-1.5 text-[12.5px] capitalize transition-colors duration-200 ${
+                view === v ? 'font-medium text-paper-garment' : 'text-ink-muted hover:text-ink-primary'
               }`}
             >
-              {v}
+              {view === v && (
+                <motion.span
+                  layoutId="photo-pill"
+                  transition={{ type: 'spring', duration: 0.32, bounce: 0 }}
+                  className="absolute inset-0 rounded-full bg-ink-primary"
+                />
+              )}
+              <span className="relative">{v}</span>
             </button>
           ))}
         </div>
       </div>
 
-      <div className="flex flex-col p-9">
+      <div className="flex flex-col p-10">
         <div className="flex items-start justify-between gap-4">
-          <Dialog.Title className="voice text-[34px] leading-[1.12] text-balance">{item.label}</Dialog.Title>
-          <Dialog.Close aria-label="Close" className="-mr-2 p-2 text-ink-muted hover:text-ink-primary">
+          <Dialog.Title className="voice text-[clamp(32px,3vw,40px)] leading-[1.06] tracking-[-0.022em] text-balance">{item.label}</Dialog.Title>
+          <Dialog.Close aria-label="Close" className="-mt-1 -mr-2 p-2 text-ink-muted transition-colors hover:text-ink-primary">
             <X className="size-4" strokeWidth={1.4} />
           </Dialog.Close>
         </div>
 
-        <div className="mt-4 flex items-center gap-2.5">
+        <div className="mt-5 flex items-center gap-2.5">
           <span className="size-4 rounded-full border border-hairline-strong" style={{ background: item.color }} />
-          <span className="text-[13px]">{item.colorName}</span>
-          <span className="num text-[11px] text-ink-muted">{item.color}</span>
+          <span className="text-[14px]">{item.colorName}</span>
+          <span className="num text-[11.5px] text-ink-muted">{item.color}</span>
         </div>
 
-        <dl className="mt-6">
+        <dl className="mt-7">
           {ROWS.map(([key, name], i) => (
             <div key={key}>
               <Contour seed={i} />
-              <div className="grid grid-cols-[132px_1fr] gap-4 py-2.5">
+              <div className="grid grid-cols-[136px_1fr] gap-4 py-3">
                 <dt className="label pt-1">{name}</dt>
-                <dd className="voice text-[16px] leading-snug">{item.spec[key]}</dd>
+                <dd className="voice text-[17px] leading-[1.35] tracking-[-0.005em]">{item.spec[key]}</dd>
               </div>
             </div>
           ))}
@@ -141,23 +149,23 @@ function ThisIsWrong({ item }: { item: Item }) {
 
   if (!open) {
     return (
-      <button type="button" onClick={() => setOpen(true)} className="btn-line mt-6 self-start">
+      <button type="button" onClick={() => setOpen(true)} className="btn-line mt-7 self-start">
         This is wrong
       </button>
     )
   }
 
   return (
-    <div className="mt-6">
+    <div className="mt-7">
       <p className="label">Argue it out</p>
-      <div className="mt-3 flex flex-col gap-3" aria-live="polite">
+      <div className="mt-3.5 flex flex-col gap-3.5" aria-live="polite">
         {lines.map((line, i) =>
           line.mine ? (
-            <p key={i} className="max-w-[85%] self-end rounded-2xl rounded-br-sm bg-mist-peach/45 px-3.5 py-2 text-[13px]">
+            <p key={i} className="max-w-[85%] self-end rounded-2xl rounded-br-[4px] bg-mist-peach/50 px-4 py-2.5 text-[13.5px] leading-[1.5]">
               {line.text}
             </p>
           ) : (
-            <p key={i} className="voice flip-in text-[16px] leading-snug">
+            <p key={i} className="voice flip-in text-[17px] leading-[1.38] tracking-[-0.004em]">
               {line.text}
             </p>
           ),
@@ -171,7 +179,7 @@ function ThisIsWrong({ item }: { item: Item }) {
       {!settled && (
         <>
           {lines.length === 0 && (
-            <div className="mt-3 flex flex-wrap gap-2">
+            <div className="mt-3.5 flex flex-wrap gap-2">
               {['The colour is off', 'It fits differently'].map((chip) => (
                 <button key={chip} type="button" onClick={() => say(chip)} className="btn-line">
                   {chip}
@@ -184,7 +192,7 @@ function ThisIsWrong({ item }: { item: Item }) {
               e.preventDefault()
               say(draft)
             }}
-            className="mt-3 flex items-center gap-2 border-b border-hairline-strong focus-within:border-ink-slate"
+            className="mt-3.5 flex items-center gap-2 border-b border-hairline-strong focus-within:border-ink-slate"
           >
             <input
               value={draft}
@@ -192,9 +200,9 @@ function ThisIsWrong({ item }: { item: Item }) {
               autoFocus
               aria-label="What is wrong?"
               placeholder={dispute ? 'No, it’s navy…' : 'What did I get wrong?'}
-              className="flex-1 py-2 text-[13px] outline-none"
+              className="flex-1 py-2.5 text-[14px] outline-none"
             />
-            <button type="submit" disabled={!draft.trim()} className="text-[12.5px] font-medium text-ink-slate disabled:opacity-30">
+            <button type="submit" disabled={!draft.trim()} className="text-[13px] font-medium text-ink-slate disabled:opacity-30">
               Say it
             </button>
           </form>
