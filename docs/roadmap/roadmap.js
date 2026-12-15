@@ -686,6 +686,10 @@ window.ROADMAP_DATA = {
   "log": [
     {
       "date": "2026-12-15",
+      "text": "Drafted six Spike 1 prompts for creator approval; nothing written to /prompts yet."
+    },
+    {
+      "date": "2026-12-15",
       "text": "Wrote Spike 1 plan; added local server bridge task and refined all 0.2.0 task notes."
     },
     {

@@ -18,7 +18,7 @@ What every file and folder owns, and how data flows. If something isn't on this 
 | Path | Owns |
 |---|---|
 | `docs/SPEC.md` | The product spec: features, screens, phases, technical decisions, decision log, glossary. Changes as the product evolves. |
-| `docs/plans/` | Detailed phase implementation plans (`v0-aesthetic-sandbox.md`, `spike1-narvis-brain.md`). |
+| `docs/plans/` | Detailed phase implementation plans (`v0-aesthetic-sandbox.md`, `spike1-narvis-brain.md`) and `spike1-prompt-drafts.md` (approved prompt text is copied into `/prompts` only after creator approval). |
 | `docs/origin/` | The founding Gemini transcript, read-only. History, not instructions. |
 | `docs/roadmap/` | Offline visual highway roadmap (`index.html`), task board (`tasks.html`), and single-source-of-truth data (`roadmap.js`). |
 | `scripts/` | Zero-dependency roadmap CLI (`roadmap.py`) and pre-commit validator (`check_roadmap.py`). |
