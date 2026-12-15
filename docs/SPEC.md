@@ -178,8 +178,9 @@ Wire the smallest real loop into the V0 shell:
 - Live virtual try-on through OpenRouter inside the swipeable card.
 - Reference photo in the profile.
 - Batch dump-and-approve onboarding with timestamp front/back pairing.
+- Complete the full agent harness: every action Narvis can take in N is a tool behind the Brain Adapter — inspect the Closet, adjust current outfits, correct item descriptions, revise the Profile and Taste Note, and trigger try-on — usable from Freeform Cat, with both drivers behaving the same.
 
-**Done when:** a full closet can be onboarded in about 20 minutes and every outfit can be seen on the creator.
+**Done when:** a full closet can be onboarded in about 20 minutes, every outfit can be seen on the creator, and Narvis can act across the whole app through the full agent harness.
 
 **Spikes 1–3 together make V1** (laptop/desktop).
 

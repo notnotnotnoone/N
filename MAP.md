@@ -9,6 +9,7 @@ What every file and folder owns, and how data flows. If something isn't on this 
 | `AGENTS.md` | Enforceable rules for every agent; puts the constitution into practice. |
 | `CLAUDE.md` | Imports `AGENTS.md` for Claude Code. Nothing else. |
 | `STATE.md` | Shared project notes: working now, current target, next up, deferred. |
+| `CONTEXT.md` | Shared glossary: what N's project terms mean, and which words to avoid. |
 | `MAP.md` | This file. |
 | `README.md` | What this repo is, in a few lines, plus where to start reading. |
 | `.gitignore` | Keeps personal data and secrets out of git. |
@@ -17,13 +18,14 @@ What every file and folder owns, and how data flows. If something isn't on this 
 | Path | Owns |
 |---|---|
 | `docs/SPEC.md` | The product spec: features, screens, phases, technical decisions, decision log, glossary. Changes as the product evolves. |
-| `docs/plans/` | Detailed phase implementation plans (currently `v0-aesthetic-sandbox.md`). |
+| `docs/plans/` | Detailed phase implementation plans (`v0-aesthetic-sandbox.md`, `spike1-narvis-brain.md`). |
 | `docs/origin/` | The founding Gemini transcript, read-only. History, not instructions. |
 | `docs/roadmap/` | Offline visual highway roadmap (`index.html`), task board (`tasks.html`), and single-source-of-truth data (`roadmap.js`). |
 | `scripts/` | Zero-dependency roadmap CLI (`roadmap.py`) and pre-commit validator (`check_roadmap.py`). |
 | `prompts/` | **Protected.** Every model-facing prompt for Narvis and image work, as Markdown. Agents don't edit without approval. |
-| `brain/` _(planned)_ | Brain Adapter, drivers (subscription proxy, OpenRouter API), tool definitions, prompt loader. No UI code. |
-| `vault/` _(planned)_ | Code for reading and writing local storage. No AI logic. |
+| `server/` _(planned)_ | Small local Node + TypeScript HTTP/SSE server on 127.0.0.1: uploads, JSON API, streams, `.env` config. The only local door between `ui/`, `brain/` and `vault/`. |
+| `brain/` _(planned)_ | Brain Adapter, drivers (OpenRouter API, subscription driver for Claude Code / Antigravity / OpenCode), shared N tools, prompt loader. No UI code. |
+| `vault/` _(planned)_ | Plain-file local storage for items, photos, drafts, profile, Taste Note, briefs, chats. No AI logic. |
 | `vault/data/` _(planned, git-ignored)_ | The user's actual closet: images, item descriptions, profile, Taste Note, ratings. |
 | `ui/` | The web frontend: dashboard, closet, Daily Brief, cards, slider, popup, Freeform Cat. No direct model calls. |
 

@@ -71,7 +71,8 @@ window.ROADMAP_DATA = {
         "The 1.0.0 release completes V1 on laptop and desktop by pairing Narvis's styling brain and memory with the full real-world closet workflow. Up through Spike 2, the product proves that a deadpan, honest butler grounded in three-level tailor descriptions and plain-English Taste Notes can build outfits the creator actually wants to wear from a handful of uploaded pieces. Spike 3 closes the remaining gap between a working prototype and a daily morning habit by adding reality-preserving virtual try-on, a full-body reference photo in the local profile, and effortless twenty-minute batch closet onboarding. Every screen designed in V0 is now alive with real clothes, real memory, and real visual feedback.",
         "Virtual try-on is deliberately placed inside V1 because it solves a genuinely different problem here than in e-commerce. Online shopping try-on fails because shoppers do not know whether a garment will fit their shoulders, chest, or waist, and image models cannot measure fabric stretch or seam allowances. Here, the user already owns every piece in the closet and knows how it fits; try-on only needs to show how colors, proportions, and silhouettes come together on their own body. In the Daily Brief, each outfit still streams in immediately as a bento garment-stack of real cleaned-up pieces while the OpenRouter try-on image renders in the background one swipe away. Critically, try-on prompts enforce real cut, real drape, and honest imperfections rather than studio lookbook retouching, and Narvis is strictly barred from grading his own generated homework—his styling judgment stays anchored to real garment descriptions and source photos.",
         "Onboarding is built around Article IX of the Constitution: AI handles the drudgery while the person approves. Instead of forcing hours of manual tagging or accepting blurry closet-rail photos that show one-inch slices of fabric and force models to hallucinate the rest, the creator tosses individual pieces on the bed, snaps quick photos while walking around the room, and dumps the unlabeled batch into the intake flow. The pipeline uses photo timestamps alongside visual common sense to pair optional back shots with front shots, removes backgrounds, cleans up lighting through OpenRouter, and generates scannable short labels plus vivid tailor's notes ready for one-click approval. Partial closets work from day one so the wardrobe can grow naturally while folding laundry rather than requiring a single three-hour marathon.",
-        "Together, V0 and Spikes 1 through 3 realize the founding Constitution without a single piece of AI slop: zero vector databases, zero RAG pipelines, zero laundry trackers that rot after seventy-two hours, and zero monetization clutter. Personal photos, reference images, profiles, and Taste Notes live privately in human-readable local files outside Git, while the swappable Brain Adapter keeps the product independent of any single AI vendor by preserving both the consumer subscription proxy and the OpenRouter API test driver. V1 is complete when the creator can onboard a real closet in roughly twenty minutes, open the Daily Brief at 7:30 AM, swipe to see every proposed outfit truthfully on themselves, and trust the calm, candid advice enough to use it every morning."
+        "The 1.0.0 release also completes the full agent harness. Every action Narvis can take in N is exposed as a tool behind the Brain Adapter, with the same behavior whether the subscription driver or the OpenRouter driver is running. Freeform Cat can inspect the Closet, swap or adjust pieces in the current outfits, correct an item description when the person agrees, revise the Profile and Taste Note, and trigger try-on generation. Tools change real vault data and the live screen, so chat is a collaborator rather than advice off to the side. Narvis never judges a generated try-on image, and every memory change stays visible and editable by the person.",
+        "Together, V0 and Spikes 1 through 3 realize the founding Constitution without a single piece of AI slop: zero vector databases, zero RAG pipelines, zero laundry trackers that rot after seventy-two hours, and zero monetization clutter. Personal photos, reference images, profiles, and Taste Notes live privately in human-readable local files outside Git, while the swappable Brain Adapter keeps the product independent of any single AI vendor by preserving both the subscription driver for Claude Code, Antigravity and OpenCode and the OpenRouter API test driver. V1 is complete when the creator can onboard a real closet in roughly twenty minutes, open the Daily Brief at 7:30 AM, swipe to see every proposed outfit truthfully on themselves, trust the calm, candid advice enough to use it every morning, and have Narvis act across the app through the full agent harness."
       ]
     },
     {
@@ -107,8 +108,8 @@ window.ROADMAP_DATA = {
     },
     "1.0.0": {
       "title": "V1: The Full Closet Experience (Spike 3)",
-      "goal": "Complete V1 with reality-preserving OpenRouter virtual try-on, profile reference photo, and 20-minute batch dump-and-approve onboarding with timestamp front/back pairing.",
-      "done_when": "A full closet can be onboarded in about 20 minutes and every Daily Brief outfit can be swiped to see a truthful try-on on the creator.",
+      "goal": "Complete V1 with the full agent harness, reality-preserving OpenRouter virtual try-on, profile reference photo, and 20-minute batch dump-and-approve onboarding with timestamp front/back pairing.",
+      "done_when": "A full closet can be onboarded in about 20 minutes, every Daily Brief outfit can be swiped to see a truthful try-on on the creator, and Narvis can act across the whole app through the full agent harness.",
       "scope": "large"
     },
     "2.0.0": {
@@ -123,7 +124,7 @@ window.ROADMAP_DATA = {
     "2": "Creator can click through the complete V0 mock-data sandbox and it feels like a product with taste.",
     "3": "Creator can upload real clothes, get real outfits from Narvis, and act on them via Freeform Cat.",
     "4": "Feedback, Taste Note, profile onboarding, and item corrections improve outfits through silent gravity.",
-    "5": "Creator can onboard a full closet in ~20 minutes and preview every outfit via truthful virtual try-on.",
+    "5": "Creator can onboard a full closet in ~20 minutes, preview every outfit via truthful try-on, and have Narvis act across the app through the full agent harness.",
     "6": "V2 extends the proven stylist with gap analysis, shopping advice, repeat memory, multi-pose try-on, and mobile."
   },
   "tasks": [
@@ -353,9 +354,10 @@ window.ROADMAP_DATA = {
       ],
       "refs": [
         "MAP.md",
-        ".gitignore"
+        ".gitignore",
+        "docs/plans/spike1-narvis-brain.md"
       ],
-      "notes": "JSON, Markdown, and normal image folders readable by hand. Zero AI logic in vault/."
+      "notes": "Plain item folders with raw+cleaned photos and item.json; intake drafts wait for Approve; empty profile.json and taste-note.md; briefs/ and chats/ JSON. Zero AI logic in vault/."
     },
     {
       "id": "brain-adapter-drivers",
@@ -370,9 +372,25 @@ window.ROADMAP_DATA = {
       ],
       "refs": [
         "docs/SPEC.md",
-        "MAP.md"
+        "MAP.md",
+        "docs/plans/spike1-narvis-brain.md"
       ],
-      "notes": "Both drivers stay forever; nothing outside brain/ knows which driver is active."
+      "notes": "OpenRouter driver plus subscription driver for Claude Code (official SDK), Antigravity and OpenCode (native ACP). Shared N tools, streaming, validation; T3 Code MIT attribution for any adapted code. Nothing outside brain/ knows which driver is active."
+    },
+    {
+      "id": "spike1-local-server-bridge",
+      "targetRelease": "0.2.0",
+      "title": "Add a small local Node server and HTTP/SSE bridge so the UI talks only to vault and brain through one local door",
+      "status": "todo",
+      "area": "ops",
+      "stories": [
+        3
+      ],
+      "notes": "Small Node/TypeScript local server on 127.0.0.1: uploads, JSON API, SSE streams, one-command dev run, .env config. UI never calls models or reads vault files directly.",
+      "label": "Local Server Bridge",
+      "refs": [
+        "docs/plans/spike1-narvis-brain.md"
+      ]
     },
     {
       "id": "prompts-loader-and-narvis-prompts",
@@ -387,9 +405,10 @@ window.ROADMAP_DATA = {
       ],
       "refs": [
         "CONSTITUTION.md",
-        "AGENTS.md"
+        "AGENTS.md",
+        "docs/plans/spike1-narvis-brain.md"
       ],
-      "notes": "Protected folder: propose prompts and wait for explicit creator approval before writing."
+      "notes": "Load six Markdown prompts (narvis, directions, outfits, freeform-cat, item-description, image-cleanup). Agent drafts; nothing goes into /prompts without creator approval. No prompt text in code."
     },
     {
       "id": "spike1-single-photo-intake",
@@ -403,9 +422,10 @@ window.ROADMAP_DATA = {
         "3"
       ],
       "refs": [
-        "docs/SPEC.md"
+        "docs/SPEC.md",
+        "docs/plans/spike1-narvis-brain.md"
       ],
-      "notes": "Generates short label, vivid tailor's description, and stores cleaned + raw photo."
+      "notes": "Reuse V0 Intake: one photo per item, OpenRouter cleanup + vision description, review card, Approve before it joins the Closet (Discard available). No front/back pairing yet; real photos on real path."
     },
     {
       "id": "spike1-live-daily-brief",
@@ -419,9 +439,10 @@ window.ROADMAP_DATA = {
         "3"
       ],
       "refs": [
-        "docs/SPEC.md"
+        "docs/SPEC.md",
+        "docs/plans/spike1-narvis-brain.md"
       ],
-      "notes": "Narvis scans short labels first, pulls vivid notes for candidates, and inspects photos selectively."
+      "notes": "Mode 1 directions and Mode 2 streamed real garment-stack cards from vault items only. No weather; Profile/Taste Note start empty and are read if hand-filled. Try-on and rating slider stay parked until later spikes."
     },
     {
       "id": "spike1-freeform-cat-tools",
@@ -436,9 +457,10 @@ window.ROADMAP_DATA = {
       ],
       "refs": [
         "docs/SPEC.md",
-        "CONSTITUTION.md"
+        "CONSTITUTION.md",
+        "docs/plans/spike1-narvis-brain.md"
       ],
-      "notes": "Grant capabilities, don't over-constrain; collaborator, not a form."
+      "notes": "Four shared tools: list_closet, get_item, get_brief, swap_outfit_item. Swap updates saved brief and live card. Works identically on both drivers."
     },
     {
       "id": "spike2-slider-popup-interview",
@@ -556,6 +578,19 @@ window.ROADMAP_DATA = {
       "notes": "Target: onboard a full real closet in ~20 minutes with zero manual tagging."
     },
     {
+      "id": "spike3-full-agent-harness",
+      "targetRelease": "1.0.0",
+      "title": "Complete Narvis's full agent harness with tools across the Closet, outfits, Taste Note, Profile, item fixes, and try-on",
+      "status": "todo",
+      "area": "tools",
+      "stories": [
+        5
+      ],
+      "notes": "Every action Narvis can take in N is exposed as a tool behind the Brain Adapter; both drivers support it.",
+      "label": "Agent Harness",
+      "stage": 4
+    },
+    {
       "id": "v2-wardrobe-gap-and-shopping",
       "stage": 1,
       "title": "Add wardrobe gap analysis and conversational shopping advice grounded in the real closet vault",
@@ -649,6 +684,22 @@ window.ROADMAP_DATA = {
     }
   ],
   "log": [
+    {
+      "date": "2026-12-15",
+      "text": "Wrote Spike 1 plan; added local server bridge task and refined all 0.2.0 task notes."
+    },
+    {
+      "date": "2026-12-15",
+      "text": "Added task spike1-local-server-bridge toward 0.2.0: Add a small local Node server and HTTP/SSE bridge so the UI talks only to vault and brain through one local door"
+    },
+    {
+      "date": "2026-12-15",
+      "text": "Added full agent harness to the V1 plan: updated V1 goal, done criteria, story 5, essay, and added spike3-full-agent-harness task."
+    },
+    {
+      "date": "2026-12-15",
+      "text": "Added task spike3-full-agent-harness toward 1.0.0: Complete Narvis's full agent harness with tools across the Closet, outfits, Taste Note, Profile, item fixes, and try-on"
+    },
     {
       "date": "2026-12-15",
       "text": "Creator approved V0; marked all seven V0 implementation tasks done. Polishing continues on a separate branch."
