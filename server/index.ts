@@ -18,6 +18,7 @@ import {
   readChat,
   readProfile,
   readTasteNote,
+  replaceDraftRaw,
   today,
   updateDraft,
   writeBrief,
@@ -27,6 +28,7 @@ import {
   type ChatMessage,
 } from '../vault/store.ts'
 import { loadPrompts } from '../brain/prompts.ts'
+import { cropBox, normalizeOrientation } from './crops.ts'
 import { makeOpenRouterBrain } from '../brain/openrouter.ts'
 import { bridgeTools, callBridge } from '../brain/bridge.ts'
 import type { Brain, ToolContext } from '../brain/types.ts'
@@ -148,17 +150,18 @@ function extMime(ext: string): string {
   return map[ext.toLowerCase()] || 'application/octet-stream'
 }
 
-async function processDraft(id: string): Promise<void> {
+/** Describe and clean one real garment photo (an original upload or a crop). */
+async function finishDraft(id: string): Promise<void> {
   try {
     const draft = await getDraft(id)
-    if (!draft) throw new Error('Draft disappeared.')
+    if (!draft) return
     const rawFile = imagePath('intake', id, draft.photos.raw)
     if (!rawFile) throw new Error('Original photo is missing.')
     const raw = await fsp.readFile(rawFile)
     const rawMime = extMime(path.extname(rawFile).slice(1))
     const b = await getBrain()
 
-    // 1. Read the original photo first. The notes come from the person's real
+    // Read the original photo first. The notes come from the person's real
     // picture, never from an edited version, and a non-garment is refused
     // before any image model gets a chance to "clean" it into something else.
     const description = await b.describeItem({ raw, rawMime })
@@ -171,7 +174,7 @@ async function processDraft(id: string): Promise<void> {
       return
     }
 
-    // 2. Only a real garment gets the studio cleanup pass.
+    // Only a real garment gets the studio cleanup pass.
     const cleaned = await b.cleanupImage({ raw, rawMime })
     const ext = cleaned.mime === 'image/png' ? 'png' : cleaned.mime === 'image/webp' ? 'webp' : 'jpg'
     const cleanedFile = `cleaned.${ext}`
@@ -189,6 +192,68 @@ async function processDraft(id: string): Promise<void> {
       status: 'ready',
       error: undefined,
     })
+  } catch (err) {
+    try {
+      await updateDraft(id, { status: 'error', error: (err as Error).message })
+    } catch {
+      // Draft may have been discarded while processing.
+    }
+  }
+}
+
+async function processDraft(id: string): Promise<void> {
+  try {
+    const draft = await getDraft(id)
+    if (!draft) throw new Error('Draft disappeared.')
+    // A piece already cut out of a group photo is handled as one garment.
+    if (draft.split) {
+      await finishDraft(id)
+      return
+    }
+    const rawFile = imagePath('intake', id, draft.photos.raw)
+    if (!rawFile) throw new Error('Original photo is missing.')
+    const raw = await fsp.readFile(rawFile)
+    const b = await getBrain()
+
+    const oriented = await normalizeOrientation(raw)
+    const detection = await b.detectItems({ raw: oriented.buffer, rawMime: oriented.mime })
+    if (detection.notGarment || !detection.boxes.length) {
+      await updateDraft(id, {
+        status: 'not_clothing',
+        error: detection.notGarment ? detection.reason : 'That does not look like a single piece of clothing.',
+        photos: { raw: draft.photos.raw, cleaned: undefined },
+      })
+      return
+    }
+
+    // One garment: keep the person's original photo untouched.
+    if (detection.boxes.length === 1) {
+      await finishDraft(id)
+      return
+    }
+
+    // Several spaced-out pieces: cut one padded crop per piece and run each
+    // through the same describe / cleanup / approve flow.
+    if (!(await getDraft(id))) return
+    const total = detection.boxes.length
+    const group = id
+    const baseName = (draft.originalName || 'photo').replace(/\.[^.]+$/, '')
+    const crops: Buffer[] = []
+    for (const box of detection.boxes) crops.push(await cropBox(oriented.buffer, box))
+
+    await replaceDraftRaw(id, crops[0], 'image/jpeg')
+    await updateDraft(id, { split: { group, index: 0, total } })
+    const ids = [id]
+    for (let i = 1; i < total; i++) {
+      const created = await createDraft({
+        buffer: crops[i],
+        originalName: `${baseName}-${i + 1}.jpg`,
+        mime: 'image/jpeg',
+        split: { group, index: i, total },
+      })
+      ids.push(created.id)
+    }
+    await Promise.all(ids.map((draftId) => finishDraft(draftId)))
   } catch (err) {
     try {
       await updateDraft(id, { status: 'error', error: (err as Error).message })

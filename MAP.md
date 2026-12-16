@@ -26,8 +26,9 @@ What every file and folder owns, and how data flows. If something isn't on this 
 | `docs/origin/` | The founding Gemini transcript, read-only. History, not instructions. |
 | `docs/roadmap/` | Offline visual highway roadmap (`index.html`), task board (`tasks.html`), and single-source-of-truth data (`roadmap.js`). |
 | `scripts/` | Roadmap CLI (`roadmap.py`), validator (`check_roadmap.py`), and dev runner (`dev.mjs`). |
-| `prompts/` | **Protected.** Model-facing Markdown approved by the creator: `narvis.md`, `daily-brief-thread.md`, `item-fix.md`, `item-description.md`, `image-cleanup.md`. See `prompts/README.md`. |
-| `server/` | Local Node + TypeScript HTTP/SSE server on 127.0.0.1: state, media, intake (describe original first → refuse non-garment → cleanup only real garments), Daily Brief thread, fixer, delete/choose routes, `/api/bridge/:id` for subscription harnesses, `.env` loading. The one local door between `ui/`, `brain/` and `vault/`. |
+| `prompts/` | **Protected.** Model-facing Markdown approved by the creator: `narvis.md`, `daily-brief-thread.md`, `item-fix.md`, `item-description.md`, `item-detect.md`, `image-cleanup.md`. See `prompts/README.md`. |
+| `server/` | Local Node + TypeScript HTTP/SSE server on 127.0.0.1: state, media, intake (find pieces on the original photo → split several spaced-out pieces into padded crops → describe original first → refuse non-garment → cleanup only real garments), Daily Brief thread, fixer, delete/choose routes, `/api/bridge/:id` for subscription harnesses, `.env` loading. The one local door between `ui/`, `brain/` and `vault/`.
+| `server/crops.ts` | Image plumbing for split intake: EXIF orientation normalization, padded garment-box cropping, JPEG crops (via `sharp`). |
 | `brain/` | Brain Adapter, drivers, shared N tools, prompt loader, context builders, agent loop. No UI code. |
 | `vault/` | Plain-file local storage (`store.ts` + tests). No AI logic. |
 | `vault/data/` _(git-ignored)_ | The person's real items, photos, drafts, profile, Taste Note, briefs, chats. |
@@ -43,7 +44,7 @@ What every file and folder owns, and how data flows. If something isn't on this 
 | `agent.ts` | Provider-agnostic OpenAI-compatible streaming agent loop (prose/tool calls/parts), wire-history/request builders, shared `thread` + `fixItem` methods, per-conversation session config. |
 | `opencode.ts` | OpenCode Go driver (`OPENCODE_BASE_URL`, `OPENCODE_MODEL`, `OPENCODE_API_KEY`, `x-opencode-session`): agent chat/tools/fixer + intake item description on Muse (original photo first; `notGarment` refusal); image cleanup delegates to OpenRouter (`meta/muse-image` by default). |
 | `openrouter.ts` | OpenRouter driver: full agent contract via `agent.ts` + vision item description (original photo first; `notGarment` refusal; optional cleaned image) + image cleanup (`OPENROUTER_IMAGE_MODEL`, default `meta/muse-image`). |
-| `describe.ts` | Shared describe plumbing for drivers: exact vision messages (`buildDescribeMessages`), strict JSON parsing/normalisation (`parseDescription`), non-garment refusal, readable HTTP errors. |
+| `describe.ts` | Shared vision plumbing for drivers: describe messages (`buildDescribeMessages`) + strict JSON parsing/normalisation (`parseDescription`), garment detection messages (`buildDetectMessages`) + box validation/dedupe (`parseDetectResult`), non-garment refusal, readable HTTP errors. |
 | `subscription.ts` | Subscription driver (Claude Code, Antigravity, OpenCode): fresh isolated harness session per turn; thread + fixer through the per-turn MCP bridge; image methods delegate to OpenRouter. |
 | `bridge.ts` | In-process registry for active agent turns (`registerBridge`, `bridgeTools`, `callBridge`, `bridgeUrl`) used by the local `/api/bridge/:id` route and `scripts/n-mcp.mjs`. |
 | `acp.ts` | Minimal Agent Client Protocol stdio client (initialize, session/new + MCP config, optional session config/set_config_option, session/prompt stream, permission auto-allow, session updates, kill tree). |
@@ -53,7 +54,7 @@ What every file and folder owns, and how data flows. If something isn't on this 
 ## Inside `vault/`
 | Path | Owns |
 |---|---|
-| `store.ts` | Plain-file storage: item folders, intake drafts (incl. `not_clothing`), approve/discard/updateItem/deleteItem, empty profile/taste-note files, briefs/chats JSON (ordered assistant parts, daily reset normalization), media path validation. |
+| `store.ts` | Plain-file storage: item folders, intake drafts (incl. `not_clothing`, `split` group metadata, `replaceDraftRaw`), approve/discard/updateItem/deleteItem, empty profile/taste-note files, briefs/chats JSON (ordered assistant parts, daily reset normalization), media path validation. |
 | `store.test.ts` | Automated vault tests. |
 
 ## Inside `ui/src/`
@@ -79,7 +80,7 @@ What every file and folder owns, and how data flows. If something isn't on this 
 | `components/TasteNotePanel.tsx` | Read-only real vault note; editing arrives in Spike 2. |
 | `components/Contour.tsx` | Shared contour line separator. |
 | `screens/QuietRoom.tsx` | Real Closet grid + filters + today's chosen outfit + empty state. |
-| `screens/IntakeScreen.tsx` | Real upload → original-photo description → non-garment refusal card (no cleanup) or cleanup → review → approve/discard/retry flow, per-card "This is wrong" FixSheet. |
+| `screens/IntakeScreen.tsx` | Real upload → piece detection / split when several spaced pieces share one photo → original-photo description → non-garment refusal card (no cleanup) or cleanup → review → approve/discard/retry flow, split labels per card, per-card "This is wrong" FixSheet. |
 | `screens/DailyBrief.tsx` | Mountain start screen (optional context, Start Daily Brief) + full agentic thread: streamed parts, live steps, direction picking (early clicks while a turn is finishing are queued and shown as chosen immediately), outfit choosing, auto-scroll, composer. |
 | `screens/ProfileScreen.tsx` | Parked Spike 1 state showing real empty vault fields. |
 | `components/Garment.tsx`, `TryOnFigure.tsx`, `mock/*` | Old V0 mock fixtures kept for reference; not used on the real path. |
@@ -94,6 +95,6 @@ Wear / Remove: ui ─▶ POST /api/brief/choose · POST /api/items/:id/delete �
 ```
 
 ## Stack
-Root: plain Node 22 + TypeScript type stripping, zero runtime dependencies; `.env` config.
+Root: plain Node 22 + TypeScript type stripping; one runtime dependency (`sharp` for splitting multi-piece Intake photos); `.env` config.
 UI: **Vite + React 19 + TypeScript + Tailwind CSS v4 + Motion (`motion/react`) + Radix UI + Lucide**.
 Agent: OpenCode Go OpenAI-compatible endpoint (Muse Spark 1.3 Contributor) for prose/tools/fixer; OpenRouter for image cleanup + item vision description; OpenRouter driver retained as the full test path.

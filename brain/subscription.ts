@@ -222,6 +222,7 @@ export async function makeSubscriptionBrain(prompts: PromptSet): Promise<Brain> 
     },
 
     describeItem: images.describeItem,
+    detectItems: images.detectItems,
     cleanupImage: images.cleanupImage,
   }
 }

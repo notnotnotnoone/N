@@ -66,7 +66,7 @@ export function IntakeScreen() {
           </h1>
           <p className="mt-1.5 max-w-[640px] text-[13px] leading-relaxed text-ink-muted">
             {drafts.length === 0
-              ? 'One piece per photo. I’ll remove the background, write the notes, and show you the result. Nothing joins your Closet until you approve it.'
+              ? 'One piece per photo, or several laid out apart — I’ll split them, remove the background, write the notes, and show you the result. Nothing joins your Closet until you approve it.'
               : 'If I misread a piece, hit “This is wrong” and tell me — I’ll look again and fix the notes. Nothing joins your Closet until you approve it.'}
           </p>
         </div>
@@ -154,7 +154,13 @@ function DraftCard({
   return (
     <li className="flex flex-col px-3 pt-4 pb-3">
       <div className="flex items-center justify-between text-[11px] text-ink-muted">
-        <span>{isNotClothing ? 'Intake' : draft.category}</span>
+        <span>
+          {isProcessing && draft.split
+            ? `Split ${draft.split.index + 1}/${draft.split.total}`
+            : isNotClothing
+              ? 'Intake'
+              : draft.category}
+        </span>
         <span>
           {isProcessing
             ? 'in the fog'
@@ -181,7 +187,7 @@ function DraftCard({
         />
         {isProcessing && (
           <span className="voice absolute inset-x-0 bottom-3 text-center text-[13px] text-ink-muted italic">
-            Cleaning the photo and writing notes…
+            {draft.split ? 'Cleaning the piece and writing notes…' : 'Cleaning the photo and writing notes…'}
           </span>
         )}
       </div>
@@ -208,6 +214,11 @@ function DraftCard({
         <div className="mt-1.5 flex items-center gap-1.5 text-[11.5px] text-ink-muted">
           <span className="size-2 rounded-full border border-hairline" style={{ background: draft.color }} />
           {draft.colorName}
+          {draft.split && (
+            <span>
+              · split {draft.split.index + 1}/{draft.split.total} of one photo
+            </span>
+          )}
         </div>
       )}
 

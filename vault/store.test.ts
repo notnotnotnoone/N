@@ -16,6 +16,7 @@ import {
   readChat,
   readProfile,
   readTasteNote,
+  replaceDraftRaw,
   updateDraft,
   updateItem,
   deleteItem,
@@ -112,6 +113,40 @@ test('discard removes a draft and brief/chat round-trip', async () => {
     await writeChat(chat)
     assert.deepEqual(await readChat(), chat)
     assert.ok(fs.existsSync(path.join(dir, 'profile.json')))
+  } finally {
+    await fsp.rm(dir, { recursive: true, force: true })
+  }
+})
+
+test('split draft keeps its group until approval and replaceDraftRaw swaps the raw file', async () => {
+  const dir = await tempVault()
+  try {
+    const draft = await createDraft({
+      buffer: Buffer.from('orig'),
+      originalName: 'bed.png',
+      mime: 'image/png',
+      split: { group: 'g1', index: 0, total: 2 },
+    })
+    assert.equal(draft.photos.raw, 'raw.png')
+    assert.deepEqual(draft.split, { group: 'g1', index: 0, total: 2 })
+
+    const replaced = await replaceDraftRaw(draft.id, Buffer.from('crop'), 'image/jpeg')
+    assert.equal(replaced.photos.raw, 'raw.jpg')
+    assert.equal(replaced.photos.cleaned, undefined)
+    assert.equal(await fsp.readFile(path.join(dir, 'intake', draft.id, 'raw.jpg'), 'utf8'), 'crop')
+    assert.equal(fs.existsSync(path.join(dir, 'intake', draft.id, 'raw.png')), false)
+
+    await updateDraft(draft.id, {
+      label: 'Navy tee',
+      category: 'Tops',
+      color: '#223355',
+      colorName: 'Navy',
+      spec: { fit: 'Boxy', fabric: 'Cotton', color: 'Navy', vibe: 'Plain' },
+      status: 'ready',
+    })
+    const item = await approveDraft(draft.id)
+    assert.equal('split' in item, false)
+    assert.equal(item.label, 'Navy tee')
   } finally {
     await fsp.rm(dir, { recursive: true, force: true })
   }
