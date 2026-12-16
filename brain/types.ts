@@ -98,7 +98,7 @@ export interface FixResult {
 }
 
 export interface Brain {
-  driver: 'openrouter' | 'opencode' | 'subscription'
+  driver: 'openrouter' | 'opencode' | 'subscription' | 'replay'
   thread(input: ThreadInput): Promise<ThreadResult>
   fixItem(input: FixInput): Promise<FixResult>
   describeItem(input: { raw: Buffer; rawMime: string; cleaned?: Buffer; cleanedMime?: string }): Promise<ItemDescription>

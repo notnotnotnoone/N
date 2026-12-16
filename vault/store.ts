@@ -112,8 +112,21 @@ function assertId(id: string): string {
   return id
 }
 
+let dayOffset = 0
+
+export function getDayOffset(): number {
+  return dayOffset
+}
+
+export function setDayOffset(days: number): number {
+  dayOffset = Number.isFinite(days) ? Math.trunc(days) : 0
+  return dayOffset
+}
+
 export function today(): string {
-  return new Date().toLocaleDateString('en-CA')
+  const d = new Date()
+  if (dayOffset !== 0) d.setDate(d.getDate() + dayOffset)
+  return d.toLocaleDateString('en-CA')
 }
 
 async function ensureDir(dir: string) {
@@ -391,4 +404,61 @@ export function rawPhotoFile(item: Item | Draft): string {
 
 export function cleanedPhotoFile(item: Item | Draft): string | undefined {
   return item.photos.cleaned
+}
+
+export function isDefaultVault(): boolean {
+  return path.resolve(dataDir()) === path.resolve(path.join(HERE, 'data'))
+}
+
+async function rmQuiet(target: string) {
+  await fsp.rm(target, { recursive: true, force: true })
+}
+
+export async function resetTodayState(date = today()): Promise<void> {
+  await rmQuiet(dateFile('briefs', date))
+  await rmQuiet(dateFile('chats', date))
+}
+
+export async function clearVaultData(): Promise<void> {
+  if (isDefaultVault()) throw new Error('Refusing to clear the primary vault.')
+  const root = dataDir()
+  for (const dir of ['items', 'intake', 'briefs', 'chats']) {
+    await rmQuiet(path.join(root, dir))
+  }
+  await rmQuiet(path.join(root, 'profile.json'))
+  await rmQuiet(path.join(root, 'taste-note.md'))
+  ensureVault()
+}
+
+export async function saveDevSeed(seedDir: string): Promise<number> {
+  const root = dataDir()
+  await rmQuiet(seedDir)
+  await ensureDir(seedDir)
+  for (const dir of ['items', 'intake']) {
+    const src = path.join(root, dir)
+    if (fs.existsSync(src)) await fsp.cp(src, path.join(seedDir, dir), { recursive: true })
+  }
+  for (const file of ['profile.json', 'taste-note.md']) {
+    const src = path.join(root, file)
+    if (fs.existsSync(src)) await fsp.copyFile(src, path.join(seedDir, file))
+  }
+  const items = await listItems()
+  return items.length
+}
+
+export async function restoreDevSeed(seedDir: string): Promise<boolean> {
+  if (isDefaultVault()) throw new Error('Refusing to overwrite the primary vault.')
+  if (!fs.existsSync(seedDir)) return false
+  await clearVaultData()
+  const root = dataDir()
+  for (const dir of ['items', 'intake']) {
+    const src = path.join(seedDir, dir)
+    if (fs.existsSync(src)) await fsp.cp(src, path.join(root, dir), { recursive: true })
+  }
+  for (const file of ['profile.json', 'taste-note.md']) {
+    const src = path.join(seedDir, file)
+    if (fs.existsSync(src)) await fsp.copyFile(src, path.join(seedDir, file))
+  }
+  ensureVault()
+  return true
 }

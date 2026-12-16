@@ -27,7 +27,7 @@ What every file and folder owns, and how data flows. If something isn't on this 
 | `docs/roadmap/` | Offline visual highway roadmap (`index.html`), task board (`tasks.html`), and single-source-of-truth data (`roadmap.js`). |
 | `scripts/` | Roadmap CLI (`roadmap.py`), validator (`check_roadmap.py`), and dev runner (`dev.mjs`). |
 | `prompts/` | **Protected.** Model-facing Markdown approved by the creator: `narvis.md`, `daily-brief-thread.md`, `item-fix.md`, `item-description.md`, `image-cleanup.md`. See `prompts/README.md`. |
-| `server/` | Local Node + TypeScript HTTP/SSE server on 127.0.0.1: state, media, intake (describe original first → refuse non-garment → cleanup only real garments), Daily Brief thread, fixer, delete/choose routes, `/api/bridge/:id` for subscription harnesses, `.env` loading. The one local door between `ui/`, `brain/` and `vault/`. |
+| `server/` | Local Node + TypeScript HTTP/SSE server on 127.0.0.1: state, media, intake (describe original first → refuse non-garment → cleanup only real garments), Daily Brief thread, fixer, delete/choose routes, `/api/bridge/:id` for subscription harnesses, `/api/dev/*` for Dev Mode & Playground (`server/dev.ts`), `.env` loading. The one local door between `ui/`, `brain/` and `vault/`. |
 | `brain/` | Brain Adapter, drivers, shared N tools, prompt loader, context builders, agent loop. No UI code. |
 | `vault/` | Plain-file local storage (`store.ts` + tests). No AI logic. |
 | `vault/data/` _(git-ignored)_ | The person's real items, photos, drafts, profile, Taste Note, briefs, chats. |
@@ -49,6 +49,7 @@ What every file and folder owns, and how data flows. If something isn't on this 
 | `acp.ts` | Minimal Agent Client Protocol stdio client (initialize, session/new + MCP config, optional session config/set_config_option, session/prompt stream, permission auto-allow, session updates, kill tree). |
 | `claude.ts` | Claude Code print-mode stream-json runner (`--input-format stream-json`, `--system-prompt`, `--setting-sources ""`, `--tools ""`, strict MCP config, partial-message text deltas, image content blocks). |
 | `bin.ts` | Resolves harness CLI executables on Windows (`.exe` / shim reading) and `killTree` for cleaning up harness child processes. |
+| `replay.ts` | Deterministic Replay Brain driver (`replay`) for instant/fast/realistic SSE micro-interaction testing, early-click simulation, refusal/error scenarios, and zero-cost intake. |
 
 ## Inside `vault/`
 | Path | Owns |
@@ -76,6 +77,8 @@ What every file and folder owns, and how data flows. If something isn't on this 
 | `components/FixSheet.tsx` | "This is wrong" per-piece side chat (photos + current fields + streaming prose + `update_item_fields` live refresh + suggestion chips). |
 | `components/Prose.tsx` | Small inline markdown emphasis renderer for Narvis's prose. |
 | `components/ItemDetailSheet.tsx` | Real photo sheet with cleaned/original toggle, tailor notes, "This is wrong" → FixSheet, Remove from Closet with confirm. |
+| `components/SettingsModal.tsx` | Quiet Settings modal with hidden 5-tap / `Ctrl+Shift+D` shortcut to unlock Dev Mode. |
+| `components/DevDrawer.tsx` | Collapsible Dev Mode side drawer: Dev Vault isolation & resets, day simulation, Brain driver switcher, last-turn inspector, and Model Playground. |
 | `components/TasteNotePanel.tsx` | Read-only real vault note; editing arrives in Spike 2. |
 | `components/Contour.tsx` | Shared contour line separator. |
 | `screens/QuietRoom.tsx` | Real Closet grid + filters + today's chosen outfit + empty state. |
