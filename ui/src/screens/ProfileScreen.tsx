@@ -1,172 +1,52 @@
-import { useEffect, useRef, useState } from 'react'
-import { ImagePlus, Plus, X } from 'lucide-react'
 import { useStore } from '../lib/store'
-import { FogVeil } from '../fog/FogVeil'
-import { PixelFogInput } from '../fog/PixelFogInput'
-import { InlineEdit } from '../components/InlineEdit'
 import { Contour } from '../components/Contour'
-import { CLOSING, QUESTIONS, type Profile } from '../mock/profile'
 
-interface Line {
-  mine: boolean
-  text: string
-}
-
+/** Parked until Spike 2: shows real (empty) vault fields, never demo data. */
 export function ProfileScreen() {
-  const { setProfile } = useStore()
-  const [step, setStep] = useState(0)
-  const [lines, setLines] = useState<Line[]>([{ mine: false, text: QUESTIONS[0].ask }])
-  const [draft, setDraft] = useState('')
-  const [thinking, setThinking] = useState(false)
-  const end = useRef<HTMLDivElement>(null)
-  const question = QUESTIONS[step]
-
-  useEffect(() => {
-    end.current?.scrollIntoView({ block: 'nearest' })
-  }, [lines, thinking])
-
-  const answer = (raw: string) => {
-    const text = raw.trim()
-    if (!text || thinking || !question) return
-    setDraft('')
-    setLines((l) => [...l, { mine: true, text }])
-    // Writing to the card is instant; only Narvis's reply takes a beat.
-    setProfile((p) => (question.field === 'build' ? { ...p, build: text } : { ...p, [question.field]: [...new Set([...p[question.field], text])] }))
-    setThinking(true)
-    window.setTimeout(() => {
-      setThinking(false)
-      setStep((s) => s + 1)
-      setLines((l) => [...l, { mine: false, text: QUESTIONS[step + 1]?.ask ?? CLOSING }])
-    }, 750)
-  }
-
+  const { profile } = useStore()
   return (
     <div className="mx-auto grid max-w-[1360px] gap-4 px-8 pb-8 lg:grid-cols-[minmax(0,1fr)_420px]">
-      <section className="flex h-[calc(100vh-96px)] min-h-[520px] flex-col">
-        <div className="min-h-0 flex-1 overflow-y-auto px-10 py-8" aria-live="polite">
-          <div className="mx-auto flex max-w-[560px] flex-col gap-6">
-            {lines.map((line, i) =>
-              line.mine ? (
-                <p key={i} className="max-w-[80%] self-end rounded-2xl rounded-br-sm bg-mist-peach/45 px-4 py-2.5 text-[13.5px] leading-relaxed">
-                  {line.text}
-                </p>
-              ) : (
-                <FogVeil key={i} veiled={false} appear={i > 0}>
-                  <p className="voice text-[18px] leading-[1.45] text-pretty">{line.text}</p>
-                </FogVeil>
-              ),
-            )}
-            {thinking && (
-              <FogVeil veiled className="h-10 w-48">
-                <div />
-              </FogVeil>
-            )}
-            <div ref={end} />
-          </div>
+      <section className="flex h-[calc(100vh-96px)] min-h-[520px] flex-col px-10 py-10">
+        <div className="mx-auto flex max-w-[560px] flex-col gap-5">
+          <h1 className="voice text-[34px] leading-tight">Your profile is still a blank page.</h1>
+          <Contour lines={3} seed={2} className="!w-[220px]" />
+          <p className="voice text-[18px] leading-[1.45] text-pretty text-ink-primary/80">
+            Conversational onboarding — build, where your clothes actually go, and what you never want to look like — turns on in Spike 2. For now Narvis works from your real Closet and whatever you type each morning.
+          </p>
         </div>
-
-        {question && (
-          <div className="px-10 pb-2">
-            <div className="mx-auto max-w-[560px]">
-              <Contour lines={3} className="mb-4" />
-              <div className="flex flex-wrap gap-2">
-                {question.chips.map((chip) => (
-                  <button key={chip} type="button" onClick={() => answer(chip)} disabled={thinking} className="btn-line">
-                    {chip}
-                  </button>
-                ))}
-              </div>
-              <PixelFogInput
-                className="sheet mt-4"
-                value={draft}
-                onChange={setDraft}
-                onSubmit={answer}
-                thinking={thinking}
-                // The mock microphone "hears" one of the answers already on offer.
-                phrase={question.chips[0]}
-                placeholder="Or say it your way"
-              />
-            </div>
-          </div>
-        )}
       </section>
 
-      <ProfileCard />
+      <aside className="flex h-[calc(100vh-96px)] min-h-[520px] flex-col overflow-y-auto px-4 pt-7">
+        <h2 className="voice text-[24px]">Profile</h2>
+        <p className="label mt-6">Build</p>
+        <p className="voice mt-1.5 min-h-[24px] text-[17px] leading-snug">{profile.build || '—'}</p>
+        <List title="Where the clothes go" values={profile.contexts} />
+        <List title="Never make me look like" values={profile.antiGoals} />
+        <p className="label mt-7">Reference photo</p>
+        <div className="mt-2 grid min-h-[190px] flex-1 place-items-center rounded-[3px] border border-dashed border-hairline-strong px-6 text-center text-[12px] text-ink-muted">
+          One full-body shot arrives in Spike 3.
+        </div>
+      </aside>
     </div>
   )
 }
 
-function ProfileCard() {
-  const { profile, setProfile } = useStore()
-  const [photo, setPhoto] = useState<string | null>(null)
-  const set = <K extends keyof Profile>(key: K, value: Profile[K]) => setProfile((p) => ({ ...p, [key]: value }))
-
-  return (
-    <aside className="flex h-[calc(100vh-96px)] min-h-[520px] flex-col overflow-y-auto px-4 pt-7">
-      <h2 className="voice text-[24px]">Profile</h2>
-
-      <p className="label mt-6">Build</p>
-      <InlineEdit label="Build" value={profile.build} onChange={(v) => set('build', v)} className="voice mt-1.5 text-[17px] leading-snug" />
-
-      <List title="Where the clothes go" addLabel="Add a place" values={profile.contexts} onChange={(v) => set('contexts', v)} />
-      <List title="Never make me look like" addLabel="Add an anti-goal" values={profile.antiGoals} onChange={(v) => set('antiGoals', v)} />
-
-      <p className="label mt-7">Reference photo</p>
-      <label className="relative mt-2 grid min-h-[190px] flex-1 cursor-pointer place-items-center overflow-hidden rounded-[3px] transition-colors focus-within:outline-[1.5px] focus-within:outline-ink-slate hover:bg-mist-peach/20">
-        <Contour lines={2} seed={1} className="absolute inset-x-0 top-0" />
-        <Contour lines={2} seed={1} className="absolute inset-x-0 bottom-0" />
-        {photo ? (
-          <img src={photo} alt="Your reference" className="absolute inset-0 h-full w-full object-contain" />
-        ) : (
-          <span className="flex flex-col items-center gap-2 px-6 text-center text-[12px] text-ink-muted">
-            <ImagePlus className="size-5" strokeWidth={1} />
-            One full-body shot, plain light. It stays in this browser tab.
-            <span className="btn-line mt-1">Choose a photo</span>
-          </span>
-        )}
-        <input
-          type="file"
-          accept="image/*"
-          className="sr-only"
-          onChange={(e) => {
-            const file = e.target.files?.[0]
-            if (file) setPhoto(URL.createObjectURL(file))
-          }}
-        />
-      </label>
-    </aside>
-  )
-}
-
-function List({ title, addLabel, values, onChange }: { title: string; addLabel: string; values: string[]; onChange: (v: string[]) => void }) {
+function List({ title, values }: { title: string; values: string[] }) {
   return (
     <div className="mt-7">
       <p className="label">{title}</p>
-      <ul className="mt-2">
-        {values.map((value, i) => (
-          <li key={i} className="group relative flex items-start gap-2 pt-1.5 pb-3.5">
-            <Contour seed={i} className="pointer-events-none absolute inset-x-0 bottom-0" />
-            <InlineEdit
-              label={`${title} ${i + 1}`}
-              value={value}
-              autoFocus={value === ''}
-              onChange={(v) => onChange(values.map((x, j) => (j === i ? v : x)))}
-              className="voice text-[15.5px] leading-snug"
-            />
-            <button
-              type="button"
-              aria-label={`Delete “${value}”`}
-              onClick={() => onChange(values.filter((_, j) => j !== i))}
-              className="mt-0.5 text-ink-muted opacity-0 group-hover:opacity-100 focus-visible:opacity-100"
-            >
-              <X className="size-3.5" strokeWidth={1.4} />
-            </button>
-          </li>
-        ))}
-      </ul>
-      <button type="button" onClick={() => onChange([...values, ''])} className="mt-1 flex items-center gap-1.5 text-[12px] text-ink-slate">
-        <Plus className="size-3.5" strokeWidth={1.4} /> {addLabel}
-      </button>
+      {values.filter(Boolean).length === 0 ? (
+        <p className="mt-1.5 text-[13px] text-ink-muted">—</p>
+      ) : (
+        <ul className="mt-2">
+          {values.filter(Boolean).map((value, i) => (
+            <li key={i} className="relative pt-1.5 pb-3.5">
+              <Contour seed={i} className="pointer-events-none absolute inset-x-0 bottom-0" />
+              <p className="voice text-[15.5px] leading-snug">{value}</p>
+            </li>
+          ))}
+        </ul>
+      )}
     </div>
   )
 }

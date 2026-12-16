@@ -2,39 +2,36 @@
 
 The project's shared notes. Every agent reads this at the start of a session and updates it at the end.
 
-_Last updated: 2026-12-15_
+_Last updated: 2026-12-16_
 
 ## Working now
-- **V0 is approved.** Creator approved the click-through on 2026-12-15; all seven V0 implementation tasks are marked done on `v0-aesthetic-sandbox` (commit `674deb7`). Creator is polishing V0 on a separate branch. `pick-real-name` is still open.
-- **Spike 1 plan written** at `docs/plans/spike1-narvis-brain.md` on branch `spike1-narvis-brain` (separate worktree so V0 polish does not collide).
-- `CONTEXT.md` added as the shared glossary; `docs/SPEC.md` and the roadmap now include the **full agent harness** in V1 (`spike3-full-agent-harness`).
-- Roadmap 0.2.0 refined: added `spike1-local-server-bridge`; all Spike 1 tasks link to the plan.
+- **V0 approved** on `v0-aesthetic-sandbox` (commit `674deb7`); creator polishing V0 on a separate branch.
+- **Spike 1 in progress** on `spike1-narvis-brain` (separate worktree).
+- **Prompts approved and written** to `/prompts/`: `narvis.md`, `daily-brief-directions.md`, `daily-brief-outfits.md`, `freeform-cat.md`, `item-description.md`, `image-cleanup.md`. `prompts/README.md` lists them.
+- **OpenRouter vertical slice works**: plain-file vault, Brain Adapter + four N tools, local Node HTTP/SSE server, real photo Intake (cleanup + vision description + approve), live Daily Brief Mode 1/2, streaming Freeform Cat. `npm test` passes 7 tests; `npm --prefix ui run build` and lint pass.
+- **Live-tested with OpenRouter**: directions, outfit generation (4 sample items), chat streaming, image cleanup + item description via `google/gemini-3.1-flash-lite-image` / `google/gemini-2.5-flash-lite`. Test vault data was cleared afterwards.
+- **UI**: new `PhotoDropzone` built from 21st.dev design references (GooseUI Dropzone + blocks.so File Upload with Preview), restyled to Fuji Morning; real photos replace drawn SVG garments on the real path. Credits in `THIRD_PARTY_NOTICES.md`.
 
 ## Current target
 **Spike 1: Narvis's brain, end to end (`0.2.0`).**
 
-Locked decisions:
-- Small local Node + TypeScript `server/` on 127.0.0.1; UI talks only to it. `brain/` holds the Brain Adapter and two drivers; `vault/` stores plain files under git-ignored `vault/data/`.
-- Drivers: OpenRouter API (test mode) and subscription driver for **Claude Code** (official SDK), **Antigravity** and **OpenCode** (native ACP). T3 Code is reference only; any adapted code gets MIT credit in `THIRD_PARTY_NOTICES.md`.
-- Prompts live in `/prompts`; agent drafts six prompts and waits for creator approval before writing any.
-- Intake: reuse V0 screen, one photo per item, Approve before it enters the Closet.
-- Profile and Taste Note start empty; V0 fake data stays out of the real flow. No weather lookup.
-- Freeform Cat tools for Spike 1: `list_closet`, `get_item`, `get_brief`, `swap_outfit_item`.
-- Rating slider, try-on, Profile/Taste Note editing, and "This is wrong" stay visibly parked until their spikes.
+Remaining:
+- **Subscription driver (`brain/subscription.ts`) is still a clear-error stub.** Needs Claude Code, Antigravity (`agy`), OpenCode adapters; `brain-adapter-drivers` is `doing`.
+- Creator browser check of Intake → Closet → Daily Brief → Freeform Cat on the real path.
+- Creator real-clothes test (outfits they'd actually wear).
 
 ## Next up
-1. Draft the six Spike 1 prompts and get creator approval before writing to `/prompts`.
-2. Build vault, Brain Adapter + OpenRouter driver, local server bridge, then intake → Daily Brief → Freeform Cat.
-3. Add the subscription driver for all three harnesses; verify all four paths (OpenRouter + Claude + Antigravity + OpenCode).
+1. Wire subscription driver for Claude Code, Antigravity, OpenCode (ACP for agy/OpenCode, official Claude interface; credit T3 Code if code adapted).
+2. Creator click-through: `npm run dev` from repo root, then open the UI URL.
+3. Verify all four paths (OpenRouter + Claude + Antigravity + OpenCode) on the same contract.
 
 ## Open questions for the creator
 - Real name for the app and the butler.
-- Review/approve the Spike 1 prompt drafts.
-- The OpenRouter key was pasted in chat; rotate it when convenient and update `.env`.
+- OpenRouter key was pasted in chat earlier; rotate when convenient and update `.env`.
 
 ## Deferred (do not build yet)
 - Spike 2: rating persistence, interview, Taste Note editing, Profile onboarding, "This is wrong".
 - Spike 3: try-on, reference photo, batch front/back intake.
+- Full agent harness beyond Spike 1 tools (V1, `spike3-full-agent-harness`).
 - V2: gap analysis, shopping advice, repeat memory, multi-pose, mobile.
-- Extra harnesses beyond Claude Code, Antigravity, OpenCode.
 - Weather lookup.

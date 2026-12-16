@@ -1,6 +1,6 @@
 # Spike 1 prompt drafts
 
-_Status: **drafts waiting for the creator's approval.** Nothing here has been written to `/prompts`._
+_Status: **approved by the creator on 2026-12-16.** The six prompts below were copied verbatim into `/prompts/`._
 
 These follow Constitution Article IV: goal + real context + hard constraints + what failure looks like. No step-by-step scripts, no persona costumes. Code supplies the real context blocks (closet, profile, taste note, today's context, current outfits) and enforces output shape.
 

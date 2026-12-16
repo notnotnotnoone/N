@@ -1,6 +1,6 @@
 # MAP.md
 
-What every file and folder owns, and how data flows. If something isn't on this map, add it or delete it. Entries marked _(planned)_ don't exist yet. Data flow below is still the plan; V0 runs on mock data only.
+What every file and folder owns, and how data flows. If something isn't on this map, add it or delete it.
 
 ## Root
 | Path | Owns |
@@ -8,65 +8,75 @@ What every file and folder owns, and how data flows. If something isn't on this 
 | `CONSTITUTION.md` | The ideology: timeless principles behind every decision. No features, no plans. |
 | `AGENTS.md` | Enforceable rules for every agent; puts the constitution into practice. |
 | `CLAUDE.md` | Imports `AGENTS.md` for Claude Code. Nothing else. |
-| `STATE.md` | Shared project notes: working now, current target, next up, deferred. |
 | `CONTEXT.md` | Shared glossary: what N's project terms mean, and which words to avoid. |
+| `STATE.md` | Shared project notes: working now, current target, next up, deferred. |
 | `MAP.md` | This file. |
 | `README.md` | What this repo is, in a few lines, plus where to start reading. |
+| `THIRD_PARTY_NOTICES.md` | Credits and license notes for adapted open-source work. |
+| `package.json`, `scripts/dev.mjs` | Root scripts: start local server + Vite UI together, run tests. |
 | `.gitignore` | Keeps personal data and secrets out of git. |
+| `.env.example` | Tracked list of config variables (no secrets). `.env` is git-ignored. |
 
 ## Folders
 | Path | Owns |
 |---|---|
-| `docs/SPEC.md` | The product spec: features, screens, phases, technical decisions, decision log, glossary. Changes as the product evolves. |
-| `docs/plans/` | Detailed phase implementation plans (`v0-aesthetic-sandbox.md`, `spike1-narvis-brain.md`) and `spike1-prompt-drafts.md` (approved prompt text is copied into `/prompts` only after creator approval). |
+| `docs/SPEC.md` | The product spec: features, screens, phases, technical decisions, decision log, glossary. |
+| `docs/plans/` | Detailed phase plans (`v0-aesthetic-sandbox.md`, `spike1-narvis-brain.md`) and `spike1-prompt-drafts.md` (approved prompt record). |
 | `docs/origin/` | The founding Gemini transcript, read-only. History, not instructions. |
 | `docs/roadmap/` | Offline visual highway roadmap (`index.html`), task board (`tasks.html`), and single-source-of-truth data (`roadmap.js`). |
-| `scripts/` | Zero-dependency roadmap CLI (`roadmap.py`) and pre-commit validator (`check_roadmap.py`). |
-| `prompts/` | **Protected.** Every model-facing prompt for Narvis and image work, as Markdown. Agents don't edit without approval. |
-| `server/` _(planned)_ | Small local Node + TypeScript HTTP/SSE server on 127.0.0.1: uploads, JSON API, streams, `.env` config. The only local door between `ui/`, `brain/` and `vault/`. |
-| `brain/` _(planned)_ | Brain Adapter, drivers (OpenRouter API, subscription driver for Claude Code / Antigravity / OpenCode), shared N tools, prompt loader. No UI code. |
-| `vault/` _(planned)_ | Plain-file local storage for items, photos, drafts, profile, Taste Note, briefs, chats. No AI logic. |
-| `vault/data/` _(planned, git-ignored)_ | The user's actual closet: images, item descriptions, profile, Taste Note, ratings. |
-| `ui/` | The web frontend: dashboard, closet, Daily Brief, cards, slider, popup, Freeform Cat. No direct model calls. |
+| `scripts/` | Roadmap CLI (`roadmap.py`), validator (`check_roadmap.py`), and dev runner (`dev.mjs`). |
+| `prompts/` | **Protected.** Model-facing Markdown, approved by the creator: `narvis.md`, `daily-brief-directions.md`, `daily-brief-outfits.md`, `freeform-cat.md`, `item-description.md`, `image-cleanup.md`. |
+| `server/` | Small local Node + TypeScript HTTP/SSE server on 127.0.0.1: uploads, JSON API, streams, `.env` loading. The one local door between `ui/`, `brain/` and `vault/`. |
+| `brain/` | Brain Adapter, drivers, shared N tools, prompt loader, context builders. No UI code. |
+| `vault/` | Plain-file local storage (`store.ts` + tests). No AI logic. |
+| `vault/data/` _(git-ignored)_ | The person's real items, photos, drafts, profile, Taste Note, briefs, chats. |
+| `ui/` | The web frontend: dashboard, closet, Daily Brief, cards, Freeform Cat. No direct model calls. |
 
-## Inside `ui/`
-Config and boilerplate: `index.html` (fonts), `package.json` + lockfile, `vite.config.ts`, `tsconfig*.json`, `.oxlintrc.json`, `.gitignore`, `public/favicon.svg`, `README.md`.
-
-| Path (under `ui/src/`) | Owns |
+## Inside `brain/`
+| Path | Owns |
 |---|---|
-| `main.tsx`, `App.tsx` | Entry point; header, view switching (`#/room`, `#/brief`, `#/intake`, `#/profile`) and in-memory state. |
-| `lib/store.ts` | Shared mock state (closet, Taste Note, profile, today's outfit). |
+| `types.ts` | Shared Brain interop: prompts set, tool context, stream events, Brain interface. |
+| `prompts.ts` | Loads approved Markdown from `/prompts`; fails clearly if one is missing. |
+| `context.ts` | Builds plain-text context blocks for closet, profile, taste note, brief. |
+| `tools.ts` | The four Spike 1 tools: `list_closet`, `get_item`, `get_brief`, `swap_outfit_item`; schemas + validation/execution. |
+| `openrouter.ts` | OpenRouter driver: streaming chat, directions, outfits, vision description, image cleanup, tool loop. |
+| `subscription.ts` | Subscription driver for Claude Code, Antigravity, OpenCode (in progress; selected by `BRAIN_DRIVER=subscription` + `HARNESS`). |
+
+## Inside `vault/`
+| Path | Owns |
+|---|---|
+| `store.ts` | Plain-file storage: item folders, intake drafts, approve/discard, empty profile/taste-note files, briefs/chats JSON, media path validation. |
+| `store.test.ts` | Automated vault tests. |
+
+## Inside `ui/src/`
+| Path | Owns |
+|---|---|
+| `main.tsx`, `App.tsx` | Entry point; header, view switching (`#/room`, `#/brief`, `#/intake`, `#/profile`), loads real state from `/api/state`. |
+| `lib/types.ts`, `lib/store.ts`, `lib/sse.ts` | API types, shared state context, SSE stream reader. |
 | `lib/utils.ts` | Class-name helper. |
 | `styles/tokens.css`, `styles/base.css` | Fuji Morning tokens; resets, grain, buttons, sheet, slider. |
 | `fog/Landscape.tsx` | The one landscape behind the app: painted while Narvis greets, contour drawing otherwise. |
-| `components/Contour.tsx` | The contour stroke used as divider, shelf and section mark. |
-| `fog/PixelFogInput.tsx` | Voice/prompt bar with the ink-mist mound (ported from studio0). |
-| `fog/FogVeil.tsx`, `fog/useFogSwap.ts` | Dissolve/condense wrapper, and the Swarm Rebuild swap. |
-| `mock/closet.ts`, `mock/narvis.ts`, `mock/profile.ts` | Fake closet and intake batch, canned Narvis lines and logic, fake profile. |
-| `components/Garment.tsx`, `components/TryOnFigure.tsx` | Drawn garments; mock try-on. |
-| `components/OutfitCard.tsx`, `components/RatingSlider.tsx` | Outfit plate; -50/+50 with "Got time to talk?". |
-| `components/FreeformCat.tsx` | Docked chat panel. |
-| `components/ItemDetailSheet.tsx` | Front/back, tailor's notes, "This is wrong". |
-| `components/TasteNotePanel.tsx`, `components/InlineEdit.tsx` | Editable Taste Note; edit-in-place text. |
-| `screens/` | `QuietRoom`, `DailyBrief`, `IntakeScreen`, `ProfileScreen`. |
+| `fog/PixelFogInput.tsx`, `fog/FogVeil.tsx`, `fog/useFogSwap.ts` | Voice/prompt bar, dissolve/condense wrapper, Swarm Rebuild swap. |
+| `components/ItemPhoto.tsx` | Renders real vault photos (cleaned or original). |
+| `components/PhotoDropzone.tsx` | Real upload dropzone with drag depth, paste, validation, previews and animated rows (21st.dev-inspired, N-themed). |
+| `components/OutfitCard.tsx` | Real outfit card: plate number, color rail, real garment stacks, note, choose-for-today. Try-on/rating parked. |
+| `components/FreeformCat.tsx` | Docked chat panel wired to real streaming chat. |
+| `components/ItemDetailSheet.tsx` | Real photo sheet with cleaned/original toggle, tailor notes; "This is wrong" parked. |
+| `components/TasteNotePanel.tsx` | Read-only real vault note; editing arrives in Spike 2. |
+| `components/Contour.tsx`, `components/InlineEdit.tsx` | Shared contour line and inline editor. |
+| `screens/QuietRoom.tsx` | Real Closet grid + filters + today's chosen outfit + empty state. |
+| `screens/IntakeScreen.tsx` | Real upload → cleaning → review → approve/discard/retry flow. |
+| `screens/DailyBrief.tsx` | Real Mode 1 directions + Mode 2 streaming real outfits + Freeform Cat. |
+| `screens/ProfileScreen.tsx` | Parked Spike 1 state showing real empty vault fields. |
+| `components/Garment.tsx`, `TryOnFigure.tsx`, `RatingSlider.tsx`, `mock/*` | Old V0 mock fixtures kept for reference; not used on the real path. |
 
-## Data flow (planned)
+## Data flow (current)
 ```
-photos ──▶ vault (raw) ──▶ brain: OpenRouter cleanup + three-level descriptions ──▶ vault (items)
-                                                                                    │
-Daily Brief: ui ──▶ brain (Brain Adapter + /prompts + vault context) ──▶ streamed outfits ──▶ ui cards
-                                                       │
-                                     OpenRouter try-on ──▶ card's swipe view
-ratings: ui slider ──▶ vault (instant) ──[Got time to talk? yes]──▶ brain interview ──▶ vault Taste Note
+photo upload ─▶ server ─▶ vault draft ─▶ OpenRouter image cleanup + vision description ─▶ review ─▶ Approve ─▶ vault item
+Daily Brief: ui ─▶ server ─▶ brain (Brain Adapter + /prompts + vault context + N tools) ─▶ streamed directions/outfits ─▶ ui cards
+Freeform Cat: ui ─▶ server ─▶ brain chat + tools ─▶ vault brief + SSE brief updates ─▶ ui cards
 ```
 
 ## Stack
-Confirmed for V0 (`ui/`): **Vite + React 19 + TypeScript + Tailwind CSS v4 + Motion (`motion/react`) + Radix UI + Lucide**.
-
-## Design records
-
-| File | Owns |
-|---|---|
-| `PRODUCT.md` | Product facts and design commitments read by design tools. |
-| `DESIGN.md` | The visual system as built. |
-| `.impeccable/surfaces/` | Design brief and direction contract per surface. |
+Root: plain Node 22 + TypeScript type stripping, zero runtime dependencies; `.env` config.
+UI: **Vite + React 19 + TypeScript + Tailwind CSS v4 + Motion (`motion/react`) + Radix UI + Lucide**.

@@ -6,4 +6,11 @@
 - Code loads these files; no prompt text is ever hardcoded in source.
 - How to write them: CONSTITUTION.md, Article IV (no personas, no step-by-step scripts; goal + real context + hard constraints + what failure looks like).
 
-No prompts yet.
+## Approved for Spike 1 (2026-12-15)
+
+- `narvis.md`
+- `daily-brief-directions.md`
+- `daily-brief-outfits.md`
+- `freeform-cat.md`
+- `item-description.md`
+- `image-cleanup.md`

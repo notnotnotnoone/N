@@ -348,16 +348,19 @@ window.ROADMAP_DATA = {
       "label": "Local Vault",
       "area": "vault",
       "targetRelease": "0.2.0",
-      "status": "todo",
+      "status": "done",
       "stories": [
         "3"
       ],
       "refs": [
         "MAP.md",
         ".gitignore",
-        "docs/plans/spike1-narvis-brain.md"
+        "docs/plans/spike1-narvis-brain.md",
+        "vault/store.ts",
+        "vault/store.test.ts"
       ],
-      "notes": "Plain item folders with raw+cleaned photos and item.json; intake drafts wait for Approve; empty profile.json and taste-note.md; briefs/ and chats/ JSON. Zero AI logic in vault/."
+      "notes": "Plain-file vault built and tested: drafts/approve, item folders, empty profile/taste note, briefs/chats, path validation.",
+      "completed": "2026-12-15"
     },
     {
       "id": "brain-adapter-drivers",
@@ -366,7 +369,7 @@ window.ROADMAP_DATA = {
       "label": "Brain Adapter",
       "area": "brain",
       "targetRelease": "0.2.0",
-      "status": "todo",
+      "status": "doing",
       "stories": [
         "3"
       ],
@@ -381,16 +384,21 @@ window.ROADMAP_DATA = {
       "id": "spike1-local-server-bridge",
       "targetRelease": "0.2.0",
       "title": "Add a small local Node server and HTTP/SSE bridge so the UI talks only to vault and brain through one local door",
-      "status": "todo",
+      "status": "unverified",
       "area": "ops",
       "stories": [
         3
       ],
-      "notes": "Small Node/TypeScript local server on 127.0.0.1: uploads, JSON API, SSE streams, one-command dev run, .env config. UI never calls models or reads vault files directly.",
+      "notes": "Local Node server, API/SSE, media serving and one-command dev runner built; waiting on creator browser check.",
       "label": "Local Server Bridge",
       "refs": [
-        "docs/plans/spike1-narvis-brain.md"
-      ]
+        "docs/plans/spike1-narvis-brain.md",
+        "server/index.ts",
+        "scripts/dev.mjs",
+        "ui/vite.config.ts",
+        ".env.example"
+      ],
+      "completed": "2026-12-15"
     },
     {
       "id": "prompts-loader-and-narvis-prompts",
@@ -399,16 +407,24 @@ window.ROADMAP_DATA = {
       "label": "Prompt Loader",
       "area": "prompts",
       "targetRelease": "0.2.0",
-      "status": "todo",
+      "status": "done",
       "stories": [
         "3"
       ],
       "refs": [
         "CONSTITUTION.md",
         "AGENTS.md",
-        "docs/plans/spike1-narvis-brain.md"
+        "docs/plans/spike1-narvis-brain.md",
+        "prompts/narvis.md",
+        "prompts/daily-brief-directions.md",
+        "prompts/daily-brief-outfits.md",
+        "prompts/freeform-cat.md",
+        "prompts/item-description.md",
+        "prompts/image-cleanup.md",
+        "brain/prompts.ts"
       ],
-      "notes": "Load six Markdown prompts (narvis, directions, outfits, freeform-cat, item-description, image-cleanup). Agent drafts; nothing goes into /prompts without creator approval. No prompt text in code."
+      "notes": "Creator approved all six prompts; written to /prompts and loaded by brain/prompts.ts. Tests pass.",
+      "completed": "2026-12-15"
     },
     {
       "id": "spike1-single-photo-intake",
@@ -417,15 +433,20 @@ window.ROADMAP_DATA = {
       "label": "Single-Item Intake",
       "area": "intake",
       "targetRelease": "0.2.0",
-      "status": "todo",
+      "status": "unverified",
       "stories": [
         "3"
       ],
       "refs": [
         "docs/SPEC.md",
-        "docs/plans/spike1-narvis-brain.md"
+        "docs/plans/spike1-narvis-brain.md",
+        "ui/src/screens/IntakeScreen.tsx",
+        "ui/src/components/PhotoDropzone.tsx",
+        "server/index.ts",
+        "brain/openrouter.ts"
       ],
-      "notes": "Reuse V0 Intake: one photo per item, OpenRouter cleanup + vision description, review card, Approve before it joins the Closet (Discard available). No front/back pairing yet; real photos on real path."
+      "notes": "Real upload -> OpenRouter cleanup + vision description -> review -> approve built and live-tested with a test image on OpenRouter; subscription driver pending; creator real clothes test pending.",
+      "completed": "2026-12-15"
     },
     {
       "id": "spike1-live-daily-brief",
@@ -434,15 +455,19 @@ window.ROADMAP_DATA = {
       "label": "Live Daily Brief",
       "area": "brain",
       "targetRelease": "0.2.0",
-      "status": "todo",
+      "status": "unverified",
       "stories": [
         "3"
       ],
       "refs": [
         "docs/SPEC.md",
-        "docs/plans/spike1-narvis-brain.md"
+        "docs/plans/spike1-narvis-brain.md",
+        "ui/src/screens/DailyBrief.tsx",
+        "ui/src/components/OutfitCard.tsx",
+        "brain/openrouter.ts"
       ],
-      "notes": "Mode 1 directions and Mode 2 streamed real garment-stack cards from vault items only. No weather; Profile/Taste Note start empty and are read if hand-filled. Try-on and rating slider stay parked until later spikes."
+      "notes": "Mode 1 directions and Mode 2 streaming outfits wired to OpenRouter + vault; creator real clothes test pending.",
+      "completed": "2026-12-15"
     },
     {
       "id": "spike1-freeform-cat-tools",
@@ -451,16 +476,20 @@ window.ROADMAP_DATA = {
       "label": "Freeform Cat Tools",
       "area": "tools",
       "targetRelease": "0.2.0",
-      "status": "todo",
+      "status": "unverified",
       "stories": [
         "3"
       ],
       "refs": [
         "docs/SPEC.md",
         "CONSTITUTION.md",
-        "docs/plans/spike1-narvis-brain.md"
+        "docs/plans/spike1-narvis-brain.md",
+        "ui/src/components/FreeformCat.tsx",
+        "brain/tools.ts",
+        "brain/openrouter.ts"
       ],
-      "notes": "Four shared tools: list_closet, get_item, get_brief, swap_outfit_item. Swap updates saved brief and live card. Works identically on both drivers."
+      "notes": "Streaming chat + four validated tools wired; unit tests pass and live chat stream tested on OpenRouter; swap live-update and creator check pending.",
+      "completed": "2026-12-15"
     },
     {
       "id": "spike2-slider-popup-interview",
@@ -684,6 +713,38 @@ window.ROADMAP_DATA = {
     }
   ],
   "log": [
+    {
+      "date": "2026-12-15",
+      "text": "Implemented Spike 1 OpenRouter vertical slice: approved prompts in /prompts, vault, brain adapter/tools, local server, real intake/daily brief/chat UI, 21st-inspired N-themed dropzone. Subscription driver next."
+    },
+    {
+      "date": "2026-12-15",
+      "text": "Marked spike1-freeform-cat-tools implementation complete; verification is pending."
+    },
+    {
+      "date": "2026-12-15",
+      "text": "Marked spike1-live-daily-brief implementation complete; verification is pending."
+    },
+    {
+      "date": "2026-12-15",
+      "text": "Marked spike1-single-photo-intake implementation complete; verification is pending."
+    },
+    {
+      "date": "2026-12-15",
+      "text": "Started brain-adapter-drivers toward 0.2.0."
+    },
+    {
+      "date": "2026-12-15",
+      "text": "Marked spike1-local-server-bridge implementation complete; verification is pending."
+    },
+    {
+      "date": "2026-12-15",
+      "text": "Completed prompts-loader-and-narvis-prompts toward 0.2.0; no release was created."
+    },
+    {
+      "date": "2026-12-15",
+      "text": "Completed vault-local-storage toward 0.2.0; no release was created."
+    },
     {
       "date": "2026-12-15",
       "text": "Drafted six Spike 1 prompts for creator approval; nothing written to /prompts yet."

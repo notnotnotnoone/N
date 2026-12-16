@@ -11,4 +11,12 @@ export default defineConfig({
       '@': path.resolve(import.meta.dirname, './src'),
     },
   },
+  server: {
+    proxy: {
+      '/api': {
+        target: `http://127.0.0.1:${process.env.PORT || 8787}`,
+        changeOrigin: true,
+      },
+    },
+  },
 })

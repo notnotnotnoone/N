@@ -1,12 +1,9 @@
 import { useState } from 'react'
 import { Dialog } from 'radix-ui'
 import { X } from 'lucide-react'
-import { useStore } from '../lib/store'
-import { FogVeil } from '../fog/FogVeil'
-import type { Item } from '../mock/closet'
-import { disputeFor, type Dispute } from '../mock/narvis'
+import type { Item } from '../lib/types'
 import { Contour } from './Contour'
-import { Garment } from './Garment'
+import { ItemPhoto } from './ItemPhoto'
 
 const ROWS: [keyof Item['spec'], string][] = [
   ['fit', 'Fit'],
@@ -32,38 +29,39 @@ export function ItemDetailSheet({ item, onClose }: { item: Item | undefined; onC
 }
 
 function Sheet({ item }: { item: Item }) {
-  const [view, setView] = useState<'front' | 'back'>('front')
+  const views = ['cleaned', 'original'] as const
+  const [view, setView] = useState<'cleaned' | 'original'>('cleaned')
+  const hasOriginal = !!item.photos.raw
 
   return (
     <>
-      <div
-        className="relative flex min-h-[420px] flex-col bg-paper-garment"
-        onKeyDown={(e) => e.key.toLowerCase() === 'f' && setView((v) => (v === 'front' ? 'back' : 'front'))}
-      >
-        <button
-          type="button"
-          onClick={() => setView((v) => (v === 'front' ? 'back' : 'front'))}
-          aria-label={`Show ${view === 'front' ? 'back' : 'front'}`}
-          className="grid min-h-0 flex-1 cursor-pointer place-items-center p-10"
-        >
-          <Garment key={view} item={item} view={view} shadow className="flip-in h-full max-h-[560px] w-full" />
-        </button>
-        <div className="flex justify-center gap-1 pb-6" role="tablist" aria-label="Photo">
-          {(['front', 'back'] as const).map((v) => (
-            <button
-              key={v}
-              type="button"
-              role="tab"
-              aria-selected={view === v}
-              onClick={() => setView(v)}
-              className={`rounded-full px-3.5 py-1.5 text-[12px] capitalize ${
-                view === v ? 'bg-ink-primary text-paper-garment' : 'text-ink-muted hover:text-ink-primary'
-              }`}
-            >
-              {v}
-            </button>
-          ))}
+      <div className="relative flex min-h-[420px] flex-col bg-paper-garment">
+        <div className="grid min-h-0 flex-1 place-items-center p-10">
+          <ItemPhoto
+            item={item}
+            kind="items"
+            file={view === 'cleaned' ? (item.photos.cleaned ?? item.photos.raw) : item.photos.raw}
+            className="h-full max-h-[560px] w-full"
+          />
         </div>
+        {hasOriginal && item.photos.cleaned && (
+          <div className="flex justify-center gap-1 pb-6" role="tablist" aria-label="Photo">
+            {views.map((v) => (
+              <button
+                key={v}
+                type="button"
+                role="tab"
+                aria-selected={view === v}
+                onClick={() => setView(v)}
+                className={`rounded-full px-3.5 py-1.5 text-[12px] capitalize ${
+                  view === v ? 'bg-ink-primary text-paper-garment' : 'text-ink-muted hover:text-ink-primary'
+                }`}
+              >
+                {v === 'cleaned' ? 'Cleaned' : 'Original photo'}
+              </button>
+            ))}
+          </div>
+        )}
       </div>
 
       <div className="flex flex-col p-9">
@@ -93,113 +91,13 @@ function Sheet({ item }: { item: Item }) {
           <Contour lines={3} seed={1} />
         </dl>
 
-        <ThisIsWrong item={item} />
+        <div className="mt-6">
+          <button type="button" disabled className="btn-line opacity-50">
+            This is wrong
+          </button>
+          <p className="mt-2 text-[12px] text-ink-muted">Correcting an item with Narvis arrives in Spike 2.</p>
+        </div>
       </div>
     </>
-  )
-}
-
-function ThisIsWrong({ item }: { item: Item }) {
-  const { setItems } = useStore()
-  const [open, setOpen] = useState(false)
-  const [lines, setLines] = useState<{ mine: boolean; text: string }[]>([])
-  const [draft, setDraft] = useState('')
-  const [dispute, setDispute] = useState<(Dispute & { claim: string }) | null>(null)
-  const [settled, setSettled] = useState(false)
-  const [thinking, setThinking] = useState(false)
-
-  const say = (text: string) => {
-    const claim = text.trim()
-    if (!claim || thinking) return
-    setDraft('')
-    setLines((l) => [...l, { mine: true, text: claim }])
-    setThinking(true)
-    const first = dispute ?? { ...disputeFor(item, claim), claim }
-    window.setTimeout(() => {
-      setThinking(false)
-      if (!dispute) {
-        setDispute(first)
-        setLines((l) => [...l, { mine: false, text: first.pushback }])
-        return
-      }
-      setSettled(true)
-      setLines((l) => [...l, { mine: false, text: first.concede }])
-      // The correction lands on the record itself.
-      const shade = /navy|black|blue|green|brown|grey|gray|charcoal|olive|cream|white/i
-      const colour = (shade.exec(claim) ?? shade.exec(first.claim))?.[0]
-      setItems((items) =>
-        items.map((i) =>
-          i.id !== item.id
-            ? i
-            : colour
-              ? { ...i, colorName: colour[0].toUpperCase() + colour.slice(1).toLowerCase(), spec: { ...i.spec, color: `Your reading: ${colour.toLowerCase()}` } }
-              : { ...i, spec: { ...i.spec, vibe: `${i.spec.vibe}. You say: ${claim.replace(/[.!]+$/, '')}` } },
-        ),
-      )
-    }, 700)
-  }
-
-  if (!open) {
-    return (
-      <button type="button" onClick={() => setOpen(true)} className="btn-line mt-6 self-start">
-        This is wrong
-      </button>
-    )
-  }
-
-  return (
-    <div className="mt-6">
-      <p className="label">Argue it out</p>
-      <div className="mt-3 flex flex-col gap-3" aria-live="polite">
-        {lines.map((line, i) =>
-          line.mine ? (
-            <p key={i} className="max-w-[85%] self-end rounded-2xl rounded-br-sm bg-mist-peach/45 px-3.5 py-2 text-[13px]">
-              {line.text}
-            </p>
-          ) : (
-            <p key={i} className="voice flip-in text-[16px] leading-snug">
-              {line.text}
-            </p>
-          ),
-        )}
-      </div>
-      {thinking && (
-        <FogVeil veiled className="mt-2 h-8 w-40">
-          <div />
-        </FogVeil>
-      )}
-      {!settled && (
-        <>
-          {lines.length === 0 && (
-            <div className="mt-3 flex flex-wrap gap-2">
-              {['The colour is off', 'It fits differently'].map((chip) => (
-                <button key={chip} type="button" onClick={() => say(chip)} className="btn-line">
-                  {chip}
-                </button>
-              ))}
-            </div>
-          )}
-          <form
-            onSubmit={(e) => {
-              e.preventDefault()
-              say(draft)
-            }}
-            className="mt-3 flex items-center gap-2 border-b border-hairline-strong focus-within:border-ink-slate"
-          >
-            <input
-              value={draft}
-              onChange={(e) => setDraft(e.target.value)}
-              autoFocus
-              aria-label="What is wrong?"
-              placeholder={dispute ? 'No, it’s navy…' : 'What did I get wrong?'}
-              className="flex-1 py-2 text-[13px] outline-none"
-            />
-            <button type="submit" disabled={!draft.trim()} className="text-[12.5px] font-medium text-ink-slate disabled:opacity-30">
-              Say it
-            </button>
-          </form>
-        </>
-      )}
-    </div>
   )
 }

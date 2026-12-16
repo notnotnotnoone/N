@@ -3,57 +3,179 @@ import { ArrowLeft, ArrowRight, Plus, X, ChevronLeft, ChevronRight } from 'lucid
 import { useStore } from '../lib/store'
 import { FogVeil } from '../fog/FogVeil'
 import { PixelFogInput } from '../fog/PixelFogInput'
-import { useFogSwap } from '../fog/useFogSwap'
 import { InlineEdit } from '../components/InlineEdit'
 import { Contour } from '../components/Contour'
-import { OutfitCard, type CardView } from '../components/OutfitCard'
-import { FreeformCat, type Message } from '../components/FreeformCat'
-import type { Item } from '../mock/closet'
-import {
-  ALL_OUTFITS,
-  CAT_CHIPS,
-  CONTEXT_PHRASE,
-  GREETING,
-  PLAN_A,
-  PLAN_RAIN,
-  catReply,
-  directionsFor,
-  interview,
-  type Direction,
-  type Outfit,
-} from '../mock/narvis'
+import { OutfitCard } from '../components/OutfitCard'
+import { FreeformCat } from '../components/FreeformCat'
+import { api, type Brief, type Direction, type Item } from '../lib/types'
+import { postSse } from '../lib/sse'
 
-interface Look {
-  key: string
-  outfit: Outfit
-  pieces: string[]
-  view: CardView
-}
-
-const RAINY = /rain|wet|drizzle|walk|dirty|cargo|cold|puddle/i
-const OPENING: Message = { mine: false, text: 'Point at one by number. Complain freely.' }
+const SUGGESTIONS = [
+  'I like number two but swap the jacket.',
+  'Why does number one work?',
+  'Swap the shoes in number two.',
+]
 
 export function DailyBrief() {
-  const { items, setTasteNote, setGreeting } = useStore()
+  const { items, brief, setBrief, chat, setChat, refresh, setGreeting } = useStore()
   const [mode, setMode] = useState<'plan' | 'outfits'>('plan')
+  const [context, setContext] = useState(brief?.context ?? '')
+  const [planning, setPlanning] = useState(false)
+  const [building, setBuilding] = useState(false)
+  const [arrived, setArrived] = useState(brief?.outfits.length ?? 0)
+  const [chatDraft, setChatDraft] = useState('')
+  const [sending, setSending] = useState(false)
+  const [streamText, setStreamText] = useState('')
+  const [error, setError] = useState<string | null>(null)
+  const saveTimer = useRef<number | null>(null)
 
   useEffect(() => setGreeting(mode === 'plan'), [mode, setGreeting])
 
-  // Mode 1
-  const [plan, setPlan] = useState({ round: 0, greeting: GREETING, directions: directionsFor(PLAN_A) })
-  const [context, setContext] = useState('')
-  const [planning, setPlanning] = useState(false)
+  const looks = brief?.outfits ?? []
 
-  // Mode 2
-  const [looks, setLooks] = useState<Look[]>([])
-  const [arrived, setArrived] = useState(0)
-  const [messages, setMessages] = useState<Message[]>([OPENING])
-  const [draft, setDraft] = useState('')
-  const [thinking, setThinking] = useState(false)
-  const [talk, setTalk] = useState<{ score: number; title: string; answers: string[] } | null>(null)
-  const [chips, setChips] = useState(CAT_CHIPS)
+  useEffect(() => {
+    if (!building && arrived !== looks.length) setArrived(looks.length)
+  }, [building, looks.length, arrived])
 
-  // Which way the outfit strip can still go, so an arrow never does nothing.
+  const persist = useCallback((next: Brief, delay = 350) => {
+    setBrief(next)
+    if (saveTimer.current) window.clearTimeout(saveTimer.current)
+    saveTimer.current = window.setTimeout(() => {
+      void api('/api/brief', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ brief: next }),
+      }).catch((err) => setError((err as Error).message))
+    }, delay)
+  }, [setBrief])
+
+  useEffect(() => () => {
+    if (saveTimer.current) window.clearTimeout(saveTimer.current)
+  }, [])
+
+  const plan = async (text: string) => {
+    if (planning) return
+    setPlanning(true)
+    setError(null)
+    try {
+      const { brief: next } = await api<{ brief: Brief }>('/api/brief/directions', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ context: text }),
+      })
+      setBrief(next)
+      setContext(next.context)
+      setArrived(0)
+    } catch (err) {
+      setError((err as Error).message)
+    } finally {
+      setPlanning(false)
+    }
+  }
+
+  const askMore = async () => {
+    if (!brief || planning) return
+    setPlanning(true)
+    setError(null)
+    try {
+      const { direction } = await api<{ direction: Direction }>('/api/brief/more', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ context: brief.context }),
+      })
+      persist({ ...brief, directions: [...brief.directions, direction] })
+    } catch (err) {
+      setError((err as Error).message)
+    } finally {
+      setPlanning(false)
+    }
+  }
+
+  const editDirection = (id: string, patch: Partial<Direction>) => {
+    if (!brief) return
+    persist({ ...brief, directions: brief.directions.map((d) => (d.id === id ? { ...d, ...patch } : d)) })
+  }
+
+  const addDirection = () => {
+    if (!brief) return
+    persist({ ...brief, directions: [...brief.directions, { id: `own-${Date.now()}`, title: '', line: '' }] })
+  }
+
+  const deleteDirection = (id: string) => {
+    if (!brief) return
+    persist({ ...brief, directions: brief.directions.filter((d) => d.id !== id) })
+  }
+
+  const build = async () => {
+    if (!brief || !brief.directions.length || building) return
+    setBuilding(true)
+    setError(null)
+    setArrived(0)
+    setMode('outfits')
+    window.scrollTo(0, 0)
+    const empty: Brief = { ...brief, outfits: [], chosenOutfitId: null }
+    setBrief(empty)
+    try {
+      await postSse<{ type: string; brief?: Brief; error?: string; direction?: Direction }>('/api/brief/outfits', { context: brief.context }, (event) => {
+        if (event.type === 'outfit' && event.brief) {
+          setBrief(event.brief)
+          setArrived(event.brief.outfits.length)
+        } else if (event.type === 'done' && event.brief) {
+          setBrief(event.brief)
+          setArrived(event.brief.outfits.length)
+        } else if (event.type === 'outfit_error') {
+          setError(`“${event.direction?.title ?? 'A direction'}”: ${event.error || 'could not be built.'}`)
+        } else if (event.type === 'error') {
+          setError(event.error || 'Could not finish the outfits.')
+        }
+      })
+    } catch (err) {
+      setError((err as Error).message)
+    } finally {
+      setBuilding(false)
+    }
+  }
+
+  const choose = (outfitId: string) => {
+    if (!brief) return
+    persist({ ...brief, chosenOutfitId: brief.chosenOutfitId === outfitId ? null : outfitId }, 0)
+  }
+
+  const send = async (raw: string) => {
+    const text = raw.trim()
+    if (!text || sending) return
+    setChatDraft('')
+    setError(null)
+    setSending(true)
+    setStreamText('')
+    setChat((prev) => [...prev, { role: 'user', text }])
+    try {
+      await postSse<{ type: string; text?: string; brief?: Brief; assistant?: string; chat?: { messages: typeof chat }; error?: string }>(
+        '/api/chat',
+        { message: text },
+        (event) => {
+          if (event.type === 'text' && event.text) setStreamText((prev) => prev + event.text)
+          else if (event.type === 'brief_updated' && event.brief) setBrief(event.brief)
+          else if (event.type === 'done' && event.chat) {
+            setChat(event.chat.messages)
+            setStreamText('')
+          } else if (event.type === 'error') {
+            setError(event.error || 'Narvis could not answer.')
+            void refresh()
+          }
+        },
+      )
+    } catch (err) {
+      setError((err as Error).message)
+      void refresh()
+    } finally {
+      setSending(false)
+      setStreamText('')
+    }
+  }
+
+  const itemsFor = (ids: string[]): Item[] => ids.map((id) => items.find((i) => i.id === id)).filter((i): i is Item => !!i)
+
   const strip = useRef<HTMLOListElement>(null)
   const [more, setMore] = useState({ earlier: false, later: false })
   const measure = useCallback(() => {
@@ -71,192 +193,87 @@ export function DailyBrief() {
     return () => watch.disconnect()
   }, [mode, looks.length, measure])
 
-  // Outfits stream in one at a time.
-  useEffect(() => {
-    if (mode !== 'outfits' || arrived >= looks.length) return
-    const id = window.setTimeout(() => setArrived((n) => n + 1), arrived === 0 ? 150 : 850)
-    return () => window.clearTimeout(id)
-  }, [mode, arrived, looks.length])
-
-  const [shownPlan, rebuilding] = useFogSwap(plan, String(plan.round), 620)
-
-  const replan = (text: string) => {
-    setContext('')
-    setPlanning(true)
-    const rainy = RAINY.test(text)
-    setPlan((p) => ({
-      round: p.round + 1,
-      greeting: rainy
-        ? 'Weather and wash noted. No cargos, and leather where it’s wet. Five again.'
-        : 'Noted. I’ve rebuilt them around that. If they look suspiciously similar, it is because you own sixteen things.',
-      directions: directionsFor(rainy ? PLAN_RAIN : [...PLAN_A].reverse()),
-    }))
-    window.setTimeout(() => setPlanning(false), 900)
-  }
-
-  const editDirection = (id: string, patch: Partial<Direction>) =>
-    setPlan((p) => ({ ...p, directions: p.directions.map((d) => (d.id === id ? { ...d, ...patch } : d)) }))
-
-  const addDirection = (seed?: Direction) =>
-    setPlan((p) => ({
-      ...p,
-      directions: [...p.directions, seed ?? { id: `own-${Date.now()}`, title: '', line: '', outfit: PLAN_RAIN[p.directions.length % PLAN_RAIN.length].id }],
-    }))
-
-  const spare = directionsFor([...PLAN_A, ...PLAN_RAIN]).find((d) => !plan.directions.some((x) => x.id === d.id))
-
-  const build = () => {
-    setLooks(
-      plan.directions.map((d) => {
-        const base = ALL_OUTFITS.find((o) => o.id === d.outfit) ?? PLAN_A[0]
-        return { key: `${d.id}-${plan.round}`, outfit: { ...base, title: d.title || 'Your direction' }, pieces: base.items, view: 'pieces' as const }
-      }),
-    )
-    setArrived(0)
-    setMessages([OPENING])
-    setTalk(null)
-    setChips(CAT_CHIPS)
-    setMode('outfits')
-    window.scrollTo(0, 0)
-  }
-
-  const itemsFor = (ids: string[]) => ids.map((id) => items.find((i) => i.id === id)).filter((i): i is Item => !!i)
-  const setView = (index: number, view: CardView) => setLooks((all) => all.map((l, i) => (i === index ? { ...l, view } : l)))
-  const show = (index: number) =>
-    document.getElementById(`plate-${index}`)?.scrollIntoView({ behavior: 'smooth', inline: 'nearest', block: 'nearest' })
-
-  /** Narvis takes a beat, then answers and acts. */
-  const answer = (work: () => string) => {
-    setThinking(true)
-    window.setTimeout(() => {
-      const text = work()
-      setThinking(false)
-      setMessages((m) => [...m, { mine: false, text }])
-    }, 750)
-  }
-
-  const send = (text: string) => {
-    if (thinking) return
-    setDraft('')
-    setMessages((m) => [...m, { mine: true, text }])
-
-    if (talk) {
-      const answers = [...talk.answers, text]
-      const turn = interview(talk.score, talk.title, answers)
-      setChips('chips' in turn ? turn.chips : CAT_CHIPS)
-      setTalk('chips' in turn ? { ...talk, answers } : null)
-      answer(() => {
-        if (!('chips' in turn) && turn.rule) {
-          const rule = turn.rule
-          setTasteNote((note) => [...note, rule])
-        }
-        return turn.text
-      })
-      return
-    }
-
-    const reply = catReply(
-      text,
-      looks.map((l) => ({ outfit: l.outfit, items: itemsFor(l.pieces) })),
-      items,
-    )
-    answer(() => {
-      const action = reply.action
-      if (action?.type === 'swap') {
-        show(action.index)
-        const [was, now] = itemsFor([action.from, action.to]).map((i) => i.label.toLowerCase())
-        setLooks((all) =>
-          all.map((l, i) =>
-            i === action.index
-              ? {
-                  ...l,
-                  view: 'pieces',
-                  pieces: l.pieces.map((p) => (p === action.from ? action.to : p)),
-                  // The old reasoning no longer applies, so say so instead of keeping it.
-                  outfit: { ...l.outfit, note: `Your swap: ${now} in, ${was} out. My case was built on the ${was}, so judge this one on the mirror.` },
-                }
-              : l,
-          ),
-        )
-      }
-      if (action?.type === 'tryOn') {
-        show(action.index)
-        setView(action.index, 'on')
-      }
-      if (action?.type === 'note') setTasteNote((note) => [...note, action.line])
-      return reply.text
-    })
-  }
-
-  const startTalk = (score: number, title: string) => {
-    const turn = interview(score, title, [])
-    if (!('chips' in turn)) return
-    setTalk({ score, title, answers: [] })
-    setChips(turn.chips)
-    setMessages((m) => [...m, { mine: false, text: turn.text }])
-  }
-
   if (mode === 'plan') {
+    const directions = brief?.directions ?? []
+    const hasBrief = !!brief
     return (
       <div className="mx-auto flex min-h-[calc(100vh-64px)] max-w-[1360px] flex-col px-8 pb-7">
-        {/* The sky belongs to the greeting; nothing else goes up here. */}
         <section className="min-h-[calc(58vh-64px)] max-w-[600px] pt-[5vh]">
-          <FogVeil veiled={rebuilding}>
-            <h1 className="voice text-[clamp(30px,2.6vw,40px)] leading-[1.24] tracking-[-0.01em] text-balance">{shownPlan.greeting}</h1>
+          <FogVeil veiled={planning} appear={false}>
+            <h1 className="voice text-[clamp(30px,2.6vw,40px)] leading-[1.24] tracking-[-0.01em] text-balance">
+              {brief?.greeting ?? 'Good morning. Tell me about today and I’ll lay out five directions.'}
+            </h1>
           </FogVeil>
         </section>
 
-        {/* The plan sits on the pale water, unboxed. */}
-        <FogVeil veiled={rebuilding} className="mt-auto">
-          <ul className="grid grid-cols-[repeat(auto-fit,minmax(190px,1fr))] gap-x-8 gap-y-5">
-            {shownPlan.directions.map((d, i) => (
-              <li key={d.id} className="group relative">
-                <Contour seed={i} lines={2} />
-                <button
-                  type="button"
-                  aria-label={`Delete direction ${i + 1}`}
-                  onClick={() => setPlan((p) => ({ ...p, directions: p.directions.filter((x) => x.id !== d.id) }))}
-                  className="absolute top-4 right-0 p-1 text-ink-muted opacity-0 group-hover:opacity-100 focus-visible:opacity-100"
-                >
-                  <X className="size-3.5" strokeWidth={1.4} />
-                </button>
-                <InlineEdit
-                  label={`Direction ${i + 1} title`}
-                  value={d.title}
-                  placeholder="Name it"
-                  autoFocus={d.id.startsWith('own-') && !d.title}
-                  onChange={(title) => editDirection(d.id, { title })}
-                  className="voice mt-2 pr-5 text-[22px] leading-tight"
-                />
-                <InlineEdit
-                  label={`Direction ${i + 1} description`}
-                  value={d.line}
-                  placeholder="One line about the mood"
-                  onChange={(line) => editDirection(d.id, { line })}
-                  className="mt-1.5 text-[13px] leading-relaxed text-ink-primary/75"
-                />
-              </li>
-            ))}
-          </ul>
+        <FogVeil veiled={planning} className="mt-auto">
+          {directions.length > 0 ? (
+            <ul className="grid grid-cols-[repeat(auto-fit,minmax(190px,1fr))] gap-x-8 gap-y-5">
+              {directions.map((d, i) => (
+                <li key={d.id} className="group relative">
+                  <Contour seed={i} lines={2} />
+                  <button
+                    type="button"
+                    aria-label={`Delete direction ${i + 1}`}
+                    onClick={() => deleteDirection(d.id)}
+                    className="absolute top-4 right-0 p-1 text-ink-muted opacity-0 group-hover:opacity-100 focus-visible:opacity-100"
+                  >
+                    <X className="size-3.5" strokeWidth={1.4} />
+                  </button>
+                  <InlineEdit
+                    label={`Direction ${i + 1} title`}
+                    value={d.title}
+                    placeholder="Name it"
+                    autoFocus={d.id.startsWith('own-') && !d.title}
+                    onChange={(title) => editDirection(d.id, { title })}
+                    className="voice mt-2 pr-5 text-[22px] leading-tight"
+                  />
+                  <InlineEdit
+                    label={`Direction ${i + 1} description`}
+                    value={d.line}
+                    placeholder="One line about the mood"
+                    onChange={(line) => editDirection(d.id, { line })}
+                    className="mt-1.5 text-[13px] leading-relaxed text-ink-primary/75"
+                  />
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <div className="max-w-[520px]">
+              <p className="voice text-[18px] leading-snug text-ink-primary/70 italic">
+                {items.length === 0
+                  ? 'Your closet is empty. Add a few pieces in Intake first, then come back.'
+                  : 'Tell me the day — weather, plans, what’s dirty — and I’ll propose five directions from your real clothes.'}
+              </p>
+            </div>
+          )}
         </FogVeil>
 
-        <div className="mt-4 flex justify-end gap-5 text-[12.5px]">
-          <button type="button" onClick={() => addDirection()} className="flex items-center gap-1.5 text-ink-slate hover:text-ink-primary">
-            <Plus className="size-3.5" strokeWidth={1.4} /> Add your own
-          </button>
-          <button type="button" disabled={!spare} onClick={() => addDirection(spare)} className="text-ink-slate hover:text-ink-primary disabled:opacity-30">
-            Ask for one more
-          </button>
-        </div>
+        {error && (
+          <p role="alert" className="mt-4 rounded-[3px] border border-[#c98e7f] bg-mist-peach/30 px-3 py-2 text-[12.5px] text-[#8c3f32]">
+            {error}
+          </p>
+        )}
+
+        {hasBrief && (
+          <div className="mt-4 flex justify-end gap-5 text-[12.5px]">
+            <button type="button" onClick={addDirection} className="flex items-center gap-1.5 text-ink-slate hover:text-ink-primary">
+              <Plus className="size-3.5" strokeWidth={1.4} /> Add your own
+            </button>
+            <button type="button" disabled={planning} onClick={() => void askMore()} className="text-ink-slate hover:text-ink-primary disabled:opacity-40">
+              Ask for one more
+            </button>
+          </div>
+        )}
 
         <div className="mt-5 flex flex-wrap items-center gap-4">
           <PixelFogInput
             className="sheet min-w-[320px] flex-1"
             value={context}
             onChange={setContext}
-            onSubmit={replan}
+            onSubmit={(text) => void plan(text)}
             thinking={planning}
-            phrase={CONTEXT_PHRASE}
+            phrase="Raining, walking a lot, the black cargos are dirty."
             placeholder="Anything about today? Weather, plans, what’s in the wash."
           />
           <div className="flex items-center gap-3">
@@ -265,15 +282,22 @@ export function DailyBrief() {
                 Back to outfits
               </button>
             )}
-            <button type="button" onClick={build} disabled={!plan.directions.length || rebuilding} className="btn-ink !px-7 !py-3.5">
-              Build outfits <ArrowRight className="size-4" strokeWidth={1.4} />
-            </button>
+            {hasBrief ? (
+              <button type="button" onClick={() => void build()} disabled={!directions.length || planning || building} className="btn-ink !px-7 !py-3.5">
+                Build outfits <ArrowRight className="size-4" strokeWidth={1.4} />
+              </button>
+            ) : (
+              <button type="button" onClick={() => void plan(context)} disabled={planning || items.length === 0} className="btn-ink !px-7 !py-3.5">
+                Get directions <ArrowRight className="size-4" strokeWidth={1.4} />
+              </button>
+            )}
           </div>
         </div>
       </div>
     )
   }
 
+  const total = Math.max(directionsCount(brief), looks.length)
   return (
     <div className="mx-auto flex h-[calc(100vh-64px)] min-h-[680px] max-w-[1360px] flex-col px-8 pb-5">
       <div className="flex items-baseline justify-between gap-4 pb-3">
@@ -281,9 +305,8 @@ export function DailyBrief() {
           <ArrowLeft className="size-3.5" strokeWidth={1.4} /> The plan
         </button>
         <h1 className="voice text-[18px] italic">
-          {arrived < looks.length ? 'Coming out of the fog, one at a time.' : 'Today’s options. Rate them honestly; I will.'}
+          {building || arrived < looks.length ? 'Coming out of the fog, one at a time.' : 'Today’s options.'}
         </h1>
-        {/* Only whole cards show, so say plainly that there are more. */}
         <div className="flex w-20 justify-end gap-1">
           {([['Earlier outfits', ChevronLeft, -1, more.earlier], ['Later outfits', ChevronRight, 1, more.later]] as const).map(([name, Icon, way, open]) => (
             <button
@@ -300,40 +323,53 @@ export function DailyBrief() {
         </div>
       </div>
 
+      {error && (
+        <p role="alert" className="mb-2 rounded-[3px] border border-[#c98e7f] bg-mist-peach/30 px-3 py-2 text-[12.5px] text-[#8c3f32]">
+          {error}
+        </p>
+      )}
+
       <div className="flex min-h-0 flex-1 gap-4">
         <ol ref={strip} onScroll={measure} className="@container flex min-h-0 min-w-0 flex-1 snap-x snap-mandatory gap-4 overflow-x-auto pb-2">
-          {looks.map((look, i) => (
-            <li key={look.key} id={`plate-${i}`} className="h-full w-[calc((100cqw-1rem)/2)] shrink-0 snap-start @min-[880px]:w-[calc((100cqw-2rem)/3)]">
-              {i < arrived ? (
-                <OutfitCard
-                  index={i}
-                  total={looks.length}
-                  outfit={look.outfit}
-                  pieces={itemsFor(look.pieces)}
-                  view={look.view}
-                  onView={(v) => setView(i, v)}
-                  onAsk={() => setDraft(`Why does #${i + 1} work?`)}
-                  onTalk={(score) => startTalk(score, look.outfit.title)}
-                />
-              ) : (
-                <div className="num grid h-full place-items-center rounded-[3px] bg-paper-garment/65 text-[11px] text-ink-muted">
-                  {String(i + 1).padStart(2, '0')}/{String(looks.length).padStart(2, '0')}
-                </div>
-              )}
-            </li>
-          ))}
+          {Array.from({ length: total }).map((_, i) => {
+            const look = looks[i]
+            return (
+              <li key={look?.id ?? `pending-${i}`} id={`plate-${i}`} className="h-full w-[calc((100cqw-1rem)/2)] shrink-0 snap-start @min-[880px]:w-[calc((100cqw-2rem)/3)]">
+                {look && i < arrived ? (
+                  <OutfitCard
+                    index={i}
+                    total={total}
+                    outfit={look}
+                    pieces={itemsFor(look.items)}
+                    chosen={brief?.chosenOutfitId === look.id}
+                    onChoose={() => choose(look.id)}
+                    onAsk={() => setChatDraft(`Why does #${i + 1} work?`)}
+                  />
+                ) : (
+                  <div className="num grid h-full place-items-center rounded-[3px] bg-paper-garment/65 text-[11px] text-ink-muted">
+                    {String(i + 1).padStart(2, '0')}/{String(total).padStart(2, '0')}
+                  </div>
+                )}
+              </li>
+            )
+          })}
         </ol>
 
         <FreeformCat
           className="mb-2 w-[320px] shrink-0"
-          messages={messages}
-          chips={chips}
-          thinking={thinking}
-          draft={draft}
-          onDraft={setDraft}
-          onSend={send}
+          messages={chat}
+          chips={SUGGESTIONS}
+          thinking={sending}
+          streamingText={streamText}
+          draft={chatDraft}
+          onDraft={setChatDraft}
+          onSend={(text) => void send(text)}
         />
       </div>
     </div>
   )
+}
+
+function directionsCount(brief: Brief | null): number {
+  return brief?.directions.length ?? 0
 }

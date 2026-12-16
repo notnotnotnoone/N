@@ -3,15 +3,16 @@ import { LayoutGroup, motion } from 'motion/react'
 import { ArrowRight, Plus } from 'lucide-react'
 import { useStore } from '../lib/store'
 import { Contour } from '../components/Contour'
-import { Garment } from '../components/Garment'
+import { ItemPhoto } from '../components/ItemPhoto'
 import { TasteNotePanel } from '../components/TasteNotePanel'
-import { CATEGORIES, type Category } from '../mock/closet'
+import { CATEGORIES, type Category } from '../lib/types'
 
 export function QuietRoom() {
-  const { items, today, go, openItem } = useStore()
+  const { items, brief, go, openItem, refresh } = useStore()
   const [filter, setFilter] = useState<Category | 'All'>('All')
   const shown = filter === 'All' ? items : items.filter((i) => i.category === filter)
-  const todays = today?.items.map((id) => items.find((i) => i.id === id)).filter((i) => !!i)
+  const chosen = brief?.outfits.find((o) => o.id === brief.chosenOutfitId)
+  const todays = chosen?.items.map((id) => items.find((i) => i.id === id)).filter((i) => !!i) ?? []
 
   return (
     <div className="mx-auto max-w-[1360px] px-8 pb-16">
@@ -22,18 +23,29 @@ export function QuietRoom() {
             Good morning. The room is ready.
           </h1>
           <Contour lines={3} seed={2} className="mt-4 !w-[260px]" />
-          <p className="voice mt-3 max-w-[380px] text-[18px] leading-snug text-ink-primary/75 italic">
-            {today ? `You’re wearing “${today.title}”. I approve, quietly.` : 'You have sixteen minutes and no plan. I have one.'}
+          <p className="voice mt-3 max-w-[400px] text-[18px] leading-snug text-ink-primary/75 italic">
+            {items.length === 0
+              ? 'The closet is empty for now. Add a few real pieces and I will have something to work with.'
+              : chosen
+                ? `You’re wearing “${chosen.title}”. I approve, quietly.`
+                : 'Tell me about today and I’ll lay out the options.'}
           </p>
-          <button type="button" onClick={() => go('brief')} className="btn-ink mt-7 self-start">
-            Start Daily Brief <ArrowRight className="size-4" strokeWidth={1.4} />
-          </button>
+          <div className="mt-7 flex flex-wrap items-center gap-3">
+            <button type="button" onClick={() => go('brief')} className="btn-ink self-start">
+              Start Daily Brief <ArrowRight className="size-4" strokeWidth={1.4} />
+            </button>
+            {items.length === 0 && (
+              <button type="button" onClick={() => go('intake')} className="btn-line">
+                Add pieces
+              </button>
+            )}
+          </div>
 
-          {todays && todays.length > 0 && (
+          {todays.length > 0 && (
             <div className="sheet mt-6 flex items-end gap-2 self-start px-4 pt-2 pb-2">
               {todays.map((item) => (
-                <button key={item.id} type="button" onClick={() => openItem(item.id)} aria-label={item.label}>
-                  <Garment item={item} decorative className="h-16 w-14" />
+                <button key={item.id} type="button" onClick={() => openItem(item.id)} aria-label={item.label} className="h-16 w-14">
+                  <ItemPhoto item={item} />
                 </button>
               ))}
             </div>
@@ -56,7 +68,7 @@ export function QuietRoom() {
                   type="button"
                   aria-pressed={filter === c}
                   onClick={() => setFilter(c)}
-                  className={`relative px-3 py-2 text-[12.5px] ${filter === c ? 'font-medium text-ink-slate' :'text-ink-muted hover:text-ink-primary'}`}
+                  className={`relative px-3 py-2 text-[12.5px] ${filter === c ? 'font-medium text-ink-slate' : 'text-ink-muted hover:text-ink-primary'}`}
                 >
                   {c}
                   {filter === c && (
@@ -70,39 +82,54 @@ export function QuietRoom() {
             <button type="button" onClick={() => go('intake')} className="btn-line ml-3 bg-paper-garment">
               <Plus className="size-3.5" strokeWidth={1.4} /> Add pieces
             </button>
+            <button type="button" onClick={() => void refresh()} className="btn-line bg-paper-garment">
+              Refresh
+            </button>
           </div>
         </div>
 
         {/* One sheet of alabaster; each garment rests on its own contour. */}
-        <ul className="sheet mt-4 grid grid-cols-[repeat(auto-fill,minmax(196px,1fr))] px-2 py-3">
-          {shown.map((item, i) => (
-            <li key={item.id}>
-              <button type="button" onClick={() => openItem(item.id)} className="group block w-full px-3 pt-5 pb-4 text-left">
-                <span className="block h-[172px]">
-                  <Garment item={item} shadow decorative className="h-full w-full transition-transform duration-200 ease-out group-hover:-translate-y-1.5" />
-                </span>
-                <Contour seed={i} lines={2} className="mt-1 transition-opacity group-hover:opacity-100" />
-                <span className="mt-1.5 block text-[13px] leading-snug">{item.label}</span>
-                <span className="mt-0.5 flex items-center gap-1.5 text-[11.5px] text-ink-muted">
-                  <span className="size-2 rounded-full border border-hairline" style={{ background: item.color }} />
-                  {item.colorName}
+        {shown.length === 0 ? (
+          <div className="sheet mt-4 grid min-h-[240px] place-items-center px-6 py-10 text-center">
+            <div>
+              <p className="voice text-[22px] text-ink-primary/80">Nothing here yet.</p>
+              <p className="mt-2 text-[13px] text-ink-muted">Add real clothes in Intake. I’ll clean them up, describe them, and you approve what goes in.</p>
+              <button type="button" onClick={() => go('intake')} className="btn-line mt-4 bg-paper-garment">
+                <Plus className="size-3.5" strokeWidth={1.4} /> Add pieces
+              </button>
+            </div>
+          </div>
+        ) : (
+          <ul className="sheet mt-4 grid grid-cols-[repeat(auto-fill,minmax(196px,1fr))] px-2 py-3">
+            {shown.map((item, i) => (
+              <li key={item.id}>
+                <button type="button" onClick={() => openItem(item.id)} className="group block w-full px-3 pt-5 pb-4 text-left">
+                  <span className="block h-[172px] p-1">
+                    <ItemPhoto item={item} className="transition-transform duration-200 ease-out group-hover:-translate-y-1.5" />
+                  </span>
+                  <Contour seed={i} lines={2} className="mt-1 transition-opacity group-hover:opacity-100" />
+                  <span className="mt-1.5 block text-[13px] leading-snug">{item.label}</span>
+                  <span className="mt-0.5 flex items-center gap-1.5 text-[11.5px] text-ink-muted">
+                    <span className="size-2 rounded-full border border-hairline" style={{ background: item.color }} />
+                    {item.colorName}
+                  </span>
+                </button>
+              </li>
+            ))}
+            <li>
+              <button
+                type="button"
+                onClick={() => go('intake')}
+                className="grid h-full min-h-[246px] w-full place-items-center text-[12.5px] text-ink-muted hover:text-ink-primary"
+              >
+                <span className="flex flex-col items-center gap-2">
+                  <Plus className="size-5" strokeWidth={1} />
+                  Add pieces
                 </span>
               </button>
             </li>
-          ))}
-          <li>
-            <button
-              type="button"
-              onClick={() => go('intake')}
-              className="grid h-full min-h-[246px] w-full place-items-center text-[12.5px] text-ink-muted hover:text-ink-primary"
-            >
-              <span className="flex flex-col items-center gap-2">
-                <Plus className="size-5" strokeWidth={1} />
-                Add pieces
-              </span>
-            </button>
-          </li>
-        </ul>
+          </ul>
+        )}
       </section>
     </div>
   )
