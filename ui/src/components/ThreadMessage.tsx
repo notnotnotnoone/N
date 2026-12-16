@@ -1,10 +1,17 @@
 import type { ReactNode } from 'react'
 import { cn } from '../lib/utils'
-import type { AssistantPart, Brief, ChatMessage, Direction, Item } from '../lib/types'
+import type { AssistantPart, Brief, ChatMessage, Direction, Item, TurnMeta } from '../lib/types'
 import { DirectionCards } from './DirectionCards'
 import { OutfitCard } from './OutfitCard'
 import { renderInline } from './Prose'
-import { LiveToolSteps, SavedToolSteps, ThinkingDots, type LiveStep } from './ToolSteps'
+import {
+  DriverModelBadge,
+  LiveToolSteps,
+  ReasoningBlock,
+  SavedToolSteps,
+  ThinkingDots,
+  type LiveStep,
+} from './ToolSteps'
 
 interface Props {
   message: ChatMessage
@@ -15,6 +22,8 @@ interface Props {
   queuedDirectionId?: string | null
   streaming?: boolean
   liveSteps?: LiveStep[]
+  liveReasoning?: string
+  meta?: TurnMeta
 }
 
 /**
@@ -32,6 +41,8 @@ export function ThreadMessage({
   queuedDirectionId,
   streaming,
   liveSteps,
+  liveReasoning,
+  meta,
 }: Props) {
   if (message.role === 'user') {
     return (
@@ -148,11 +159,20 @@ export function ThreadMessage({
     }
   }
 
-  const thinking = !!streaming && parts.length === 0 && !(liveSteps?.length)
+  const reasoning = streaming ? (liveReasoning ?? '') : (meta?.reasoning ?? '')
+  const thinking = !!streaming && parts.length === 0 && !(liveSteps?.length) && !reasoning.trim()
 
   return (
     <div>
-      {!streaming && message.tools?.length ? <SavedToolSteps tools={message.tools} /> : null}
+      {(meta?.driver || meta?.model) && (
+        <div className="mb-2">
+          <DriverModelBadge driver={meta.driver} model={meta.model} />
+        </div>
+      )}
+      {!streaming && (message.tools?.length || meta) ? (
+        <SavedToolSteps tools={message.tools ?? []} meta={meta} />
+      ) : null}
+      {reasoning.trim() ? <ReasoningBlock text={reasoning} streaming={streaming} /> : null}
       {thinking && <ThinkingDots />}
       {blocks}
       {streaming && <LiveToolSteps steps={liveSteps ?? []} />}

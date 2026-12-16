@@ -10,7 +10,7 @@ import { buildFixRequest, buildThreadRequest, finalizeParts, type WireMessage } 
 import { executeFixTool, executeTool, FIX_TOOL_SCHEMAS, TOOL_SCHEMAS, type ToolSchema } from './tools.ts'
 import { makeOpenRouterBrain } from './openrouter.ts'
 import { getDraft, getItem, type AssistantPart } from '../vault/store.ts'
-import type { Brain, ChatStreamEvent, FixInput, FixResult, PromptSet, ThreadInput, ThreadResult, ToolExecution } from './types.ts'
+import type { Brain, ChatStreamEvent, FixInput, FixResult, PromptSet, ThreadInput, ThreadResult, ToolCallDetail, ToolExecution } from './types.ts'
 
 /**
  * Subscription driver — drives Claude Code, Antigravity (`agy`) or OpenCode
@@ -89,6 +89,7 @@ async function runHarnessTurn(opts: HarnessTurnOptions): Promise<ThreadResult> {
   const parts: AssistantPart[] = []
   let openText: { type: 'text'; text: string } | null = null
   const toolsUsed: string[] = []
+  const toolCallsOut: ToolCallDetail[] = []
 
   const onAgentText = (delta: string) => {
     if (!delta) return
@@ -109,15 +110,16 @@ async function runHarnessTurn(opts: HarnessTurnOptions): Promise<ThreadResult> {
         rawArgs && typeof rawArgs === 'object' && !Array.isArray(rawArgs)
           ? (rawArgs as Record<string, unknown>)
           : {}
-      opts.onEvent({ type: 'tool', tool: name, status: 'start' })
+      opts.onEvent({ type: 'tool', tool: name, status: 'start', args })
       let exec: ToolExecution
       try {
         exec = await opts.execute(name, args)
       } catch (err) {
         exec = { ok: false, result: { error: (err as Error).message } }
       }
-      opts.onEvent({ type: 'tool', tool: name, status: 'done' })
+      opts.onEvent({ type: 'tool', tool: name, status: 'done', result: exec.result })
       toolsUsed.push(name)
+      toolCallsOut.push({ name, args, result: exec.result })
       if (exec.part) {
         openText = null
         parts.push(exec.part)
@@ -168,7 +170,11 @@ async function runHarnessTurn(opts: HarnessTurnOptions): Promise<ThreadResult> {
   }
 
   const final = finalizeParts(parts)
-  return { ...final, tools: toolsUsed }
+  return {
+    ...final,
+    tools: toolsUsed,
+    ...(toolCallsOut.length ? { toolCalls: toolCallsOut } : {}),
+  }
 }
 
 function opencodeEnv(): Record<string, string> {

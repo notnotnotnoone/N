@@ -29,7 +29,7 @@ import {
 import { loadPrompts } from '../brain/prompts.ts'
 import { makeOpenRouterBrain } from '../brain/openrouter.ts'
 import { bridgeTools, callBridge } from '../brain/bridge.ts'
-import type { Brain, ToolContext } from '../brain/types.ts'
+import type { Brain, ErrorDetails, ToolContext, TurnMeta } from '../brain/types.ts'
 
 const HERE = path.dirname(fileURLToPath(import.meta.url))
 const ROOT = path.resolve(HERE, '..')
@@ -452,7 +452,10 @@ async function handleApi(req: http.IncomingMessage, res: http.ServerResponse, ur
     }
 
     sseStart(res)
+    const turnStart = Date.now()
+    let firstTokenAt: number | null = null
     try {
+      sseSend(res, { type: 'meta', driver: driverName(), model: activeModel() })
       sseSend(res, { type: 'brief', brief: ctx.brief })
       const result = await b.thread({
         messages: chat.messages,
@@ -461,7 +464,12 @@ async function handleApi(req: http.IncomingMessage, res: http.ServerResponse, ur
         profile,
         tasteNote,
         tools: ctx,
-        onEvent: (event) => sseSend(res, event),
+        onEvent: (event) => {
+          if (event.type === 'text' && firstTokenAt === null && event.text) {
+            firstTokenAt = Date.now()
+          }
+          sseSend(res, event)
+        },
       })
       const assistant: ChatMessage = {
         role: 'assistant',
@@ -469,14 +477,30 @@ async function handleApi(req: http.IncomingMessage, res: http.ServerResponse, ur
         parts: result.parts,
         tools: result.tools,
       }
+      const meta: TurnMeta = {
+        driver: driverName(),
+        model: activeModel(),
+        durationMs: Date.now() - turnStart,
+        ...(firstTokenAt !== null ? { ttftMs: firstTokenAt - turnStart } : {}),
+        ...(result.usage ? { usage: result.usage } : {}),
+        ...(result.reasoning ? { reasoning: result.reasoning } : {}),
+        ...(result.toolCalls ? { toolCalls: result.toolCalls } : {}),
+      }
       chat.messages.push(assistant)
       await writeChat(chat)
       await writeBrief(ctx.brief)
-      sseSend(res, { type: 'done', chat, brief: ctx.brief, assistant })
+      sseSend(res, { type: 'done', chat, brief: ctx.brief, assistant, meta })
     } catch (err) {
       await writeBrief(priorBrief).catch(() => {})
       await writeChat(priorChat).catch(() => {})
-      sseSend(res, { type: 'error', error: (err as Error).message })
+      const rawDetails = (err as Error & { details?: ErrorDetails }).details
+      const details: ErrorDetails = {
+        driver: rawDetails?.driver ?? driverName(),
+        model: rawDetails?.model ?? activeModel(),
+        ...(rawDetails?.status !== undefined ? { status: rawDetails.status } : {}),
+        raw: rawDetails?.raw ?? ((err as Error).stack || (err as Error).message),
+      }
+      sseSend(res, { type: 'error', error: (err as Error).message, details })
     }
     res.end()
     return true

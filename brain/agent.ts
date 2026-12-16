@@ -1,6 +1,6 @@
 import { briefBlock, closetLabelList, profileBlock } from './context.ts'
 import { executeFixTool, executeTool, FIX_TOOL_SCHEMAS, TOOL_SCHEMAS, type ToolSchema } from './tools.ts'
-import type { Brain, FixInput, FixResult, PromptSet, ThreadInput, ThreadResult, ToolExecution } from './types.ts'
+import type { Brain, ErrorDetails, FixInput, FixResult, PromptSet, ThreadInput, ThreadResult, TokenUsage, ToolCallDetail, ToolExecution } from './types.ts'
 import { getDraft, getItem, type AssistantPart, type ChatMessage } from '../vault/store.ts'
 
 export interface ModelConfig {
@@ -29,14 +29,20 @@ export function dataUrl(buffer: Buffer, mime: string): string {
   return `data:${mime};base64,${buffer.toString('base64')}`
 }
 
-async function readError(res: Response): Promise<string> {
+async function readErrorPayload(res: Response): Promise<{ message: string; raw: string }> {
   const raw = await res.text().catch(() => '')
   try {
     const body = JSON.parse(raw)
-    return body?.error?.message || raw || `HTTP ${res.status}`
+    return { message: body?.error?.message || raw || `HTTP ${res.status}`, raw }
   } catch {
-    return raw || `HTTP ${res.status}`
+    return { message: raw || `HTTP ${res.status}`, raw }
   }
+}
+
+function makeHttpError(label: string, model: string, status: number, message: string, raw: string): Error {
+  const err = new Error(`${label} failed (${status}): ${message}`) as Error & { details?: ErrorDetails }
+  err.details = { driver: label, model, status, raw: raw || message }
+  return err
 }
 
 /** Collapse stored prose history into a clean wire transcript. */
@@ -97,7 +103,8 @@ async function streamCompletion(
   messages: WireMessage[],
   tools: ToolSchema[],
   onDelta: (text: string) => void,
-): Promise<{ content: string; toolCalls: WireToolCall[] }> {
+  onReasoning?: (text: string) => void,
+): Promise<{ content: string; toolCalls: WireToolCall[]; usage?: TokenUsage }> {
   const res = await fetch(`${cfg.baseUrl}/chat/completions`, {
     method: 'POST',
     headers: {
@@ -111,15 +118,20 @@ async function streamCompletion(
       messages,
       tools,
       stream: true,
+      stream_options: { include_usage: true },
     }),
   })
-  if (!res.ok) throw new Error(`${cfg.label} failed (${res.status}): ${await readError(res)}`)
+  if (!res.ok) {
+    const { message, raw } = await readErrorPayload(res)
+    throw makeHttpError(cfg.label, cfg.model, res.status, message, raw)
+  }
   if (!res.body) throw new Error(`${cfg.label} returned no stream body.`)
 
   const reader = res.body.getReader()
   const decoder = new TextDecoder()
   let buffer = ''
   let content = ''
+  let usage: TokenUsage | undefined
   const calls = new Map<number, { id: string; name: string; arguments: string }>()
 
   const handleData = (payload: string) => {
@@ -130,9 +142,31 @@ async function streamCompletion(
     } catch {
       return
     }
-    if (event.error) throw new Error(event.error.message || `${cfg.label} stream error`)
+    if (event.error) {
+      const err = new Error(event.error.message || `${cfg.label} stream error`) as Error & { details?: ErrorDetails }
+      err.details = { driver: cfg.label, model: cfg.model, raw: JSON.stringify(event.error) }
+      throw err
+    }
+    if (event.usage && typeof event.usage === 'object') {
+      usage = {
+        promptTokens: typeof event.usage.prompt_tokens === 'number' ? event.usage.prompt_tokens : usage?.promptTokens,
+        completionTokens: typeof event.usage.completion_tokens === 'number' ? event.usage.completion_tokens : usage?.completionTokens,
+        totalTokens: typeof event.usage.total_tokens === 'number' ? event.usage.total_tokens : usage?.totalTokens,
+        reasoningTokens:
+          typeof event.usage.completion_tokens_details?.reasoning_tokens === 'number'
+            ? event.usage.completion_tokens_details.reasoning_tokens
+            : usage?.reasoningTokens,
+      }
+    }
     const delta = event.choices?.[0]?.delta
     if (!delta) return
+    const reasoning =
+      typeof delta.reasoning_content === 'string'
+        ? delta.reasoning_content
+        : typeof delta.reasoning === 'string'
+          ? delta.reasoning
+          : ''
+    if (reasoning) onReasoning?.(reasoning)
     if (typeof delta.content === 'string' && delta.content) {
       content += delta.content
       onDelta(delta.content)
@@ -169,6 +203,7 @@ async function streamCompletion(
       .sort(([a], [b]) => a - b)
       .map(([, c], i) => ({ id: c.id || `call_${i}`, name: c.name, arguments: c.arguments || '{}' }))
       .filter((c) => c.name),
+    usage,
   }
 }
 
@@ -178,32 +213,64 @@ export interface RunAgentOptions {
   tools: ToolSchema[]
   execute: (name: string, args: Record<string, unknown>) => Promise<ToolExecution>
   onText: (delta: string, fresh: boolean) => void
-  onToolStart: (name: string) => void
-  onToolDone: (name: string, ok: boolean) => void
+  onReasoning?: (delta: string, fresh: boolean) => void
+  onToolStart: (name: string, args: unknown) => void
+  onToolDone: (name: string, ok: boolean, result: unknown) => void
   onPart?: (part: AssistantPart) => void
   maxRounds?: number
 }
 
+function addUsage(acc: TokenUsage | undefined, next: TokenUsage | undefined): TokenUsage | undefined {
+  if (!next) return acc
+  const sum = (a?: number, b?: number) => (a === undefined && b === undefined ? undefined : (a ?? 0) + (b ?? 0))
+  return {
+    promptTokens: sum(acc?.promptTokens, next.promptTokens),
+    completionTokens: sum(acc?.completionTokens, next.completionTokens),
+    totalTokens: sum(acc?.totalTokens, next.totalTokens),
+    reasoningTokens: sum(acc?.reasoningTokens, next.reasoningTokens),
+  }
+}
+
 /** One agentic turn: stream prose, run tool calls, keep going until the model answers plainly. */
-export async function runAgent(opts: RunAgentOptions): Promise<{ text: string; parts: AssistantPart[]; tools: string[] }> {
+export async function runAgent(opts: RunAgentOptions): Promise<ThreadResult> {
   const messages = [...opts.messages]
   const parts: AssistantPart[] = []
   const toolsUsed: string[] = []
+  const toolCallsOut: ToolCallDetail[] = []
+  let reasoningText = ''
+  let totalUsage: TokenUsage | undefined
 
   for (let round = 0; round < (opts.maxRounds ?? 8); round++) {
     let roundStarted = false
-    const { content, toolCalls } = await streamCompletion(opts.cfg, messages, opts.tools, (delta) => {
-      if (!delta) return
-      const fresh = !roundStarted
-      if (fresh) {
-        parts.push({ type: 'text', text: delta })
-        roundStarted = true
-      } else {
-        const last = parts[parts.length - 1]
-        if (last && last.type === 'text') last.text += delta
-      }
-      opts.onText(delta, fresh)
-    })
+    let reasoningStarted = false
+    const { content, toolCalls, usage } = await streamCompletion(
+      opts.cfg,
+      messages,
+      opts.tools,
+      (delta) => {
+        if (!delta) return
+        const fresh = !roundStarted
+        if (fresh) {
+          parts.push({ type: 'text', text: delta })
+          roundStarted = true
+        } else {
+          const last = parts[parts.length - 1]
+          if (last && last.type === 'text') last.text += delta
+        }
+        opts.onText(delta, fresh)
+      },
+      (delta) => {
+        if (!delta) return
+        const fresh = !reasoningStarted
+        if (fresh) {
+          if (reasoningText) reasoningText += '\n\n'
+          reasoningStarted = true
+        }
+        reasoningText += delta
+        opts.onReasoning?.(delta, fresh)
+      },
+    )
+    totalUsage = addUsage(totalUsage, usage)
     if (!toolCalls.length) break
     messages.push({
       role: 'assistant',
@@ -218,7 +285,7 @@ export async function runAgent(opts: RunAgentOptions): Promise<{ text: string; p
       } catch {
         args = {}
       }
-      opts.onToolStart(call.name)
+      opts.onToolStart(call.name, args)
       toolsUsed.push(call.name)
       let exec: ToolExecution
       try {
@@ -226,7 +293,8 @@ export async function runAgent(opts: RunAgentOptions): Promise<{ text: string; p
       } catch (err) {
         exec = { ok: false, result: { error: (err as Error).message } }
       }
-      opts.onToolDone(call.name, exec.ok)
+      toolCallsOut.push({ name: call.name, args, result: exec.result })
+      opts.onToolDone(call.name, exec.ok, exec.result)
       if (exec.part) {
         parts.push(exec.part)
         opts.onPart?.(exec.part)
@@ -235,7 +303,13 @@ export async function runAgent(opts: RunAgentOptions): Promise<{ text: string; p
     }
   }
 
-  return { ...finalizeParts(parts), tools: toolsUsed }
+  return {
+    ...finalizeParts(parts),
+    tools: toolsUsed,
+    ...(totalUsage ? { usage: totalUsage } : {}),
+    ...(reasoningText.trim() ? { reasoning: reasoningText.trim() } : {}),
+    ...(toolCallsOut.length ? { toolCalls: toolCallsOut } : {}),
+  }
 }
 
 /** Trim prose parts, drop empties and fold adjacent text blocks into paragraphs. */
@@ -274,8 +348,9 @@ export function makeAgentMethods(
         tools: TOOL_SCHEMAS,
         execute: (name, args) => executeTool(name, args, input.tools),
         onText: (delta, fresh) => input.onEvent({ type: 'text', text: delta, ...(fresh ? { fresh: true } : {}) }),
-        onToolStart: (name) => input.onEvent({ type: 'tool', tool: name, status: 'start' }),
-        onToolDone: (name) => input.onEvent({ type: 'tool', tool: name, status: 'done' }),
+        onReasoning: (delta, fresh) => input.onEvent({ type: 'reasoning', text: delta, ...(fresh ? { fresh: true } : {}) }),
+        onToolStart: (name, args) => input.onEvent({ type: 'tool', tool: name, status: 'start', args }),
+        onToolDone: (name, _ok, result) => input.onEvent({ type: 'tool', tool: name, status: 'done', result }),
         onPart: (part) => input.onEvent({ type: 'part', part }),
       })
       return result
@@ -295,8 +370,9 @@ export function makeAgentMethods(
           return exec
         },
         onText: (delta) => input.onEvent({ type: 'text', text: delta }),
-        onToolStart: (name) => input.onEvent({ type: 'tool', tool: name, status: 'start' }),
-        onToolDone: (name) => input.onEvent({ type: 'tool', tool: name, status: 'done' }),
+        onReasoning: (delta, fresh) => input.onEvent({ type: 'reasoning', text: delta, ...(fresh ? { fresh: true } : {}) }),
+        onToolStart: (name, args) => input.onEvent({ type: 'tool', tool: name, status: 'start', args }),
+        onToolDone: (name, _ok, result) => input.onEvent({ type: 'tool', tool: name, status: 'done', result }),
       })
       let item = null
       if (changed) item = input.kind === 'items' ? await getItem(input.id) : await getDraft(input.id)

@@ -22,13 +22,45 @@ export interface ToolExecution {
   part?: AssistantPart
 }
 
+export interface TokenUsage {
+  promptTokens?: number
+  completionTokens?: number
+  totalTokens?: number
+  reasoningTokens?: number
+}
+
+export interface ToolCallDetail {
+  name: string
+  args?: unknown
+  result?: unknown
+}
+
+export interface TurnMeta {
+  driver?: string
+  model?: string
+  durationMs?: number
+  ttftMs?: number
+  usage?: TokenUsage
+  reasoning?: string
+  toolCalls?: ToolCallDetail[]
+}
+
+export interface ErrorDetails {
+  driver?: string
+  model?: string
+  status?: number
+  raw?: string
+}
+
 export type ChatStreamEvent =
+  | { type: 'meta'; driver?: string; model?: string }
   | { type: 'text'; text: string; fresh?: boolean }
-  | { type: 'tool'; tool: string; status: 'start' | 'done' }
+  | { type: 'reasoning'; text: string; fresh?: boolean }
+  | { type: 'tool'; tool: string; status: 'start' | 'done'; args?: unknown; result?: unknown }
   | { type: 'part'; part: AssistantPart }
   | { type: 'brief'; brief: Brief }
-  | { type: 'done'; chat?: unknown; brief?: Brief; assistant?: unknown; item?: unknown; error?: string }
-  | { type: 'error'; error: string }
+  | { type: 'done'; chat?: unknown; brief?: Brief; assistant?: unknown; item?: unknown; meta?: TurnMeta; error?: string }
+  | { type: 'error'; error: string; details?: ErrorDetails }
 
 export interface ThreadInput {
   messages: ChatMessage[]
@@ -44,6 +76,9 @@ export interface ThreadResult {
   text: string
   parts: AssistantPart[]
   tools: string[]
+  usage?: TokenUsage
+  reasoning?: string
+  toolCalls?: ToolCallDetail[]
 }
 
 export interface FixInput {

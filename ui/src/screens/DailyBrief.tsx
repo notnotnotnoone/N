@@ -1,23 +1,77 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { ArrowRight } from 'lucide-react'
+import { ArrowRight, ChevronDown } from 'lucide-react'
 import { useStore } from '../lib/store'
 import { Contour } from '../components/Contour'
 import { ThreadMessage } from '../components/ThreadMessage'
 import { ThreadComposer } from '../components/ThreadComposer'
 import type { LiveStep } from '../components/ToolSteps'
-import { api, type AssistantPart, type Brief, type ChatMessage, type Direction } from '../lib/types'
+import { api, type AssistantPart, type Brief, type ChatMessage, type Direction, type ErrorDetails, type TurnMeta } from '../lib/types'
 import { postSse } from '../lib/sse'
+import { cn } from '../lib/utils'
 
 interface TurnEvent {
   type: string
+  driver?: string
+  model?: string
   text?: string
   fresh?: boolean
   tool?: string
   status?: 'start' | 'done'
+  args?: unknown
+  result?: unknown
   part?: AssistantPart
   brief?: Brief
   chat?: { date: string; messages: ChatMessage[] }
+  meta?: TurnMeta
   error?: string
+  details?: ErrorDetails
+}
+
+interface TurnError {
+  message: string
+  details?: ErrorDetails
+}
+
+function ErrorAlert({ err, className }: { err: TurnError; className?: string }) {
+  const [open, setOpen] = useState(false)
+  const d = err.details
+  const hasDetails = !!(d && (d.driver || d.model || d.status !== undefined || d.raw))
+
+  return (
+    <div
+      role="alert"
+      className={cn('rounded-[3px] border border-[#c98e7f] bg-mist-peach/30 px-3 py-2 text-[12.5px] text-[#8c3f32]', className)}
+    >
+      <div className="flex items-start justify-between gap-3">
+        <span>{err.message}</span>
+        {hasDetails && (
+          <button
+            type="button"
+            aria-expanded={open}
+            onClick={() => setOpen((v) => !v)}
+            className="flex shrink-0 items-center gap-1 font-mono text-[11px] text-[#8c3f32]/80 underline-offset-2 hover:underline"
+          >
+            <span>Details</span>
+            <ChevronDown className={cn('size-3 transition-transform duration-150', open && 'rotate-180')} strokeWidth={1.5} />
+          </button>
+        )}
+      </div>
+      {open && d && (
+        <div className="mt-2 space-y-1 border-t border-[#c98e7f]/40 pt-2 font-mono text-[11px] text-[#6d2f24]">
+          <div className="flex flex-wrap gap-x-3 gap-y-0.5">
+            {d.driver && <span>driver: {d.driver}</span>}
+            {d.model && <span>model: {d.model}</span>}
+            {d.status !== undefined && <span>status: {d.status}</span>}
+          </div>
+          {d.raw && (
+            <pre className="max-h-40 overflow-auto whitespace-pre-wrap break-words rounded-[2px] bg-paper-ground/60 p-1.5 text-[10.5px]">
+              {d.raw}
+            </pre>
+          )}
+        </div>
+      )}
+    </div>
+  )
 }
 
 /**
@@ -29,12 +83,15 @@ interface TurnEvent {
 export function DailyBrief() {
   const { items, brief, setBrief, chat, setChat, refresh, go, briefLive, setBriefLive } = useStore()
   const [context, setContext] = useState('')
-  const [startError, setStartError] = useState<string | null>(null)
+  const [startError, setStartError] = useState<TurnError | null>(null)
   const [draft, setDraft] = useState('')
   const [sending, setSending] = useState(false)
   const [streamParts, setStreamParts] = useState<AssistantPart[]>([])
   const [liveSteps, setLiveSteps] = useState<LiveStep[]>([])
-  const [error, setError] = useState<string | null>(null)
+  const [liveReasoning, setLiveReasoning] = useState('')
+  const [streamMeta, setStreamMeta] = useState<{ driver?: string; model?: string }>({})
+  const [turnMetaByIndex, setTurnMetaByIndex] = useState<Record<number, TurnMeta>>({})
+  const [error, setError] = useState<TurnError | null>(null)
   const [queuedPick, setQueuedPick] = useState<Direction | null>(null)
   const queuedPickRef = useRef<Direction | null>(null)
   const sendingRef = useRef(false)
@@ -52,7 +109,7 @@ export function DailyBrief() {
     if (!live || !stickRef.current) return
     const id = window.requestAnimationFrame(scrollToBottom)
     return () => window.cancelAnimationFrame(id)
-  }, [chat, streamParts, liveSteps, sending, live, scrollToBottom])
+  }, [chat, streamParts, liveSteps, liveReasoning, sending, live, scrollToBottom])
 
   const onScroll = () => {
     const el = scrollRef.current
@@ -76,11 +133,15 @@ export function DailyBrief() {
     setSending(true)
     setStreamParts([])
     setLiveSteps([])
+    setLiveReasoning('')
+    setStreamMeta({})
 
     let failed = false
     try {
       await postSse<TurnEvent>('/api/brief/thread', payload, (event) => {
-        if (event.type === 'text' && event.text) {
+        if (event.type === 'meta') {
+          setStreamMeta({ driver: event.driver, model: event.model })
+        } else if (event.type === 'text' && event.text) {
           const delta = event.text
           const fresh = event.fresh === true
           setStreamParts((prev) => {
@@ -90,14 +151,20 @@ export function DailyBrief() {
             }
             return [...prev, { type: 'text', text: delta }]
           })
+        } else if (event.type === 'reasoning' && event.text) {
+          const delta = event.text
+          const fresh = event.fresh === true
+          setLiveReasoning((prev) => (fresh && prev ? `${prev}\n\n${delta}` : `${prev}${delta}`))
         } else if (event.type === 'tool' && event.tool) {
           const tool = event.tool
           setLiveSteps((prev) => {
-            if (event.status === 'start') return [...prev, { name: tool, status: 'running' }]
+            if (event.status === 'start') {
+              return [...prev, { name: tool, status: 'running', args: event.args }]
+            }
             const copy = [...prev]
             for (let k = copy.length - 1; k >= 0; k--) {
               if (copy[k].name === tool && copy[k].status === 'running') {
-                copy[k] = { ...copy[k], status: 'done' }
+                copy[k] = { ...copy[k], status: 'done', result: event.result }
                 break
               }
             }
@@ -109,32 +176,46 @@ export function DailyBrief() {
         } else if (event.type === 'brief' && event.brief) {
           setBrief(event.brief)
         } else if (event.type === 'done') {
-          if (event.chat) setChat(event.chat.messages)
+          if (event.chat) {
+            setChat(event.chat.messages)
+            if (event.meta) {
+              const idx = event.chat.messages.length - 1
+              if (idx >= 0) setTurnMetaByIndex((prev) => ({ ...prev, [idx]: event.meta! }))
+            }
+          }
           if (event.brief) setBrief(event.brief)
           setStreamParts([])
           setLiveSteps([])
+          setLiveReasoning('')
+          setStreamMeta({})
           setSending(false)
         } else if (event.type === 'error') {
           failed = true
-          const message = event.error || 'Narvis could not answer.'
+          const errObj: TurnError = {
+            message: event.error || 'Narvis could not answer.',
+            details: event.details,
+          }
           queuedPickRef.current = null
           setQueuedPick(null)
-          setStartError(message)
-          setError(message)
+          setStartError(errObj)
+          setError(errObj)
         }
       })
     } catch (err) {
       failed = true
       const message = (err as Error).message || 'Narvis could not answer.'
+      const errObj: TurnError = { message, details: { raw: message } }
       queuedPickRef.current = null
       setQueuedPick(null)
-      setStartError(message)
-      setError(message)
+      setStartError(errObj)
+      setError(errObj)
     } finally {
       sendingRef.current = false
       setSending(false)
       setStreamParts([])
       setLiveSteps([])
+      setLiveReasoning('')
+      setStreamMeta({})
       if (failed) {
         await refresh()
         if (isStart) setBriefLive(false)
@@ -199,7 +280,8 @@ export function DailyBrief() {
       setBrief(next)
     } catch (err) {
       setBrief(prev)
-      setError((err as Error).message)
+      const message = (err as Error).message
+      setError({ message, details: { raw: message } })
     }
   }
 
@@ -264,14 +346,7 @@ export function DailyBrief() {
               </div>
             </div>
           )}
-          {startError && (
-            <p
-              role="alert"
-              className="mt-3 rounded-[3px] border border-[#c98e7f] bg-mist-peach/30 px-3 py-2 text-[12.5px] text-[#8c3f32]"
-            >
-              {startError}
-            </p>
-          )}
+          {startError && <ErrorAlert err={startError} className="mt-3" />}
         </section>
       </div>
     )
@@ -310,6 +385,7 @@ export function DailyBrief() {
                   onPickDirection={pickDirection}
                   onChooseOutfit={chooseOutfit}
                   queuedDirectionId={queuedPick?.id}
+                  meta={turnMetaByIndex[i]}
                 />
               </li>
             ))}
@@ -324,6 +400,8 @@ export function DailyBrief() {
                   queuedDirectionId={queuedPick?.id}
                   streaming
                   liveSteps={liveSteps}
+                  liveReasoning={liveReasoning}
+                  meta={streamMeta.driver || streamMeta.model ? streamMeta : undefined}
                 />
               </li>
             )}
@@ -332,14 +410,7 @@ export function DailyBrief() {
       </div>
 
         <div className="mx-auto w-full max-w-[840px] shrink-0 pt-2">
-          {error && (
-            <p
-              role="alert"
-              className="mb-2 rounded-[3px] border border-[#c98e7f] bg-mist-peach/30 px-3 py-2 text-[12.5px] text-[#8c3f32]"
-            >
-              {error}
-            </p>
-          )}
+          {error && <ErrorAlert err={error} className="mb-2" />}
           <ThreadComposer value={draft} onChange={setDraft} onSubmit={sendMessage} disabled={sending} />
         </div>
       </div>

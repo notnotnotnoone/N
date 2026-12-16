@@ -45,6 +45,36 @@ export type AssistantPart =
   | { type: 'directions'; directionIds: string[] }
   | { type: 'outfit'; outfitId: string }
 
+export interface TokenUsage {
+  promptTokens?: number
+  completionTokens?: number
+  totalTokens?: number
+  reasoningTokens?: number
+}
+
+export interface ToolCallDetail {
+  name: string
+  args?: unknown
+  result?: unknown
+}
+
+export interface TurnMeta {
+  driver?: string
+  model?: string
+  durationMs?: number
+  ttftMs?: number
+  usage?: TokenUsage
+  reasoning?: string
+  toolCalls?: ToolCallDetail[]
+}
+
+export interface ErrorDetails {
+  driver?: string
+  model?: string
+  status?: number
+  raw?: string
+}
+
 export interface ChatMessage {
   role: 'user' | 'assistant'
   text: string

@@ -3,9 +3,8 @@ import { cn } from '../lib/utils'
 import type { Direction } from '../lib/types'
 
 /**
- * Five clickable directions that live inside the assistant's message.
- * Selected-card pattern (outlined choice + check badge) echoes the Radio cards
- * and Choice Cards references from 21st.dev's find tool, restyled for N.
+ * Clickable directions that live inside the assistant's message.
+ * Grid expands to fill however many directions Narvis actually offers.
  */
 export function DirectionCards({
   directions,
@@ -18,8 +17,19 @@ export function DirectionCards({
   queuedDirectionId?: string | null
 }) {
   if (!directions.length) return null
+  const count = directions.length
+  const gridCols =
+    count === 1
+      ? 'grid-cols-1'
+      : count === 2
+        ? 'grid-cols-1 sm:grid-cols-2'
+        : count === 3
+          ? 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3'
+          : count === 4
+            ? 'grid-cols-1 sm:grid-cols-2 xl:grid-cols-4'
+            : 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5'
   return (
-    <ul className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
+    <ul className={cn('mt-5 grid gap-3', gridCols)}>
       {directions.map((d, i) => {
         const chosen = !!d.picked || queuedDirectionId === d.id
         return (

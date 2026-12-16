@@ -64,13 +64,13 @@ export const TOOL_SCHEMAS: ToolSchema[] = [
     type: 'function',
     function: {
       name: 'generate_directions',
-      description: 'Put a set of five clickable style directions on screen right here in your reply. Each direction is a short title and one concrete line about its mood or angle. Use this whenever the person wants directions or fresh ideas; cards appear as soon as you call it.',
+      description: 'Put clickable style directions on screen right here in your reply. Each direction is a short title and one concrete line about its mood or angle. Offer as many genuinely distinct directions as the Closet and moment actually support (typically 2–5); cards appear as soon as you call it.',
       parameters: {
         type: 'object',
         properties: {
           directions: {
             type: 'array',
-            description: 'Exactly five genuinely different directions for today, grounded in real Closet items and the person\'s context.',
+            description: 'Genuinely different directions for today, grounded in real Closet items and the person\'s context. Only include as many as the Closet honestly supports.',
             items: {
               type: 'object',
               properties: {
@@ -233,10 +233,10 @@ export async function executeTool(name: string, rawArgs: unknown, ctx: ToolConte
         const line = asString(r.line)
         if (title && line) directions.push({ id: newId('dir'), title, line })
       }
-      if (directions.length !== 5) {
+      if (directions.length < 1) {
         return {
           ok: false,
-          result: { error: `Provide exactly five complete directions (title and line). Received ${directions.length}.` },
+          result: { error: 'Provide at least one complete direction (title and line).' },
         }
       }
       const next: Brief = { ...ctx.brief, directions: [...ctx.brief.directions, ...directions] }

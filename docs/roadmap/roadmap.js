@@ -724,6 +724,10 @@ window.ROADMAP_DATA = {
   "log": [
     {
       "date": "2026-12-15",
+      "text": "Add in-session technical details to Daily Brief chat (driver/model badge, timing, token usage, raw tool names, expandable args/results, thinking stream, and error details drawer)."
+    },
+    {
+      "date": "2026-12-15",
       "text": "Switch item description to Muse (OpenCode Go) and image cleanup to meta/muse-image on OpenRouter; shared describe module + 2 new tests."
     },
     {
