@@ -3,7 +3,10 @@ import { LayoutGroup, MotionConfig, motion } from 'motion/react'
 import { StoreContext, type Store, type View } from './lib/store'
 import { Landscape } from './fog/Landscape'
 import { Contour } from './components/Contour'
+import { Settings } from 'lucide-react'
 import { ItemDetailSheet } from './components/ItemDetailSheet'
+import { SettingsModal } from './components/SettingsModal'
+import { DevDrawer } from './components/DevDrawer'
 import { QuietRoom } from './screens/QuietRoom'
 import { DailyBrief } from './screens/DailyBrief'
 import { IntakeScreen } from './screens/IntakeScreen'
@@ -39,6 +42,9 @@ export function App() {
   const [tasteNote, setTasteNote] = useState('')
   const [openId, setOpenId] = useState<string | null>(null)
   const [briefLive, setBriefLive] = useState(false)
+  const [settingsOpen, setSettingsOpen] = useState(false)
+  const [devUnlocked, setDevUnlocked] = useState(() => localStorage.getItem('n.devUnlocked') === '1')
+  const [devOpen, setDevOpen] = useState(false)
   const poll = useRef<number | null>(null)
 
   const applyState = useCallback((state: AppState) => {
@@ -108,6 +114,19 @@ export function App() {
     window.location.hash = `/${next}`
   }, [])
 
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.ctrlKey && e.shiftKey && e.key.toLowerCase() === 'd') {
+        e.preventDefault()
+        setDevUnlocked(true)
+        localStorage.setItem('n.devUnlocked', '1')
+        setDevOpen((o) => !o)
+      }
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [])
+
   const store: Store = {
     ready,
     error: loadError,
@@ -160,6 +179,15 @@ export function App() {
                 </a>
               ))}
             </LayoutGroup>
+            <button
+              type="button"
+              onClick={() => setSettingsOpen(true)}
+              aria-label="Settings"
+              title="Settings"
+              className="ml-1 rounded-full p-2 text-ink-primary/65 transition hover:bg-ink-primary/5 hover:text-ink-primary"
+            >
+              <Settings className="h-4 w-4" strokeWidth={1.6} />
+            </button>
           </nav>
         </header>
 
@@ -186,6 +214,17 @@ export function App() {
         </main>
 
         <ItemDetailSheet item={items.find((i) => i.id === openId)} onClose={() => setOpenId(null)} />
+        <SettingsModal
+          open={settingsOpen}
+          devUnlocked={devUnlocked}
+          onClose={() => setSettingsOpen(false)}
+          onUnlockDev={() => {
+            setDevUnlocked(true)
+            localStorage.setItem('n.devUnlocked', '1')
+          }}
+          onOpenDev={() => setDevOpen(true)}
+        />
+        <DevDrawer open={devOpen} onClose={() => setDevOpen(false)} />
       </StoreContext.Provider>
     </MotionConfig>
   )

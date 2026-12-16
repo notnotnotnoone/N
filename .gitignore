@@ -1,5 +1,7 @@
 # Personal data: the user's closet, photos, profile, Taste Note
 vault/data/
+vault/dev-data/
+vault/dev-seed/
 
 # Secrets
 .env

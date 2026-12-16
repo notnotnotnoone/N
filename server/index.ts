@@ -30,6 +30,7 @@ import { loadPrompts } from '../brain/prompts.ts'
 import { makeOpenRouterBrain } from '../brain/openrouter.ts'
 import { bridgeTools, callBridge } from '../brain/bridge.ts'
 import type { Brain, ToolContext } from '../brain/types.ts'
+import { applyDevConfig, devRuntime, getDevStatus, runDevReset, runPlayground } from './dev.ts'
 
 const HERE = path.dirname(fileURLToPath(import.meta.url))
 const ROOT = path.resolve(HERE, '..')
@@ -69,32 +70,37 @@ const MIME: Record<string, string> = {
 
 let brain: Brain | null = null
 
-function driverName(): string {
-  return (process.env.BRAIN_DRIVER || 'openrouter').toLowerCase()
+function driverName(override?: string): string {
+  return (override || devRuntime.driverOverride || process.env.BRAIN_DRIVER || 'openrouter').toLowerCase()
 }
 
-function activeModel(): string {
-  const driver = driverName()
+function activeModel(driver = driverName()): string {
+  if (driver === 'replay') return `replay:${devRuntime.replay.speed}:${devRuntime.replay.scenario}`
   if (driver === 'opencode') return process.env.OPENCODE_MODEL || 'muse-spark-1.3-contributor'
   if (driver === 'subscription') return `subscription:${(process.env.HARNESS || 'opencode').toLowerCase()}`
   return process.env.OPENROUTER_TEXT_MODEL || 'google/gemini-2.5-flash-lite'
 }
 
-async function getBrain(): Promise<Brain> {
-  if (brain) return brain
+async function buildBrain(driver: string): Promise<Brain> {
+  if (driver === 'replay') {
+    const { makeReplayBrain } = await import('../brain/replay.ts')
+    return makeReplayBrain(() => devRuntime.replay)
+  }
   const prompts = await loadPrompts()
-  const driver = driverName()
   if (driver === 'subscription') {
     const { makeSubscriptionBrain } = await import('../brain/subscription.ts')
-    brain = await makeSubscriptionBrain(prompts)
-    return brain
+    return await makeSubscriptionBrain(prompts)
   }
   if (driver === 'opencode') {
     const { makeOpencodeBrain } = await import('../brain/opencode.ts')
-    brain = makeOpencodeBrain(prompts)
-    return brain
+    return makeOpencodeBrain(prompts)
   }
-  brain = makeOpenRouterBrain(prompts)
+  return makeOpenRouterBrain(prompts)
+}
+
+async function getBrain(): Promise<Brain> {
+  if (brain) return brain
+  brain = await buildBrain(driverName())
   return brain
 }
 
@@ -228,6 +234,51 @@ async function handleApi(req: http.IncomingMessage, res: http.ServerResponse, ur
       openrouterKey: !!process.env.OPENROUTER_API_KEY,
       opencodeKey: !!(process.env.OPENCODE_API_KEY || process.env.OPENCODE_GO_API_KEY),
     })
+    return true
+  }
+
+  if (method === 'GET' && parts[1] === 'dev' && parts[2] === 'status') {
+    sendJson(res, 200, getDevStatus(driverName(), activeModel()))
+    return true
+  }
+
+  if (method === 'POST' && parts[1] === 'dev' && parts[2] === 'config') {
+    const body = await readJsonBody(req)
+    const { driverChanged } = applyDevConfig(body as Parameters<typeof applyDevConfig>[0])
+    if (driverChanged) brain = null
+    sendJson(res, 200, getDevStatus(driverName(), activeModel()))
+    return true
+  }
+
+  if (method === 'POST' && parts[1] === 'dev' && parts[2] === 'reset') {
+    const body = await readJsonBody(req)
+    const action = typeof body.action === 'string' ? body.action : ''
+    try {
+      const result = await runDevReset(action)
+      sendJson(res, 200, { ...result, status: getDevStatus(driverName(), activeModel()) })
+    } catch (err) {
+      sendJson(res, 400, { error: (err as Error).message })
+    }
+    return true
+  }
+
+  if (method === 'POST' && parts[1] === 'dev' && parts[2] === 'playground') {
+    const body = await readJsonBody(req)
+    sseStart(res)
+    try {
+      await runPlayground(
+        body as Parameters<typeof runPlayground>[0],
+        async (override) => {
+          const d = driverName(override)
+          const b = override ? await buildBrain(d) : await getBrain()
+          return { brain: b, model: activeModel(d) }
+        },
+        (ev) => sseSend(res, ev),
+      )
+    } catch (err) {
+      sseSend(res, { type: 'error', error: (err as Error).message })
+    }
+    res.end()
     return true
   }
 
@@ -452,6 +503,7 @@ async function handleApi(req: http.IncomingMessage, res: http.ServerResponse, ur
     }
 
     sseStart(res)
+    const turnStarted = Date.now()
     try {
       sseSend(res, { type: 'brief', brief: ctx.brief })
       const result = await b.thread({
@@ -472,10 +524,29 @@ async function handleApi(req: http.IncomingMessage, res: http.ServerResponse, ur
       chat.messages.push(assistant)
       await writeChat(chat)
       await writeBrief(ctx.brief)
+      devRuntime.lastTurn = {
+        at: new Date().toISOString(),
+        driver: b.driver,
+        model: activeModel(),
+        durationMs: Date.now() - turnStarted,
+        itemCount: items.length,
+        tasteNoteChars: tasteNote.length,
+        tools: result.tools,
+      }
       sseSend(res, { type: 'done', chat, brief: ctx.brief, assistant })
     } catch (err) {
       await writeBrief(priorBrief).catch(() => {})
       await writeChat(priorChat).catch(() => {})
+      devRuntime.lastTurn = {
+        at: new Date().toISOString(),
+        driver: b.driver,
+        model: activeModel(),
+        durationMs: Date.now() - turnStarted,
+        itemCount: items.length,
+        tasteNoteChars: tasteNote.length,
+        tools: [],
+        error: (err as Error).message,
+      }
       sseSend(res, { type: 'error', error: (err as Error).message })
     }
     res.end()

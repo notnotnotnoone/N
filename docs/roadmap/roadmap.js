@@ -501,6 +501,26 @@ window.ROADMAP_DATA = {
       "completed": "2026-12-15"
     },
     {
+      "id": "dev-mode-playground",
+      "targetRelease": "0.2.0",
+      "title": "Build Dev Mode drawer, seeded dev vault, and Model Playground for testing",
+      "status": "unverified",
+      "area": "ui",
+      "stories": [],
+      "notes": "Implemented Dev Mode side drawer, Dev Vault isolation/seed/reset, Replay brain driver, and Model Playground; npm test (17/17) and ui:build pass; awaiting creator browser check.",
+      "label": "Dev Mode & Playground",
+      "completed": "2026-12-15",
+      "refs": [
+        "vault/store.ts",
+        "brain/replay.ts",
+        "server/dev.ts",
+        "server/index.ts",
+        "ui/src/components/SettingsModal.tsx",
+        "ui/src/components/DevDrawer.tsx",
+        "ui/src/App.tsx"
+      ]
+    },
+    {
       "id": "spike2-slider-popup-interview",
       "stage": 1,
       "title": "Wire instant -50/+50 rating persistence and non-agentic Got time to talk popup into 3-5 message diagnostic interviews",
@@ -722,6 +742,18 @@ window.ROADMAP_DATA = {
     }
   ],
   "log": [
+    {
+      "date": "2026-12-15",
+      "text": "Marked dev-mode-playground implementation complete; verification is pending."
+    },
+    {
+      "date": "2026-12-15",
+      "text": "Started dev-mode-playground toward 0.2.0."
+    },
+    {
+      "date": "2026-12-15",
+      "text": "Added task dev-mode-playground toward 0.2.0: Build Dev Mode drawer, seeded dev vault, and Model Playground for testing"
+    },
     {
       "date": "2026-12-15",
       "text": "Switch item description to Muse (OpenCode Go) and image cleanup to meta/muse-image on OpenRouter; shared describe module + 2 new tests."
