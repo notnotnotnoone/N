@@ -74,12 +74,12 @@ Making a button click wait for a model round trip makes the app feel slow. Deter
 ### 1. The Closet
 
 **Onboarding: dump and approve.** It's 2026; the user shouldn't label anything.
-- Lay clothes out and take quick individual photos (toss it on the bed, snap, next). Roughly 20 minutes of walking around the house.
-- Upload the batch unlabeled. AI crops, removes backgrounds, cleans up, groups photos into items, pairs fronts with backs, and writes the descriptions.
+- Lay clothes out and take quick photos (toss it on the bed, snap, next) — one piece per photo, or several pieces laid out apart in one frame. Roughly 20 minutes of walking around the house.
+- Upload the batch unlabeled. AI finds each piece, crops it out, removes backgrounds, cleans up, writes the descriptions, and turns each piece into its own review card. Pieces photographed together must be spaced apart with visible bed between them; overlapping or piled clothes are not split.
 - The user checks the results and clicks **Approve**.
-- **No closet-rail photos.** A photo of clothes on hangers shows a one-inch slice of each piece, so the AI makes up the rest. Individual photos only.
+- **No closet-rail photos.** A photo of clothes on hangers shows a one-inch slice of each piece, so the AI makes up the rest. Individual photos or spaced flat lays only.
 
-**Front/back pairing** uses photo timestamps (two shots taken seconds apart are probably the same item) plus visual common sense. Back photos are optional; a plain tee doesn't need one.
+**Front/back pairing** uses photo timestamps (two shots taken seconds apart are probably the same item) plus visual common sense. Arrives in Spike 3. Back photos are optional; a plain tee doesn't need one.
 
 **"This is wrong"** sits under every item. It opens a quick fix with Narvis. If Narvis agrees, he fixes it. If he thinks he was right, he pushes back and asks what the user thinks is wrong. Arguing with your butler about charcoal versus dark navy is a feature.
 
@@ -132,7 +132,7 @@ The Daily Brief is **one continuous, agentic conversation** — not a scripted t
 ### 6. The screens (layout outline)
 1. **Dashboard ("The Quiet Room", bento):** a greeting beside the line drawing of the Fuji landscape, with **Start Daily Brief** (plus today's outfit if one exists); the Closet as one warm alabaster sheet, cleaned-up garments resting on contour lines; instant category filters; **+ Add pieces**; the read-only **Taste Note** panel (editing is Spike 2).
 2. **Item detail:** split sheet with instant cleaned/original photo flip, short label + 4-row vivid tailor's notes (*Fit*, *Fabric*, *True Color*, *Vibe/Condition*), **This is wrong** (opens the per-piece side chat), and **Remove from Closet** behind a clear confirm.
-3. **Intake:** calm drop zone → review cards on alabaster, with one-click **Approve All**, per-card **This is wrong** side chat, and Discard. The **original photo is read first**: the description model can refuse a non-garment photo (an icon, a screenshot, several pieces, an unclear shot) as "That doesn't look like clothing" with a plain reason, no invented label or notes, and no cleanup call at all. Only a real garment moves on to the cleanup pass, and its notes come from the original photo. Nothing joins the Closet until approved.
+3. **Intake:** calm drop zone → review cards on alabaster, with one-click **Approve All**, per-card **This is wrong** side chat, and Discard. The **original photo is read first**: a detection pass finds every spaced-out garment and, when several share one photo, cuts each into its own padded crop and review card; a photo with no wearable piece (an icon, a screenshot, an unclear shot) is refused as "That doesn't look like clothing" with a plain reason, no invented label or notes, and no cleanup call at all. Only a real garment moves on to the cleanup pass, and its notes come from its original (or cropped) photo. Nothing joins the Closet until approved.
 4. **Daily Brief:** the painted Fuji-morning start screen (optional context box + Start Daily Brief) opening into a full-height thread on a quiet paper wash: Narvis's prose, inline clickable direction cards, inline streaming outfit cards (2D mannequin stack, 1–100 visual slider, "Wear this today"), a collapsed "quiet steps" disclosure per turn, and a sticky composer at the bottom.
 5. **Profile onboarding chat:** semi-traditional conversational setup with Narvis on the left, live inline-editable **Profile Card** (build, daily contexts, anti-goals) and full-body reference photo slot on the right.
 

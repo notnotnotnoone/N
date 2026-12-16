@@ -211,7 +211,7 @@ export function PhotoDropzone({ onUpload, disabled = false, maxSize = 20 * 1024 
         </span>
         <span className="voice text-[20px] leading-tight">{dragging ? 'Let go and I’ll take it from here' : 'Toss photos here, or choose them'}</span>
         <span id={hintId} className="text-[12px] text-ink-muted">
-          One piece per photo · images up to {formatBytes(maxSize)} · paste works too
+          One or several pieces spaced apart per photo · images up to {formatBytes(maxSize)} · paste works too
         </span>
       </label>
 

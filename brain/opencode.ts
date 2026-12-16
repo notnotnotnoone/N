@@ -1,5 +1,5 @@
 import { makeAgentMethods, type ModelConfig } from './agent.ts'
-import { buildDescribeMessages, parseDescription, readError } from './describe.ts'
+import { buildDescribeMessages, buildDetectMessages, parseDescription, parseDetectResult, readError } from './describe.ts'
 import { makeOpenRouterBrain } from './openrouter.ts'
 import type { Brain, PromptSet } from './types.ts'
 
@@ -46,30 +46,39 @@ function opencodeConfig(session: string): ModelConfig {
 
 export function makeOpencodeBrain(prompts: PromptSet): Brain {
   const images = makeOpenRouterBrain(prompts)
+
+  async function visionText(messages: unknown[]): Promise<string> {
+    const cfg = opencodeConfig('n-intake')
+    const res = await fetch(`${cfg.baseUrl}/chat/completions`, {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${cfg.apiKey}`,
+        'Content-Type': 'application/json',
+        ...(cfg.headers ?? {}),
+      },
+      body: JSON.stringify({
+        ...(cfg.body ?? {}),
+        model: cfg.model,
+        messages,
+        stream: false,
+      }),
+    })
+    if (!res.ok) throw new Error(`${cfg.label} failed (${res.status}): ${await readError(res)}`)
+    const body = (await res.json()) as { choices?: { message?: { content?: string | null } }[] }
+    const raw = body.choices?.[0]?.message?.content
+    return typeof raw === 'string' ? raw : ''
+  }
+
   return {
     driver: 'opencode',
     ...makeAgentMethods(prompts, (session) => opencodeConfig(session)),
 
     async describeItem(input) {
-      const cfg = opencodeConfig('n-intake')
-      const res = await fetch(`${cfg.baseUrl}/chat/completions`, {
-        method: 'POST',
-        headers: {
-          Authorization: `Bearer ${cfg.apiKey}`,
-          'Content-Type': 'application/json',
-          ...(cfg.headers ?? {}),
-        },
-        body: JSON.stringify({
-          ...(cfg.body ?? {}),
-          model: cfg.model,
-          messages: buildDescribeMessages(prompts, input),
-          stream: false,
-        }),
-      })
-      if (!res.ok) throw new Error(`${cfg.label} failed (${res.status}): ${await readError(res)}`)
-      const body = (await res.json()) as { choices?: { message?: { content?: string | null } }[] }
-      const raw = body.choices?.[0]?.message?.content
-      return parseDescription(typeof raw === 'string' ? raw : '')
+      return parseDescription(await visionText(buildDescribeMessages(prompts, input)))
+    },
+
+    async detectItems(input) {
+      return parseDetectResult(await visionText(buildDetectMessages(prompts, input)))
     },
 
     cleanupImage: images.cleanupImage,

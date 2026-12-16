@@ -29,6 +29,8 @@ export interface Draft extends Item {
   status: 'processing' | 'ready' | 'error' | 'not_clothing'
   error?: string
   originalName?: string
+  /** Set when this draft is one piece cut out of a multi-piece Intake photo. */
+  split?: { group: string; index: number; total: number }
 }
 
 export interface Direction {
@@ -189,7 +191,12 @@ function cleanItem(item: Draft | Item): Item {
   return out
 }
 
-export async function createDraft(input: { buffer: Buffer; originalName: string; mime: string }): Promise<Draft> {
+export async function createDraft(input: {
+  buffer: Buffer
+  originalName: string
+  mime: string
+  split?: Draft['split']
+}): Promise<Draft> {
   ensureVault()
   const id = `item-${Date.now().toString(36)}-${randomUUID().slice(0, 6)}`
   const dir = path.join(dataDir(), 'intake', id)
@@ -208,9 +215,24 @@ export async function createDraft(input: { buffer: Buffer; originalName: string;
     photos: { raw },
     status: 'processing',
     originalName: input.originalName,
+    ...(input.split ? { split: input.split } : {}),
   }
   await writeJson(path.join(dir, 'item.json'), draft)
   return draft
+}
+
+/** Replace a processing draft's original photo with a cropped piece. */
+export async function replaceDraftRaw(id: string, buffer: Buffer, mime: string): Promise<Draft> {
+  const draft = await getDraft(id)
+  if (!draft) throw new Error(`Draft not found: ${id}`)
+  const safe = assertId(id)
+  const dir = path.join(dataDir(), 'intake', safe)
+  const raw = `raw.${extFor(mime, 'photo.jpg')}`
+  await fsp.writeFile(path.join(dir, raw), buffer)
+  if (draft.photos.raw !== raw) {
+    await fsp.rm(path.join(dir, draft.photos.raw), { force: true }).catch(() => {})
+  }
+  return updateDraft(id, { photos: { raw, cleaned: undefined } })
 }
 
 export async function getDraft(id: string): Promise<Draft | null> {

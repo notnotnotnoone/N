@@ -1,6 +1,6 @@
 import type { ItemDescription } from '../vault/store.ts'
 import { dataUrl, makeAgentMethods, type ModelConfig } from './agent.ts'
-import { buildDescribeMessages, parseDescription, readError } from './describe.ts'
+import { buildDescribeMessages, buildDetectMessages, parseDescription, parseDetectResult, readError } from './describe.ts'
 import type { Brain, PromptSet } from './types.ts'
 
 const API = 'https://openrouter.ai/api/v1'
@@ -60,6 +60,15 @@ export function makeOpenRouterBrain(prompts: PromptSet): Brain {
       })
       const raw = result.choices?.[0]?.message?.content
       return parseDescription(typeof raw === 'string' ? raw : '')
+    },
+
+    async detectItems(input) {
+      const result = await postJson<{ choices?: { message?: { content?: string | null } }[] }>('/chat/completions', {
+        model: visionModel(),
+        messages: buildDetectMessages(prompts, input),
+      })
+      const raw = result.choices?.[0]?.message?.content
+      return parseDetectResult(typeof raw === 'string' ? raw : '')
     },
 
     async cleanupImage(input) {

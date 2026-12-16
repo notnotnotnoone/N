@@ -25,6 +25,7 @@ export interface Draft extends Item {
   status: DraftStatus
   error?: string
   originalName?: string
+  split?: { group: string; index: number; total: number }
 }
 
 export interface Direction {

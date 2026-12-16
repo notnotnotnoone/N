@@ -5,8 +5,21 @@ export interface PromptSet {
   dailyBrief: string
   itemFix: string
   itemDescription: string
+  itemDetect: string
   imageCleanup: string
 }
+
+/** A rectangle on the original photo, as 0..1 fractions of width/height. */
+export interface Box {
+  x0: number
+  y0: number
+  x1: number
+  y1: number
+}
+
+export type DetectResult =
+  | { notGarment: true; reason: string }
+  | { notGarment?: false; boxes: Box[] }
 
 export interface ToolContext {
   items: Item[]
@@ -102,5 +115,6 @@ export interface Brain {
   thread(input: ThreadInput): Promise<ThreadResult>
   fixItem(input: FixInput): Promise<FixResult>
   describeItem(input: { raw: Buffer; rawMime: string; cleaned?: Buffer; cleanedMime?: string }): Promise<ItemDescription>
+  detectItems(input: { raw: Buffer; rawMime: string }): Promise<DetectResult>
   cleanupImage(input: { raw: Buffer; rawMime: string }): Promise<{ buffer: Buffer; mime: string }>
 }

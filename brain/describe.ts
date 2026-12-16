@@ -1,6 +1,6 @@
 import { CATEGORIES, type Category, type ItemDescription } from '../vault/store.ts'
 import { dataUrl } from './agent.ts'
-import type { PromptSet } from './types.ts'
+import type { Box, DetectResult, PromptSet } from './types.ts'
 
 /**
  * Shared item-description plumbing for the drivers: the exact messages sent to
@@ -39,6 +39,83 @@ export function buildDescribeMessages(prompts: PromptSet, input: DescribeInput):
     { role: 'system', content: prompts.itemDescription },
     { role: 'user', content },
   ]
+}
+
+export interface DetectInput {
+  raw: Buffer
+  rawMime: string
+}
+
+export function buildDetectMessages(prompts: PromptSet, input: DetectInput): DescribeMessage[] {
+  return [
+    { role: 'system', content: prompts.itemDetect },
+    {
+      role: 'user',
+      content: [
+        { type: 'text', text: 'Photo:' },
+        { type: 'image_url', image_url: { url: dataUrl(input.raw, input.rawMime) } },
+      ],
+    },
+  ]
+}
+
+const MAX_DETECTED_BOXES = 12
+const MIN_BOX_SIDE = 0.025
+
+function clamp01(value: number): number {
+  return Math.min(1, Math.max(0, value))
+}
+
+function overlapRatio(a: Box, b: Box): number {
+  const ix = Math.max(0, Math.min(a.x1, b.x1) - Math.max(a.x0, b.x0))
+  const iy = Math.max(0, Math.min(a.y1, b.y1) - Math.max(a.y0, b.y0))
+  const intersection = ix * iy
+  if (!intersection) return 0
+  const areaA = (a.x1 - a.x0) * (a.y1 - a.y0)
+  const areaB = (b.x1 - b.x0) * (b.y1 - b.y0)
+  return intersection / Math.min(areaA, areaB)
+}
+
+function parseBox(value: unknown): Box | null {
+  if (!Array.isArray(value) || value.length !== 4) return null
+  const nums = value.map((n) => (typeof n === 'number' ? n : Number(n)))
+  if (nums.some((n) => !Number.isFinite(n))) return null
+  // Accept 0..1 fractions if the model ignored the 0..1000 instruction.
+  const fractional = nums.every((n) => n >= 0 && n <= 1.0001) && nums.some((n) => n > 0 && n < 1)
+  let [x0, y0, x1, y1] = nums.map((n) => (fractional ? n : n / 1000))
+  if (x1 < x0) [x0, x1] = [x1, x0]
+  if (y1 < y0) [y0, y1] = [y1, y0]
+  const box: Box = { x0: clamp01(x0), y0: clamp01(y0), x1: clamp01(x1), y1: clamp01(y1) }
+  if (box.x1 - box.x0 < MIN_BOX_SIDE || box.y1 - box.y0 < MIN_BOX_SIDE) return null
+  return box
+}
+
+export function normalizeDetection(parsed: unknown): DetectResult {
+  const obj = (parsed ?? {}) as Record<string, unknown>
+  if (obj.notGarment === true) {
+    const reason = asString(obj.reason, 'That does not look like clothing.')
+    return { notGarment: true, reason: reason.charAt(0).toUpperCase() + reason.slice(1) }
+  }
+  const rawItems = Array.isArray(obj.items) ? obj.items : []
+  const boxes: Box[] = []
+  for (const entry of rawItems) {
+    if (!entry || typeof entry !== 'object') continue
+    const box = parseBox((entry as Record<string, unknown>).box)
+    if (!box) continue
+    if (boxes.some((kept) => overlapRatio(kept, box) > 0.7)) continue
+    boxes.push(box)
+    if (boxes.length >= MAX_DETECTED_BOXES) break
+  }
+  if (!boxes.length) {
+    return { notGarment: true, reason: 'I could not find a wearable piece in that photo.' }
+  }
+  boxes.sort((a, b) => Math.round(a.y0 * 10) - Math.round(b.y0 * 10) || a.x0 - b.x0)
+  return { boxes }
+}
+
+/** Model text -> validated garment boxes (throws a readable error on bad JSON). */
+export function parseDetectResult(text: string): DetectResult {
+  return normalizeDetection(extractJson(text))
 }
 
 export function extractJson(text: string): unknown {

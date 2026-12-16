@@ -521,6 +521,31 @@ window.ROADMAP_DATA = {
       ]
     },
     {
+      "id": "split-one-intake-photo-into-separate-garment-drafts-when-several-pieces-are-laid-out-together",
+      "targetRelease": "0.2.0",
+      "title": "Split one Intake photo into separate garment drafts when several pieces are laid out together",
+      "status": "unverified",
+      "area": "intake",
+      "stories": [],
+      "notes": "Implemented multi-piece photo detection, padded crops, and per-garment describe/cleanup drafts; 23 tests pass, UI build and lint clean. Pending creator browser check with real spaced flat-lay photos.",
+      "label": "Multi-Garment Photo",
+      "completed": "2026-12-15",
+      "refs": [
+        "prompts/item-detect.md",
+        "brain/describe.ts",
+        "brain/types.ts",
+        "brain/opencode.ts",
+        "brain/openrouter.ts",
+        "brain/subscription.ts",
+        "brain/prompts.ts",
+        "server/index.ts",
+        "server/crops.ts",
+        "vault/store.ts",
+        "ui/src/screens/IntakeScreen.tsx",
+        "ui/src/components/PhotoDropzone.tsx"
+      ]
+    },
+    {
       "id": "spike2-slider-popup-interview",
       "stage": 1,
       "title": "Wire instant -50/+50 rating persistence and non-agentic Got time to talk popup into 3-5 message diagnostic interviews",
@@ -742,6 +767,22 @@ window.ROADMAP_DATA = {
     }
   ],
   "log": [
+    {
+      "date": "2026-12-15",
+      "text": "Add multi-garment Intake photo splitting: detect spaced pieces, crop and describe each as its own draft, with UI split labels and tests."
+    },
+    {
+      "date": "2026-12-15",
+      "text": "Marked split-one-intake-photo-into-separate-garment-drafts-when-several-pieces-are-laid-out-together implementation complete; verification is pending."
+    },
+    {
+      "date": "2026-12-15",
+      "text": "Started split-one-intake-photo-into-separate-garment-drafts-when-several-pieces-are-laid-out-together toward 0.2.0."
+    },
+    {
+      "date": "2026-12-15",
+      "text": "Added task split-one-intake-photo-into-separate-garment-drafts-when-several-pieces-are-laid-out-together toward 0.2.0: Split one Intake photo into separate garment drafts when several pieces are laid out together"
+    },
     {
       "date": "2026-12-15",
       "text": "Marked dev-mode-playground implementation complete; verification is pending."

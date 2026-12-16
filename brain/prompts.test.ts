@@ -54,9 +54,9 @@ function emptyBrief(): Brief {
   return { date: '2026-12-16', context: '', directions: [], outfits: [], chosenOutfitId: null }
 }
 
-test('all five approved prompts load and are non-empty', async () => {
+test('all six prompts load and are non-empty', async () => {
   const prompts = await loadPrompts()
-  for (const key of ['narvis', 'dailyBrief', 'itemFix', 'itemDescription', 'imageCleanup'] as const) {
+  for (const key of ['narvis', 'dailyBrief', 'itemFix', 'itemDescription', 'itemDetect', 'imageCleanup'] as const) {
     assert.ok(prompts[key].length > 40, `${key} should not be empty`)
   }
 })

@@ -5,8 +5,11 @@
   "scripts": {
     "dev": "node scripts/dev.mjs",
     "server": "node --experimental-strip-types server/index.ts",
-    "test": "node --experimental-strip-types --test vault/*.test.ts brain/*.test.ts",
+    "test": "node --experimental-strip-types --test vault/*.test.ts brain/*.test.ts server/*.test.ts",
     "ui:dev": "npm --prefix ui run dev",
     "ui:build": "npm --prefix ui run build"
+  },
+  "dependencies": {
+    "sharp": "^0.35.6"
   }
 }
