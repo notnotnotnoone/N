@@ -41,8 +41,9 @@ What every file and folder owns, and how data flows. If something isn't on this 
 | `context.ts` | Builds plain-text context blocks for closet, profile, taste note, brief. |
 | `tools.ts` | Agent tools: `list_closet`, `get_item`, `get_brief`, `generate_directions`, `generate_outfit`, `swap_outfit_item`; fixer tool `update_item_fields` + patch validation. |
 | `agent.ts` | Provider-agnostic OpenAI-compatible streaming agent loop (prose/tool calls/parts), wire-history/request builders, shared `thread` + `fixItem` methods, per-conversation session config. |
-| `opencode.ts` | OpenCode Go driver (`OPENCODE_BASE_URL`, `OPENCODE_MODEL`, `OPENCODE_API_KEY`, `x-opencode-session`): agent chat/tools/fixer; image methods delegate to OpenRouter. |
-| `openrouter.ts` | OpenRouter driver: full agent contract via `agent.ts` + vision item description (original photo first; `notGarment` refusal; optional cleaned image) + image cleanup. |
+| `opencode.ts` | OpenCode Go driver (`OPENCODE_BASE_URL`, `OPENCODE_MODEL`, `OPENCODE_API_KEY`, `x-opencode-session`): agent chat/tools/fixer + intake item description on Muse (original photo first; `notGarment` refusal); image cleanup delegates to OpenRouter (`meta/muse-image` by default). |
+| `openrouter.ts` | OpenRouter driver: full agent contract via `agent.ts` + vision item description (original photo first; `notGarment` refusal; optional cleaned image) + image cleanup (`OPENROUTER_IMAGE_MODEL`, default `meta/muse-image`). |
+| `describe.ts` | Shared describe plumbing for drivers: exact vision messages (`buildDescribeMessages`), strict JSON parsing/normalisation (`parseDescription`), non-garment refusal, readable HTTP errors. |
 | `subscription.ts` | Subscription driver (Claude Code, Antigravity, OpenCode): fresh isolated harness session per turn; thread + fixer through the per-turn MCP bridge; image methods delegate to OpenRouter. |
 | `bridge.ts` | In-process registry for active agent turns (`registerBridge`, `bridgeTools`, `callBridge`, `bridgeUrl`) used by the local `/api/bridge/:id` route and `scripts/n-mcp.mjs`. |
 | `acp.ts` | Minimal Agent Client Protocol stdio client (initialize, session/new + MCP config, optional session config/set_config_option, session/prompt stream, permission auto-allow, session updates, kill tree). |

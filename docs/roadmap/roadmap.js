@@ -724,6 +724,10 @@ window.ROADMAP_DATA = {
   "log": [
     {
       "date": "2026-12-15",
+      "text": "Switch item description to Muse (OpenCode Go) and image cleanup to meta/muse-image on OpenRouter; shared describe module + 2 new tests."
+    },
+    {
+      "date": "2026-12-15",
       "text": "Finished Spike 1 pass: subscription harness drivers for Claude Code/Antigravity/OpenCode (live-tested), original-photo-first Intake refusal (no cleanup on non-garments), queued direction clicks, extra tests (15), docs/README/notices updated, real vault cleared of bogus test data and server restarted."
     },
     {

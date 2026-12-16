@@ -1,11 +1,13 @@
 import { makeAgentMethods, type ModelConfig } from './agent.ts'
+import { buildDescribeMessages, parseDescription, readError } from './describe.ts'
 import { makeOpenRouterBrain } from './openrouter.ts'
 import type { Brain, PromptSet } from './types.ts'
 
 /**
- * OpenCode Go driver: prose, tool calls and the item fixer run on the person's
- * OpenCode Go key through its OpenAI-compatible chat-completions endpoint.
- * Intake photos (cleanup + vision description) stay on OpenRouter.
+ * OpenCode Go driver: prose, tool calls, the item fixer and the intake
+ * description run on the person's OpenCode Go key through its
+ * OpenAI-compatible chat-completions endpoint (Muse Spark by default).
+ * Image cleanup stays on OpenRouter.
  */
 
 function apiKey(): string {
@@ -47,7 +49,29 @@ export function makeOpencodeBrain(prompts: PromptSet): Brain {
   return {
     driver: 'opencode',
     ...makeAgentMethods(prompts, (session) => opencodeConfig(session)),
-    describeItem: images.describeItem,
+
+    async describeItem(input) {
+      const cfg = opencodeConfig('n-intake')
+      const res = await fetch(`${cfg.baseUrl}/chat/completions`, {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${cfg.apiKey}`,
+          'Content-Type': 'application/json',
+          ...(cfg.headers ?? {}),
+        },
+        body: JSON.stringify({
+          ...(cfg.body ?? {}),
+          model: cfg.model,
+          messages: buildDescribeMessages(prompts, input),
+          stream: false,
+        }),
+      })
+      if (!res.ok) throw new Error(`${cfg.label} failed (${res.status}): ${await readError(res)}`)
+      const body = (await res.json()) as { choices?: { message?: { content?: string | null } }[] }
+      const raw = body.choices?.[0]?.message?.content
+      return parseDescription(typeof raw === 'string' ? raw : '')
+    },
+
     cleanupImage: images.cleanupImage,
   }
 }
