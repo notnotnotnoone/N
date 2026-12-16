@@ -90,6 +90,14 @@ const TREES = Array.from({ length: 150 }, (_, i) => {
   return `M${x.toFixed(1)} ${(y - h).toFixed(1)}l${(h * 0.28).toFixed(1)} ${h.toFixed(1)}h${(-h * 0.56).toFixed(1)}Z`
 }).join('')
 
+/** Rain strokes fall across the mountain and water, never through the greeting. */
+const RAIN = Array.from({ length: 64 }, (_, i) => ({
+  x: 620 + hash(i + 3) * 880,
+  y: -24 + hash(i + 51) * 750,
+  len: 16 + hash(i + 17) * 26,
+  fade: 0.14 + hash(i + 29) * 0.18,
+}))
+
 /** Broken lines on the water: the mountain's reflection first, then ripples. */
 const RIPPLES = Array.from({ length: 70 }, (_, i) => {
   const under = i < 34
@@ -196,11 +204,20 @@ function Drawing({ lift, className }: { lift: string; className?: string }) {
   )
 }
 
-/** `column` fades the drawing to paper where a screen sets text down its right side. */
-export function Landscape({ painted, column }: { painted: boolean; column: boolean }) {
+/**
+ * `column` fades the drawing to paper where a screen sets text down its right
+ * side. `rain` lets the morning answer when the day's context turns wet.
+ */
+export function Landscape({ painted, column, rain }: { painted: boolean; column: boolean; rain: boolean }) {
   const lift = useLift()
   return (
-    <div aria-hidden className="pointer-events-none fixed inset-0 -z-10 overflow-hidden" data-painted={painted} data-column={column}>
+    <div
+      aria-hidden
+      className="pointer-events-none fixed inset-0 -z-10 overflow-hidden"
+      data-painted={painted}
+      data-column={column}
+      data-rain={rain}
+    >
       <svg viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" className="h-full w-full">
         <defs>
           <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
@@ -234,6 +251,23 @@ export function Landscape({ painted, column }: { painted: boolean; column: boole
             <stop offset="0.3" stopColor="#fbe4cf" stopOpacity="0.7" />
             <stop offset="1" stopColor="#ebc8b8" stopOpacity="0" />
           </radialGradient>
+          <linearGradient id="rainwash" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stopColor="#7989a7" stopOpacity="0.34" />
+            <stop offset="0.46" stopColor="#8b90ae" stopOpacity="0.22" />
+            <stop offset="0.64" stopColor="#c8b7be" stopOpacity="0.08" />
+            <stop offset="1" stopColor="#c8b7be" stopOpacity="0" />
+          </linearGradient>
+          <linearGradient id="rainfade" x1="640" y1="0" x2="980" y2="0" gradientUnits="userSpaceOnUse">
+            <stop offset="0" stopColor="#000" />
+            <stop offset="1" stopColor="#fff" />
+          </linearGradient>
+          <mask id="rainmask" maskUnits="userSpaceOnUse" x="0" y="0" width="1440" height="900">
+            <rect width="1440" height="900" fill="url(#rainfade)" />
+          </mask>
+          {/* Keep the weather in the sky: below the header, above the words. */}
+          <clipPath id="rainclip">
+            <rect x="640" y="64" width="800" height="486" />
+          </clipPath>
         </defs>
 
         <g className="paint">
@@ -274,8 +308,25 @@ export function Landscape({ painted, column }: { painted: boolean; column: boole
           {RIPPLES.map((r, i) => (
             <path key={i} d={`M${r.x - r.len / 2} ${r.y}h${r.len}`} stroke="#5b6b91" strokeOpacity={r.fade} strokeWidth="1.2" strokeLinecap="round" />
           ))}
-        </g>
 
+          {/* Rain stays inside .paint so it drains with the colour when the plan is done. */}
+          <g className="rain-wash">
+            <rect width={W} height="900" fill="url(#rainwash)" />
+          </g>
+          <g className="rain-layer" clipPath="url(#rainclip)" mask="url(#rainmask)">
+            {RAIN.map((r, i) => (
+              <path
+                key={`drop-${i}`}
+                d={`M${r.x.toFixed(1)} ${r.y.toFixed(1)}l${(-r.len * 0.24).toFixed(1)} ${r.len.toFixed(1)}`}
+                stroke="#3f507b"
+                strokeOpacity={r.fade}
+                strokeWidth="1.15"
+                strokeLinecap="round"
+                fill="none"
+              />
+            ))}
+          </g>
+        </g>
       </svg>
 
       <Drawing lift={lift} className="faint absolute inset-0 h-full w-full" />

@@ -2,7 +2,7 @@
 
 The project's shared notes. Every agent reads this at the start of a session and updates it at the end.
 
-_Last updated: 2026-12-15_
+_Last updated: 2026-12-16_
 
 ## Working now
 - Founding transcript saved read-only at `docs/origin/`.
@@ -21,6 +21,8 @@ Built: Quiet Room, Item Detail with "This is wrong", Intake dump-and-approve, Da
 **Look pass from the critique (2026-12-14):** the backdrop fades to paper under the right-hand text columns; "Wear this today" is a real button with a chosen state; Intake review is one closet-style shelf; the chat dock's suggestions are written lines, not pills; Profile uses the same fog input as elsewhere. Creator approved how far the mountain fades (keep it); the rest is unverified until they have looked. The critique's behaviour findings were left alone on purpose.
 
 **Type, boldness and delight pass (2026-12-15, creator asked for "more delightful, a bit bolder, better typeset"):** display sizes raised across the app (Quiet Room welcome 66px, Daily Brief greeting 50px, Intake 56px, Item Detail 40px), voice and body type raised, the plan's five directions given plates 01–05 that match the outfit cards and Freeform Cat's "by number", and clothes, taste lines and spec values set in Newsreader where they are named. Small delights: the rating bead warms or cools with the score, the chosen outfit sheet lifts, Front/Back slides, primary arrows nudge, suggestion lines lean on hover, what you chose to wear condenses onto the Quiet Room, new Taste Note lines land wet, and a paper wash keeps the plan legible on short windows. Keyboard focus no longer scrolls the Taste Note or Profile lists sideways; unused font weights dropped. `DESIGN.md` updated. Unverified until the creator looks; behaviour and copy untouched.
+
+**Delight pass (2026-12-16, creator asked to make the app "a lot more delightful"):** the room now notices the user. On the Daily Brief, mentioning rain turns the painting's sky to a cool wash and fine rain strokes (clipped to the sky, cleared by a dry context), and each direction shows a colour thread of its real pieces. Forming outfit cards carry their real title and colours instead of a blank plate. Chosen outfits warm the sheet, swap the check for a sun mark and leave a "Chosen today" ticket on the Quiet Room; hovering a closet piece surfaces its one-line `vibe`. Narvis's changes leave receipts: approval stamps land with a tilt, chat actions show a quiet receipt line, Profile answers and item corrections land under wet ink, and arguing about a colour repaints the swatch and garment. Waiting is narrated (Intake's three cleaning phases), Taste Note/Profile/direction deletes can be put back, Profile shows its 01/03 progress and ends with a Daily Brief button, and reduced motion swaps fog states instantly instead of holding a blank. `DESIGN.md` updated; build and lint pass.
 
 Things to know:
 - Garments are **drawn SVG stand-ins**, not photos. True fabric colour can only be judged once real photos arrive (Spike 1).

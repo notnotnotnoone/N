@@ -1,8 +1,9 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { motion } from 'motion/react'
 import { Dialog } from 'radix-ui'
 import { X } from 'lucide-react'
 import { useStore } from '../lib/store'
+import { cn } from '../lib/utils'
 import { FogVeil } from '../fog/FogVeil'
 import type { Item } from '../mock/closet'
 import { disputeFor, type Dispute } from '../mock/narvis'
@@ -15,6 +16,23 @@ const ROWS: [keyof Item['spec'], string][] = [
   ['color', 'True colour'],
   ['vibe', 'Vibe and condition'],
 ]
+
+/** Swatch colours for the shades someone can argue for. */
+const SHADES: Record<string, string> = {
+  navy: '#2f3a55',
+  black: '#2b2a28',
+  blue: '#5d7391',
+  green: '#45563f',
+  brown: '#6a5040',
+  grey: '#8b8a89',
+  gray: '#8b8a89',
+  charcoal: '#45464b',
+  olive: '#6c6b4b',
+  cream: '#e6dcc6',
+  white: '#e4e3e6',
+}
+
+type CorrectedField = 'color' | 'vibe'
 
 export function ItemDetailSheet({ item, onClose }: { item: Item | undefined; onClose: () => void }) {
   return (
@@ -34,6 +52,13 @@ export function ItemDetailSheet({ item, onClose }: { item: Item | undefined; onC
 
 function Sheet({ item }: { item: Item }) {
   const [view, setView] = useState<'front' | 'back'>('front')
+  const [corrected, setCorrected] = useState<CorrectedField | null>(null)
+
+  useEffect(() => {
+    if (!corrected) return
+    const id = window.setTimeout(() => setCorrected(null), 1900)
+    return () => window.clearTimeout(id)
+  }, [corrected])
 
   return (
     <>
@@ -49,28 +74,33 @@ function Sheet({ item }: { item: Item }) {
         >
           <Garment key={view} item={item} view={view} shadow className="flip-in h-full max-h-[560px] w-full" />
         </button>
-        <div className="flex justify-center gap-1 pb-7" role="tablist" aria-label="Photo">
-          {(['front', 'back'] as const).map((v) => (
-            <button
-              key={v}
-              type="button"
-              role="tab"
-              aria-selected={view === v}
-              onClick={() => setView(v)}
-              className={`relative rounded-full px-4 py-1.5 text-[12.5px] capitalize transition-colors duration-200 ${
-                view === v ? 'font-medium text-paper-garment' : 'text-ink-muted hover:text-ink-primary'
-              }`}
-            >
-              {view === v && (
-                <motion.span
-                  layoutId="photo-pill"
-                  transition={{ type: 'spring', duration: 0.32, bounce: 0 }}
-                  className="absolute inset-0 rounded-full bg-ink-primary"
-                />
-              )}
-              <span className="relative">{v}</span>
-            </button>
-          ))}
+        <div className="relative pb-7">
+          <div className="flex justify-center gap-1" role="tablist" aria-label="Photo">
+            {(['front', 'back'] as const).map((v) => (
+              <button
+                key={v}
+                type="button"
+                role="tab"
+                aria-selected={view === v}
+                onClick={() => setView(v)}
+                className={`relative rounded-full px-4 py-1.5 text-[12.5px] capitalize transition-colors duration-200 ${
+                  view === v ? 'font-medium text-paper-garment' : 'text-ink-muted hover:text-ink-primary'
+                }`}
+              >
+                {view === v && (
+                  <motion.span
+                    layoutId="photo-pill"
+                    transition={{ type: 'spring', duration: 0.32, bounce: 0 }}
+                    className="absolute inset-0 rounded-full bg-ink-primary"
+                  />
+                )}
+                <span className="relative">{v}</span>
+              </button>
+            ))}
+          </div>
+          <span className="pointer-events-none absolute right-10 bottom-7 hidden items-center gap-1.5 text-[11px] text-ink-muted sm:flex" aria-hidden>
+            <kbd className="num rounded-[3px] border border-hairline-strong px-1.5 py-0.5 text-[10px] leading-none">F</kbd> flip
+          </span>
         </div>
       </div>
 
@@ -90,7 +120,7 @@ function Sheet({ item }: { item: Item }) {
 
         <dl className="mt-7">
           {ROWS.map(([key, name], i) => (
-            <div key={key}>
+            <div key={key} className={cn('rounded-[3px]', corrected === key && 'fresh-ink')}>
               <Contour seed={i} />
               <div className="grid grid-cols-[136px_1fr] gap-4 py-3">
                 <dt className="label pt-1">{name}</dt>
@@ -101,13 +131,13 @@ function Sheet({ item }: { item: Item }) {
           <Contour lines={3} seed={1} />
         </dl>
 
-        <ThisIsWrong item={item} />
+        <ThisIsWrong item={item} onCorrected={setCorrected} />
       </div>
     </>
   )
 }
 
-function ThisIsWrong({ item }: { item: Item }) {
+function ThisIsWrong({ item, onCorrected }: { item: Item; onCorrected: (field: CorrectedField) => void }) {
   const { setItems } = useStore()
   const [open, setOpen] = useState(false)
   const [lines, setLines] = useState<{ mine: boolean; text: string }[]>([])
@@ -132,18 +162,27 @@ function ThisIsWrong({ item }: { item: Item }) {
       }
       setSettled(true)
       setLines((l) => [...l, { mine: false, text: first.concede }])
-      // The correction lands on the record itself.
+      // The correction lands on the record itself, wash and swatch included.
       const shade = /navy|black|blue|green|brown|grey|gray|charcoal|olive|cream|white/i
-      const colour = (shade.exec(claim) ?? shade.exec(first.claim))?.[0]
+      const shadeWord = (shade.exec(claim) ?? shade.exec(first.claim))?.[0]
+      const aboutColour = /colou?r/i.test(claim) || !!shadeWord
+      const field: CorrectedField = aboutColour ? 'color' : 'vibe'
       setItems((items) =>
-        items.map((i) =>
-          i.id !== item.id
-            ? i
-            : colour
-              ? { ...i, colorName: colour[0].toUpperCase() + colour.slice(1).toLowerCase(), spec: { ...i.spec, color: `Your reading: ${colour.toLowerCase()}` } }
-              : { ...i, spec: { ...i.spec, vibe: `${i.spec.vibe}. You say: ${claim.replace(/[.!]+$/, '')}` } },
-        ),
+        items.map((i) => {
+          if (i.id !== item.id) return i
+          if (aboutColour) {
+            const reading = shadeWord ? shadeWord.toLowerCase() : claim.replace(/[.!]+$/, '').toLowerCase()
+            return {
+              ...i,
+              color: shadeWord ? (SHADES[shadeWord.toLowerCase()] ?? i.color) : i.color,
+              colorName: shadeWord ? shadeWord[0].toUpperCase() + shadeWord.slice(1).toLowerCase() : i.colorName,
+              spec: { ...i.spec, color: `Your reading: ${reading}` },
+            }
+          }
+          return { ...i, spec: { ...i.spec, vibe: `${i.spec.vibe}. You say: ${claim.replace(/[.!]+$/, '')}` } }
+        }),
       )
+      onCorrected(field)
     }, 700)
   }
 
@@ -172,9 +211,12 @@ function ThisIsWrong({ item }: { item: Item }) {
         )}
       </div>
       {thinking && (
-        <FogVeil veiled className="mt-2 h-8 w-40">
-          <div />
-        </FogVeil>
+        <>
+          <span className="sr-only">Narvis is considering.</span>
+          <FogVeil veiled className="mt-2 h-8 w-40">
+            <div />
+          </FogVeil>
+        </>
       )}
       {!settled && (
         <>

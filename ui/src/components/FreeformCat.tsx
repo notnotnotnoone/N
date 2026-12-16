@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react'
+import { CornerDownRight } from 'lucide-react'
 import { FogVeil } from '../fog/FogVeil'
 import { PixelFogInput } from '../fog/PixelFogInput'
 import { CHAT_PHRASE } from '../mock/narvis'
@@ -7,6 +8,8 @@ import { Contour } from './Contour'
 export interface Message {
   mine: boolean
   text: string
+  /** A quiet receipt for something Narvis actually changed. */
+  acted?: string
 }
 
 interface Props {
@@ -43,15 +46,26 @@ export function FreeformCat({ messages, chips, thinking, draft, onDraft, onSend,
               </p>
             ) : (
               <FogVeil key={i} veiled={false} appear={i > 0}>
-                {/* What he said last stands out; earlier remarks recede. */}
-                <p className={`voice text-[19px] leading-[1.42] tracking-[-0.003em] text-pretty ${i === latest ? '' : 'text-ink-muted'}`}>{m.text}</p>
+                <div>
+                  {/* What he said last stands out; earlier remarks recede. */}
+                  <p className={`voice text-[19px] leading-[1.42] tracking-[-0.003em] text-pretty ${i === latest ? '' : 'text-ink-muted'}`}>{m.text}</p>
+                  {m.acted && (
+                    <p className="mt-2 flex items-start gap-1.5 text-[12px] leading-snug text-ink-muted">
+                      <CornerDownRight className="mt-[2px] size-3.5 shrink-0 text-ink-slate/70" strokeWidth={1.4} aria-hidden />
+                      <span>{m.acted}</span>
+                    </p>
+                  )}
+                </div>
               </FogVeil>
             ),
           )}
           {thinking && (
-            <FogVeil veiled className="h-8 w-36">
-              <div />
-            </FogVeil>
+            <>
+              <span className="sr-only">Narvis is thinking.</span>
+              <FogVeil veiled className="h-8 w-36">
+                <div />
+              </FogVeil>
+            </>
           )}
         </div>
       </div>

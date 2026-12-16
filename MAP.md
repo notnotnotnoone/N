@@ -38,8 +38,9 @@ Config and boilerplate: `index.html` (fonts), `package.json` + lockfile, `vite.c
 | `styles/tokens.css`, `styles/base.css` | Fuji Morning tokens; resets, grain, buttons, sheet, slider. |
 | `fog/Landscape.tsx` | The one landscape behind the app: painted while Narvis greets, contour drawing otherwise. |
 | `components/Contour.tsx` | The contour stroke used as divider, shelf and section mark. |
+| `components/SunMark.tsx` | The small morning-sun mark used for today's chosen outfit. |
 | `fog/PixelFogInput.tsx` | Voice/prompt bar with the ink-mist mound (ported from studio0). |
-| `fog/FogVeil.tsx`, `fog/useFogSwap.ts` | Dissolve/condense wrapper, and the Swarm Rebuild swap. |
+| `fog/FogVeil.tsx`, `fog/useFogSwap.ts` | Dissolve/condense wrapper, and the Swarm Rebuild swap (instant under reduced motion). |
 | `mock/closet.ts`, `mock/narvis.ts`, `mock/profile.ts` | Fake closet and intake batch, canned Narvis lines and logic, fake profile. |
 | `components/Garment.tsx`, `components/TryOnFigure.tsx` | Drawn garments; mock try-on. |
 | `components/OutfitCard.tsx`, `components/RatingSlider.tsx` | Outfit plate; -50/+50 with "Got time to talk?". |

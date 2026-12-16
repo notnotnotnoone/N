@@ -19,6 +19,9 @@ export interface Store {
   go: (view: View) => void
   /** True while the Daily Brief is greeting: the only time the landscape is painted. */
   setGreeting: (greeting: boolean) => void
+  /** True when today's context mentions rain: the painting answers with rain. */
+  rainy: boolean
+  setRainy: Dispatch<SetStateAction<boolean>>
 }
 
 export const StoreContext = createContext<Store | null>(null)

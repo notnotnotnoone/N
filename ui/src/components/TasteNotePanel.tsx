@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { Plus, X } from 'lucide-react'
+import { Plus, Undo2, X } from 'lucide-react'
 import { useStore } from '../lib/store'
 import { Contour } from './Contour'
 import { InlineEdit } from './InlineEdit'
@@ -9,7 +9,9 @@ export function TasteNotePanel() {
   const [adding, setAdding] = useState(false)
   // The newest line — typed here or added by Narvis in the chat — lands wet and dries.
   const [wet, setWet] = useState<number | null>(null)
+  const [removed, setRemoved] = useState<{ line: string; index: number } | null>(null)
   const count = useRef(tasteNote.length)
+  const undoTimer = useRef<number | null>(null)
 
   useEffect(() => {
     if (tasteNote.length > count.current) {
@@ -20,6 +22,32 @@ export function TasteNotePanel() {
     }
     count.current = tasteNote.length
   }, [tasteNote.length])
+
+  useEffect(
+    () => () => {
+      if (undoTimer.current) window.clearTimeout(undoTimer.current)
+    },
+    [],
+  )
+
+  const removeLine = (index: number) => {
+    const line = tasteNote[index]
+    setTasteNote((note) => note.filter((_, j) => j !== index))
+    setRemoved({ line, index })
+    if (undoTimer.current) window.clearTimeout(undoTimer.current)
+    undoTimer.current = window.setTimeout(() => setRemoved(null), 7000)
+  }
+
+  const restoreLine = () => {
+    if (!removed) return
+    setTasteNote((note) => {
+      const next = [...note]
+      next.splice(Math.min(removed.index, next.length), 0, removed.line)
+      return next
+    })
+    setRemoved(null)
+    if (undoTimer.current) window.clearTimeout(undoTimer.current)
+  }
 
   return (
     <section className="flex min-h-0 flex-col pt-12">
@@ -44,7 +72,7 @@ export function TasteNotePanel() {
             <button
               type="button"
               aria-label={`Delete “${line}”`}
-              onClick={() => setTasteNote((note) => note.filter((_, j) => j !== i))}
+              onClick={() => removeLine(i)}
               className="mt-1 text-ink-muted opacity-0 transition-opacity group-hover:opacity-100 focus-visible:opacity-100"
             >
               <X className="size-3.5" strokeWidth={1.4} />
@@ -53,13 +81,22 @@ export function TasteNotePanel() {
         ))}
       </ul>
 
+      {removed && (
+        <p role="status" className="flip-in mt-2 flex items-center gap-2 text-[12.5px] text-ink-muted">
+          Line removed.
+          <button type="button" onClick={restoreLine} className="inline-flex items-center gap-1 font-medium text-ink-slate transition-colors hover:text-ink-primary">
+            <Undo2 className="size-3.5" strokeWidth={1.4} /> Put it back
+          </button>
+        </p>
+      )}
+
       <button
         type="button"
         onClick={() => {
           setAdding(true)
           setTasteNote((note) => [...note, ''])
         }}
-        className="mt-3 flex items-center gap-1.5 self-start text-[13px] text-ink-slate transition-colors hover:text-ink-primary"
+        className={`flex items-center gap-1.5 self-start text-[13px] text-ink-slate transition-colors hover:text-ink-primary ${removed ? 'mt-2' : 'mt-3'}`}
       >
         <Plus className="size-4" strokeWidth={1.4} /> Add a line
       </button>

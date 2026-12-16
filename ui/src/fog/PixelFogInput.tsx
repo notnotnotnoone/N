@@ -266,7 +266,7 @@ export function PixelFogInput({ value, onChange, onSubmit, placeholder, phrase, 
             }
           }}
           aria-label={listening ? 'Stop dictation' : 'Start dictation'}
-          className="relative z-10 grid size-9 shrink-0 place-items-center rounded-full border border-hairline text-ink-slate transition-transform duration-150 active:scale-95"
+          className="relative z-10 grid size-9 shrink-0 place-items-center rounded-full border border-hairline text-ink-slate transition-[transform,background-color,border-color] duration-150 hover:border-ink-slate hover:bg-mist-peach/25 active:scale-95"
         >
           {listening ? <Square className="size-3 fill-current" /> : <Mic className="size-4" strokeWidth={1.4} />}
         </button>
@@ -275,7 +275,7 @@ export function PixelFogInput({ value, onChange, onSubmit, placeholder, phrase, 
           onClick={submit}
           disabled={!value.trim() || listening || thinking}
           aria-label="Send"
-          className="relative z-10 grid size-9 shrink-0 place-items-center rounded-full bg-ink-primary text-paper-garment transition-[transform,opacity] duration-150 active:scale-95 disabled:opacity-25"
+          className="relative z-10 grid size-9 shrink-0 place-items-center rounded-full bg-ink-primary text-paper-garment transition-[transform,opacity,background-color] duration-150 enabled:hover:bg-ink-slate active:scale-95 disabled:opacity-25"
         >
           <ArrowUp className="size-4" strokeWidth={1.6} />
         </button>

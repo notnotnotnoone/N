@@ -379,3 +379,110 @@
     animation: none;
   }
 }
+
+/* True garment colours for a direction on the plan. The stroke stretches a
+   little under the pointer without nudging its neighbours. */
+.colour-thread {
+  display: flex;
+  height: 3px;
+  width: 4rem;
+  overflow: hidden;
+  border-radius: 999px;
+  box-shadow: 0 0 0 1px var(--hairline);
+  transform-origin: left center;
+  transition: transform 260ms var(--ease-out-soft);
+}
+.colour-thread > span {
+  flex: 1;
+}
+@media (hover: hover) and (pointer: fine) {
+  .group:hover .colour-thread {
+    transform: scaleX(1.12);
+  }
+}
+
+/* The sky answers when the day's context mentions rain. */
+.rain-wash,
+.rain-layer {
+  opacity: 0;
+  transition: opacity 1200ms cubic-bezier(0.45, 0, 0.2, 1);
+}
+[data-rain="true"] .rain-wash,
+[data-rain="true"] .rain-layer {
+  opacity: 1;
+}
+
+/* A waiting outfit plate: three slow ink drops while the card forms. */
+.forming-dot {
+  display: inline-block;
+  width: 3px;
+  height: 3px;
+  border-radius: 999px;
+  background: currentColor;
+  opacity: 0.3;
+  animation: forming-breathe 1350ms ease-in-out infinite;
+}
+.forming-dot + .forming-dot {
+  margin-left: 2px;
+}
+.forming-dot:nth-child(2) {
+  animation-delay: 180ms;
+}
+.forming-dot:nth-child(3) {
+  animation-delay: 360ms;
+}
+@keyframes forming-breathe {
+  0%,
+  100% {
+    opacity: 0.25;
+  }
+  50% {
+    opacity: 0.85;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .forming-dot {
+    animation: none;
+    opacity: 0.55;
+  }
+}
+
+/* Chosen for today: a warm morning wash settles into the top-right of the sheet. */
+.chosen-sheet {
+  position: relative;
+  isolation: isolate;
+}
+.chosen-sheet::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: 3px;
+  pointer-events: none;
+  background: radial-gradient(120% 72% at 100% 0%, rgba(235, 200, 184, 0.52), rgba(235, 200, 184, 0) 62%);
+  opacity: 0;
+  transition: opacity 520ms var(--ease-out-soft);
+}
+.chosen-sheet.is-chosen::before {
+  opacity: 1;
+}
+
+/* Narvis files a piece into the closet with a quiet ink stamp. */
+.stamp-in {
+  transform-origin: left center;
+  animation: stamp-in 380ms var(--ease-out-soft) both;
+}
+@keyframes stamp-in {
+  0% {
+    opacity: 0;
+    transform: scale(1.35) rotate(-11deg);
+  }
+  65% {
+    opacity: 1;
+    transform: scale(0.96) rotate(-4deg);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) rotate(-5deg);
+  }
+}

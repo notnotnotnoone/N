@@ -14,17 +14,30 @@ const SHOTS = INTAKE_BATCH.flatMap(({ item, gap }) =>
   gap === undefined ? [{ item, view: 'front' as const }] : [{ item, view: 'front' as const }, { item, view: 'back' as const }],
 )
 const TILT = [-7, 5, -3, 8, -6, 3, -9]
+const CLEANING_LINES = ['Cutting out backgrounds.', 'Pairing fronts with backs.', 'Writing the notes.']
 
 export function IntakeScreen() {
   const { setItems, go } = useStore()
   const [step, setStep] = useState<Step>('drop')
   const [over, setOver] = useState(false)
+  const [phase, setPhase] = useState(0)
   const [batch, setBatch] = useState(() => INTAKE_BATCH.map((p) => ({ ...p, approved: false })))
+
+  const begin = () => {
+    setPhase(0)
+    setStep('cleaning')
+  }
 
   useEffect(() => {
     if (step !== 'cleaning') return
-    const id = window.setTimeout(() => setStep('review'), 2600)
-    return () => window.clearTimeout(id)
+    const pair = window.setTimeout(() => setPhase(1), 850)
+    const notes = window.setTimeout(() => setPhase(2), 1650)
+    const done = window.setTimeout(() => setStep('review'), 2600)
+    return () => {
+      window.clearTimeout(pair)
+      window.clearTimeout(notes)
+      window.clearTimeout(done)
+    }
   }, [step])
 
   const approve = (ids: string[]) => {
@@ -43,11 +56,16 @@ export function IntakeScreen() {
             {step === 'cleaning' && 'Sorting. Sit down.'}
             {step === 'review' && (waiting.length ? 'Check my work.' : 'All in. That was painless.')}
           </h1>
-          <p className="mt-2.5 max-w-[560px] text-[14px] leading-relaxed text-ink-muted">
-            {step === 'drop' && 'Individual photos, no hangers. Backs are optional. I’ll do the labelling.'}
-            {step === 'cleaning' && 'Cutting out backgrounds, pairing fronts with backs, writing notes.'}
-            {step === 'review' && 'Rename anything that’s wrong, then approve.'}
-          </p>
+          {step === 'cleaning' ? (
+            <p key={phase} className="voice flip-in mt-2.5 max-w-[560px] text-[18px] leading-[1.4] tracking-[-0.004em] text-ink-primary/80 italic">
+              {CLEANING_LINES[phase]}
+            </p>
+          ) : (
+            <p className="mt-2.5 max-w-[560px] text-[14px] leading-relaxed text-ink-muted">
+              {step === 'drop' && 'Individual photos, no hangers. Backs are optional. I’ll do the labelling.'}
+              {step === 'review' && (waiting.length ? 'Rename anything that’s wrong, then approve.' : `${batch.length} pieces folded into the closet. Go and look.`)}
+            </p>
+          )}
         </div>
         {step === 'review' &&
           (waiting.length ? (
@@ -72,7 +90,7 @@ export function IntakeScreen() {
             onDrop={(e) => {
               e.preventDefault()
               setOver(false)
-              setStep('cleaning')
+              begin()
             }}
             className={`relative grid h-[calc(100vh-280px)] min-h-[380px] place-items-center transition-colors duration-200 ${over ? 'bg-mist-peach/30' : ''}`}
           >
@@ -80,11 +98,13 @@ export function IntakeScreen() {
             <Contour lines={3} seed={2} className="absolute inset-x-0 bottom-0" />
             {/* A soft patch of paper, so the drawing never strikes through the words. */}
             <div className="bg-[radial-gradient(closest-side,rgba(244,234,226,0.94)_45%,rgba(244,234,226,0))] px-20 py-24 text-center">
-              <p className="voice text-[clamp(28px,2.8vw,36px)] leading-[1.12] tracking-[-0.018em] text-balance">Drop the whole batch here</p>
+              <p key={over ? 'over' : 'rest'} className={`voice text-[clamp(28px,2.8vw,36px)] leading-[1.12] tracking-[-0.018em] text-balance ${over ? 'flip-in' : ''}`}>
+                {over ? 'Let go. I’ll take it from here.' : 'Drop the whole batch here'}
+              </p>
               <p className="mx-auto mt-3 max-w-[420px] text-[13.5px] leading-relaxed text-ink-muted">
                 This is the sandbox: whatever you drop, I’ll use the sample batch and keep your files to myself.
               </p>
-              <button type="button" onClick={() => setStep('cleaning')} className="btn-line mt-7 px-5 py-2.5">
+              <button type="button" onClick={begin} className="btn-line mt-7 px-5 py-2.5">
                 Use the sample batch
               </button>
             </div>
@@ -134,8 +154,18 @@ export function IntakeScreen() {
                   </p>
                   <div className="mt-auto flex min-h-[36px] items-center">
                     {p.approved ? (
-                      <span className="flip-in flex items-center gap-1.5 text-[13px] font-medium text-ink-slate">
-                        <Check className="size-4" strokeWidth={1.8} /> In the closet
+                      <span
+                        role="status"
+                        aria-label={`${p.item.label} is in the closet`}
+                        className="stamp-in inline-flex items-center gap-2 text-ink-slate"
+                        style={{ animationDelay: `${Math.min(i, 6) * 70}ms` }}
+                      >
+                        <svg viewBox="0 0 36 36" className="size-7 shrink-0" aria-hidden fill="none">
+                          <circle cx="18" cy="18" r="15.5" stroke="currentColor" strokeOpacity="0.55" strokeWidth="1.2" />
+                          <circle cx="18" cy="18" r="12.2" stroke="currentColor" strokeOpacity="0.25" strokeWidth="1" strokeDasharray="1.6 2.6" />
+                          <path d="M11.4 18.6l4.4 4.2 8.9-9.4" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+                        </svg>
+                        <span className="text-[12.5px] font-medium tracking-[0.01em]">In the closet</span>
                       </span>
                     ) : (
                       <button type="button" onClick={() => approve([p.item.id])} className="btn-line px-4 py-2">

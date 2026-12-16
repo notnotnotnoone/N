@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { motion } from 'motion/react'
-import { Check, MessageCircle } from 'lucide-react'
+import { MessageCircle } from 'lucide-react'
 import { useStore } from '../lib/store'
 import { FogVeil } from '../fog/FogVeil'
 import { useFogSwap } from '../fog/useFogSwap'
@@ -11,6 +11,7 @@ import { Contour } from './Contour'
 import { Garment } from './Garment'
 import { TryOnFigure } from './TryOnFigure'
 import { RatingSlider } from './RatingSlider'
+import { SunMark } from './SunMark'
 
 export type CardView = 'pieces' | 'on'
 
@@ -57,9 +58,9 @@ export function OutfitCard({ index, total, outfit, pieces, view, onView, onAsk, 
       <article
         aria-label={`Outfit ${index + 1}: ${outfit.title}`}
         className={cn(
-          'sheet flex h-full flex-col transition-[transform,box-shadow] duration-300 ease-[var(--ease-out-soft)]',
-          // Chosen: the sheet lifts a little further off the paper.
-          chosen && 'sheet-chosen -translate-y-1',
+          'sheet chosen-sheet flex h-full flex-col transition-[transform,box-shadow] duration-300 ease-[var(--ease-out-soft)]',
+          // Chosen: the sheet lifts a little further off the paper and catches the morning.
+          chosen && 'sheet-chosen is-chosen -translate-y-1',
         )}
       >
         <header className="flex items-start gap-3 px-5 pt-4">
@@ -147,7 +148,7 @@ export function OutfitCard({ index, total, outfit, pieces, view, onView, onAsk, 
               today && !chosen && '!border-hairline !text-ink-muted',
             )}
           >
-            {chosen && <Check className="size-4" strokeWidth={1.8} />}
+            {chosen && <SunMark className="size-4" />}
             {chosen ? 'Wearing this today' : 'Wear this today'}
           </button>
         </div>

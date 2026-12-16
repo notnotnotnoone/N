@@ -31,6 +31,7 @@ export function App() {
   const [today, setToday] = useState<Store['today']>(null)
   const [openId, setOpenId] = useState<string | null>(null)
   const [greeting, setGreeting] = useState(true)
+  const [rainy, setRainy] = useState(false)
 
   useEffect(() => {
     const onHash = () => {
@@ -59,6 +60,8 @@ export function App() {
     openItem: setOpenId,
     go,
     setGreeting,
+    rainy,
+    setRainy,
   }
 
   return (
@@ -67,6 +70,7 @@ export function App() {
         <Landscape
           painted={view === 'brief' && greeting}
           column={view === 'room' || view === 'profile' || (view === 'brief' && !greeting)}
+          rain={rainy}
         />
 
         <header className="mx-auto flex h-16 max-w-[1360px] items-center justify-between px-8">

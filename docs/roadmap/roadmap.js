@@ -651,6 +651,10 @@ window.ROADMAP_DATA = {
   "log": [
     {
       "date": "2026-12-15",
+      "text": "Added a delight pass on the creator's ask: the Daily Brief painting answers rainy context with a sky wash and clipped rain, directions show their real garment colour threads, forming cards carry real titles and palettes, chosen outfits get a sun mark and Quiet Room ticket, closet pieces whisper their vibe on hover, Narvis's actions leave receipts and ink stamps, personal writes land wet, colour disputes repaint the swatch and garment, waiting is narrated, and removals can be put back. Reduced-motion fog swaps are now instant, and DESIGN.md, STATE.md and MAP.md are updated."
+    },
+    {
+      "date": "2026-12-15",
       "text": "Refined the V0 look on the creator's ask (bolder, more delightful, better typeset): larger display and voice type, shared plate numbers 01-05 on the plan, serif garment and taste lines, temperature-taking rating bead, lifting chosen outfit sheet, sliding Front/Back pill, arrow nudges, wet-ink Taste Note lines, fog-condensing today's pieces, and a paper wash for the plan on short windows."
     },
     {

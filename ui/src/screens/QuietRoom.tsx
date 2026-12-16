@@ -6,6 +6,7 @@ import { FogVeil } from '../fog/FogVeil'
 import { Contour } from '../components/Contour'
 import { Garment } from '../components/Garment'
 import { TasteNotePanel } from '../components/TasteNotePanel'
+import { SunMark } from '../components/SunMark'
 import { CATEGORIES, type Category } from '../mock/closet'
 
 export function QuietRoom() {
@@ -30,15 +31,23 @@ export function QuietRoom() {
             Start Daily Brief <ArrowRight className="btn-arrow size-4" strokeWidth={1.5} />
           </button>
 
-          {todays && todays.length > 0 && (
-            // What you chose this morning condenses onto its own small sheet.
+          {today && todays && todays.length > 0 && (
+            // What you chose this morning condenses onto its own small ticket.
             <FogVeil veiled={false} appear className="mt-6 self-start">
-              <div className="sheet flex items-end gap-2.5 px-4 pt-2.5 pb-2.5">
-                {todays.map((item) => (
-                  <button key={item.id} type="button" onClick={() => openItem(item.id)} aria-label={item.label} className="transition-transform duration-200 hover:-translate-y-0.5">
-                    <Garment item={item} decorative className="h-[72px] w-16" />
-                  </button>
-                ))}
+              <div className="sheet flex items-end gap-4 px-4 pt-2.5 pb-2.5">
+                <div className="flex items-end gap-2.5">
+                  {todays.map((item) => (
+                    <button key={item.id} type="button" onClick={() => openItem(item.id)} aria-label={item.label} className="transition-transform duration-200 hover:-translate-y-0.5">
+                      <Garment item={item} decorative className="h-[72px] w-16" />
+                    </button>
+                  ))}
+                </div>
+                <div className="flex flex-col gap-1.5 pb-1.5">
+                  <span className="label flex items-center gap-1.5 leading-none">
+                    <SunMark className="size-3.5 text-ink-slate" /> Chosen today
+                  </span>
+                  <span className="voice text-[15.5px] leading-tight tracking-[-0.005em]">{today.title}</span>
+                </div>
               </div>
             </FogVeil>
           )}
@@ -90,6 +99,10 @@ export function QuietRoom() {
                 <span className="mt-1 flex items-center gap-1.5 text-[12px] text-ink-muted">
                   <span className="size-2.5 rounded-full border border-hairline-strong" style={{ background: item.color }} />
                   {item.colorName}
+                </span>
+                {/* The piece tells you one true thing about itself when you look closer. */}
+                <span className="voice mt-1.5 block min-h-[18px] translate-y-0.5 text-[13.5px] leading-tight tracking-[-0.003em] text-ink-muted italic opacity-0 transition-[opacity,transform] duration-300 ease-[var(--ease-out-soft)] group-hover:translate-y-0 group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:opacity-100">
+                  {item.spec.vibe}
                 </span>
               </button>
             </li>

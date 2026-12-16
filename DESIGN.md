@@ -173,7 +173,7 @@ Button text is Inter 500 at 13 to 14px. Headings balance their lines; nothing in
 
 A centred 1360px column with a 32px gutter under a 64px header (date and weather left, four text destinations right, nothing between them).
 
-- **Brief, plan:** one viewport. The greeting keeps the sky (660px max, at least 58vh with the header); directions auto-fit at 190px minimum on the pale water, each with its plate above its contour; voice bar and Build at the bottom. On windows shorter than 820px a patch of paper (`.plan-wash`) rises behind the plan so the directions stay on pale ground when the ridges ride up.
+- **Brief, plan:** one viewport. The greeting keeps the sky (660px max, at least 58vh with the header); directions auto-fit at 190px minimum on the pale water, each with its plate above its contour and a short colour-story thread of its real pieces beneath its line; voice bar and Build at the bottom. On windows shorter than 820px a patch of paper (`.plan-wash`) rises behind the plan so the directions stay on pale ground when the ridges ride up.
 - **Brief, outfits:** fixed height. A snapping row of whole cards, two, or three from 880px of container, beside a 340px chat dock.
 - **Quiet Room:** welcome beside a 340px Taste Note, then an auto-fill garment grid (196px minimum) on one sheet.
 - **Profile:** conversation (580px measure) beside a 420px card.
@@ -216,12 +216,21 @@ Quiet pills that give slightly when pressed (scale 0.97, 140ms).
 Plain 13.5px words. The current one is Night Ink with a two-line contour beneath that slides between items; the same mark serves closet filters and card tabs. The item drawer's Front/Back switch is the exception, a filled ink pill that slides between the two options.
 
 ### Sheets (garment cards)
-Outfit cards stack upper, bottoms and shoes, separated by contour strokes, with a 12px strip of each garment's true colour down the left edge. Notes are never clipped; the garment stack gives up the space. The outfit chosen to wear today lifts 4px, takes the Chosen sheet shadow and turns its plate to Night Ink while its button inks in.
+Outfit cards stack upper, bottoms and shoes, separated by contour strokes, with a 12px strip of each garment's true colour down the left edge. Notes are never clipped; the garment stack gives up the space. The outfit chosen to wear today lifts 4px, takes the Chosen sheet shadow, turns its plate to Night Ink, warms the top-right of the sheet with a peach wash, swaps its check for the small sun mark and inks its button in. On the Quiet Room, today's pieces condense onto a small ticket that carries the sun mark, "Chosen today" and the outfit's name.
 
-In the closet each garment rests on its own two-line contour, rises 8px and darkens that contour on hover. Garment names are set in Newsreader at 17px, the same voice as item names elsewhere; colour names stay Inter at 12px.
+A card still forming shows its real plate number, title and colour thread on a thin sheet of paper, with "Coming out of the fog" and three slowly breathing ink drops (`.forming-dot`). No generic spinner.
+
+In the closet each garment rests on its own two-line contour, rises 8px and darkens that contour on hover. Its one true `vibe` line sits in italic Newsreader beneath the colour name, invisible at rest and surfacing on hover or keyboard focus without moving the card. Garment names are set in Newsreader at 17px, the same voice as item names elsewhere; colour names stay Inter at 12px.
 
 ### Taste Note
 Lines are Newsreader at 16.5px, each over its contour. A new line — added here or by Narvis in the chat — lands under a peach wash that dries over about 1.9s (`.fresh-ink`).
+
+Deleting a taste line or a profile field is forgiven: an inline "Line removed / Removed. Put it back" status sits where it happened for seven seconds, with an Undo2 arrow, and restores the item at its old place. Deleting a direction on the plan leaves the same quiet "Direction removed. Put it back" line in the actions row.
+
+### Corrections, waiting and completion
+- **Item corrections:** When Narvis concedes a "This is wrong" argument, the changed spec row (True colour or Vibe) lands under the wet-ink wash, and arguing about a named shade repaints the swatch, the hex label and the garment itself through a small shade table so the outfit colour rails follow the correction. A quiet `F` keycap beside the Front/Back tabs teaches the flip shortcut.
+- **Budget arguments:** In Intake, cleaning narrates one serif-italic line per phase — "Cutting out backgrounds.", "Pairing fronts with backs.", "Writing the notes." — then each approved card receives a slightly tilted ink-ring stamp with a check, 380ms, staggered 70ms per card under "Approve all". Once the last piece is in, the header says how many pieces folded into the closet.
+- **Profile:** Each question shows its `01 / 03` count with three small contour ticks; the current tick is strongest. An answer lands in the Profile Card under the wet-ink wash (the build line, or the newest list item). When the last answer is in, an "Open the Daily Brief" ink button replaces the input so the conversation has an exit. A chosen reference photo gets a small "In place · click to change" tag.
 
 ### Inputs
 - **Voice bar:** bordered Alabaster, 14px input text, mic and send as 36px circles, a slate stipple that rises only while listening or thinking. Still at rest.
@@ -233,15 +242,17 @@ Lines are Newsreader at 16.5px, each over its contour. A new line — added here
 A 1px line grading slate to warm from -50 to +50, a centre tick, a 17px bead, the signed score in mono. The bead takes the temperature of the score as it moves: slate ink on the cool side, warm peach on the warm, Alabaster at zero.
 
 ### The voice (chat)
-Narvis has no avatar and no bubble: his words are serif on the page. Only the user's words get a bubble.
+Narvis has no avatar and no bubble: his words are serif on the page. Only the user's words get a bubble. When his reply changes something, a small `CornerDownRight` receipt line under his words says exactly what happened ("Swapped: navy chore jacket in #2", "Pulled #3 on you", "Added to your Taste Note"). The waiting fog carries a visually hidden "Narvis is thinking." line.
 
 ### Landscape and Horizon (signature)
 Where a screen sets text down its right side (Taste Note, Profile card, chat dock), one shared fade (`.column-fade`) takes the backdrop to paper beneath it. On short windows the Daily Brief plan gets the same treatment through `.plan-wash`, a soft paper patch that only appears under 820px of height.
 
 `Landscape` paints behind the app and fades out over 1.1s when the greeting ends. `Drawing` is the same scene as ink and wash: same geometry, clouds, birds, treeline, mist and water, lines firmer up close, edges dissolving into the paper. It sits behind the whole app at 46% opacity, in the same frame as the painting so nothing shifts between screens, and must keep detail parity with the painting.
 
+**The sky answers.** When today's context mentions rain (or walking, cold, a wash), `setRainy(true)` turns the painted morning: a cool slate wash settles over the sky and fine slate rain strokes fade in across 1.2s. Rain is clipped to the sky below the header and above the waterline, and masked to fade in past the greeting's 660px column, so it never crosses the header, the greeting, the directions or the voice bar. Replanning without wet context clears it. It lives inside `.paint`, so it drains with the colour when outfits arrive.
+
 ### Motion
-The one physics is fog: content dissolves into drifting grains and condenses back. Two mist banks cross the painting in 90s and 130s and hold while a field has focus. Small responses are deterministic and in the same hand: arrows nudge on hover, suggestion lines lean, the chosen sheet lifts, what you chose to wear condenses onto its sheet on the Quiet Room, the rating bead warms or cools, the Front/Back pill slides, and a fresh Taste Note line dries. Reduced motion stills all of it.
+The one physics is fog: content dissolves into drifting grains and condenses back. Two mist banks cross the painting in 90s and 130s and hold while a field has focus. Small responses are deterministic and in the same hand: arrows nudge on hover, suggestion lines lean, the chosen sheet lifts and takes its wash, approval stamps land with one 380ms tilt and a 70ms sibling stagger, forming cards breathe three dots, what you chose to wear condenses onto its ticket on the Quiet Room, the rating bead warms or cools, the Front/Back pill slides, and edits dry from wet ink. With reduced motion, fog swaps are instant (`useFogSwap` skips the hold, never leaving a blank gap), forming dots stop, rain appears with no fade, the mist stops, and the rest collapses to instant state changes while keeping all meaning.
 
 ## Do's and Don'ts
 
@@ -250,10 +261,13 @@ The one physics is fog: content dissolves into drifting grains and condenses bac
 - **Do** keep garments on Alabaster with their true colours beside them.
 - **Do** keep text in the painting on open sky or pale water.
 - **Do** hold body text at 4.5:1 or better and respect reduced motion.
+- **Do** let the room notice the user: weather in the sky, real colour threads on the plan, Narvis's edits landing visibly, and a way to put back anything removed.
+- **Do** make waiting informative — name the real title, colours or step instead of showing an anonymous spinner.
 
 ### Don't:
 - **Don't** make a dashboard of bordered cards.
-- **Don't** run linework behind words, except the faint backdrop.
+- **Don't** run linework behind words, except the faint backdrop; keep rain clipped to the sky.
 - **Don't** give Narvis an avatar or a chatbot icon.
 - **Don't** add movement while the user is typing or rating.
 - **Don't** set prose or status sentences in the numeric font.
+- **Don't** delay a deterministic action for ceremony, or leave a person with no next step after a completion.
