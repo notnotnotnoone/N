@@ -1,8 +1,11 @@
 import { useState } from 'react'
 import { Dialog } from 'radix-ui'
-import { X } from 'lucide-react'
+import { MessageCircle, X } from 'lucide-react'
 import type { Item } from '../lib/types'
+import { api } from '../lib/types'
+import { useStore } from '../lib/store'
 import { Contour } from './Contour'
+import { FixSheet } from './FixSheet'
 import { ItemPhoto } from './ItemPhoto'
 
 const ROWS: [keyof Item['spec'], string][] = [
@@ -21,17 +24,35 @@ export function ItemDetailSheet({ item, onClose }: { item: Item | undefined; onC
           aria-describedby={undefined}
           className="sheet-panel fixed top-0 right-0 bottom-0 z-50 grid w-[min(940px,100vw)] grid-cols-1 overflow-y-auto border-l border-hairline-strong bg-paper-ground outline-none md:grid-cols-[1.05fr_1fr]"
         >
-          {item && <Sheet key={item.id} item={item} />}
+          {item && <Sheet key={item.id} item={item} onClose={onClose} />}
         </Dialog.Content>
       </Dialog.Portal>
     </Dialog.Root>
   )
 }
 
-function Sheet({ item }: { item: Item }) {
+function Sheet({ item, onClose }: { item: Item; onClose: () => void }) {
+  const { refresh } = useStore()
   const views = ['cleaned', 'original'] as const
   const [view, setView] = useState<'cleaned' | 'original'>('cleaned')
+  const [fixOpen, setFixOpen] = useState(false)
+  const [confirmRemove, setConfirmRemove] = useState(false)
+  const [removing, setRemoving] = useState(false)
+  const [error, setError] = useState<string | null>(null)
   const hasOriginal = !!item.photos.raw
+
+  const remove = async () => {
+    setRemoving(true)
+    setError(null)
+    try {
+      await api(`/api/items/${item.id}/delete`, { method: 'POST' })
+      await refresh()
+      onClose()
+    } catch (err) {
+      setError((err as Error).message)
+      setRemoving(false)
+    }
+  }
 
   return (
     <>
@@ -76,6 +97,7 @@ function Sheet({ item }: { item: Item }) {
           <span className="size-4 rounded-full border border-hairline-strong" style={{ background: item.color }} />
           <span className="text-[13px]">{item.colorName}</span>
           <span className="num text-[11px] text-ink-muted">{item.color}</span>
+          <span className="text-[12px] text-ink-muted">· {item.category}</span>
         </div>
 
         <dl className="mt-6">
@@ -92,12 +114,70 @@ function Sheet({ item }: { item: Item }) {
         </dl>
 
         <div className="mt-6">
-          <button type="button" disabled className="btn-line opacity-50">
-            This is wrong
+          <button type="button" onClick={() => setFixOpen(true)} className="btn-line">
+            <MessageCircle className="size-3.5" strokeWidth={1.4} /> This is wrong
           </button>
-          <p className="mt-2 text-[12px] text-ink-muted">Correcting an item with Narvis arrives in Spike 2.</p>
+          <p className="mt-2 max-w-[300px] text-[12px] leading-relaxed text-ink-muted">
+            Tell Narvis what’s off. It looks at the real photos, pushes back if it disagrees, and fixes the notes.
+          </p>
+
+          <div className="mt-5 border-t border-hairline pt-4">
+            {confirmRemove ? (
+              <div className="rounded-[3px] border border-[#c98e7f]/60 bg-mist-peach/20 px-3.5 py-3">
+                <p className="text-[13px] leading-relaxed">
+                  Remove <span className="voice italic">{item.label}</span> from your Closet? Its photos and notes are
+                  deleted from the vault.
+                </p>
+                {error && (
+                  <p role="alert" className="mt-2 text-[12px] text-[#8c3f32]">
+                    {error}
+                  </p>
+                )}
+                <div className="mt-3 flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => void remove()}
+                    disabled={removing}
+                    className="btn-ink !px-4 !py-1.5 disabled:opacity-50"
+                  >
+                    {removing ? 'Removing…' : 'Remove piece'}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setConfirmRemove(false)
+                      setError(null)
+                    }}
+                    disabled={removing}
+                    className="btn-line !py-1.5"
+                  >
+                    Cancel
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <button
+                type="button"
+                onClick={() => setConfirmRemove(true)}
+                className="text-[12.5px] text-ink-muted underline decoration-hairline-strong underline-offset-4 transition-colors hover:text-[#9a4f33]"
+              >
+                Remove from Closet
+              </button>
+            )}
+          </div>
         </div>
       </div>
+
+      {fixOpen && (
+        <FixSheet
+          kind="items"
+          item={item}
+          onClose={() => {
+            setFixOpen(false)
+            void refresh()
+          }}
+        />
+      )}
     </>
   )
 }

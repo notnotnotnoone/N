@@ -103,41 +103,37 @@ Narvis scans the short labels across the whole closet, reads the vivid notes for
 
 ### 3. The Daily Brief
 
-**Mode 1: the plan.**
-- Narvis greets you (with personality) and gives his plan for the day.
-- You add any context: "raining, walking a lot, don't want to look like I'm trying too hard, black cargos are dirty."
-- Narvis proposes **5 auto-generated style directions** based on your closet, profile, Taste Note and today. They're generated fresh each time, not picked from a fixed list.
-- Add, delete, edit, or ask for more, from five to as many as you want. If they look right, click through. **No extra "skip" button**; clicking through without editing *is* the fast path.
+The Daily Brief is **one continuous, agentic conversation** — not a scripted two-mode form. All tools are available to Narvis all the time; the prompt encourages the rhythm below but never locks him into it.
 
-**Mode 2: the outfits.**
-- Outfits **stream in one at a time** instead of behind a loading spinner.
-- Each card first appears as a **top-to-bottom stack of your actual cleaned-up garments**, like a mannequin in bento form.
-- The **virtual try-on renders in the same card, one swipe away**, in the background. When it's ready it slides into view, and you can swipe between the try-on and the garment stack.
-- Each outfit comes with a short, non-flattering note on why it works.
+**Starting the day.**
+- Daily Brief opens on the painted Fuji-morning backdrop with one optional box: anything about today — weather, plans, what's in the wash. Leave it blank and press **Start Daily Brief**, or type a note and hit Enter; either way you land in the thread.
+- Context note: only what the person says about the day is true. Weather lookup is not built.
 
-**Try-on preserves reality.** Image models are trained on studio fashion shoots and tend to make everything look better than it is: cinching waists, smoothing drape, fixing lighting. Then you put on the real clothes and the mirror disagrees. So:
-- Try-on prompts tell the model to keep each garment's real cut, fit and imperfections.
-- **Narvis never judges an outfit by his own generated image.** That would be grading his own retouched homework. His judgment stays grounded in the real descriptions and photos.
-- Try-on works well here, unlike in e-commerce, because the user **already owns the clothes** and knows how they fit. Try-on answers "how do the colors and overall silhouette look on me," which current image models do well, not "will a medium fit my chest," which they don't.
+**Opening turn.**
+- When the conversation is empty, Narvis opens the day himself: streamed prose first, in his voice (warm, chatty, playful; honest and never sycophantic), so there is something to read immediately.
+- He reads the Closet with tools, then calls `generate_directions` to put **5 clickable style directions** on screen inside the thread: a short title and one concrete line each, genuinely different ways to use the clothes the person owns today.
+- Directions are clickable choices, not editable forms. Clicking one sends it as the person's reply; changes happen by talking ("give me five other directions").
+
+**Outfits.**
+- After a direction is picked, Narvis writes more prose, then calls `generate_outfit` once per outfit — usually two or three distinct, wearable combinations for that direction, though the agent decides (more if asked; one when the closet is thin).
+- Each outfit card streams into the thread as it is made, and stays inside the conversation. Cards are a **2D mannequin** built from the real garment photos in category slots: upper body (outerwear tucked behind the top), lower body, then a small shoes + extras strip. **No virtual try-on yet.**
+- Narvis explains in prose why each outfit works: silhouette, colour, fabric, proportion, what each piece is doing today. Every piece must be an approved Closet item; never invented.
+- The thread is the only chat surface: the old Freeform Cat sidebar is gone. Ask anything, request swaps (`swap_outfit_item`), ask for fresh directions, or riff at any time. `list_closet`, `get_item`, `get_brief` are always available.
+- "Wear this today" on a card toggles today's chosen outfit and shows it on the Quiet Room. The thread and outfit list reset fresh each calendar day (saved on disk per date); cross-day memory is Spike 2.
 
 ### 4. Feedback
-- **The −50 to +50 slider** on each outfit, anchored at 0. −47 means throw it in a volcano; +4 means you wore it and survived; +48 means who even are you. It's more expressive than thumbs up or down.
-- **The number measures feeling, not math.** +22 vs +27 isn't a real difference, and Narvis treats it that way. Standards also rise over time: a fit that felt like +35 on day 1 might feel like +5 on day 30.
-- **After rating, an instant, non-agentic popup asks "Got time to talk?"**
-  - **No:** the score is logged silently and the model is never called.
-  - **Yes:** Narvis takes over for a **3–5 message diagnostic conversation** (CONSTITUTION.md, Memory), then updates the Taste Note.
+- **The 1–100 slider** sits on every outfit card and is **visual only for now**: scores are not saved to disk and do not steer Narvis. It is the seed for the permanent-memory update, where scores will be remembered.
+- **The "Got time to talk?" popup, diagnostic interview, and Taste Note learning loop** are Spike 2.
 
-### 5. Freeform Cat
-- A chat panel docked next to the outfits so you never lose sight of the clothes while talking.
-- Point at any outfit and riff: "I like #2 but swap the jacket," "roast #4," "why does #3 work?"
-- Talk about anything in the closet or your taste.
-- **Chat can change the app** through tools: swap items, fix descriptions, trigger try-ons, update the Taste Note.
+### 5. Freeform Cat (merged into the thread)
+- The Daily Brief thread *is* the Freeform Cat: there is no second chat dock.
+- **Chat can change the app** through tools: present directions, build outfits, swap pieces — and, from the item sheet or an Intake card, **"This is wrong"** opens a focused side chat where Narvis re-examines the real photos, pushes back if he disagrees, and patches the piece's label, category, colour and notes directly through `update_item_fields`.
 
 ### 6. The screens (layout outline)
-1. **Dashboard ("The Quiet Room", bento):** a greeting beside the line drawing of the Fuji landscape, with **Start Daily Brief** (plus today's outfit if one exists); the Closet as one warm alabaster sheet, cleaned-up garments resting on contour lines; instant category filters; **+ Add pieces**; the inline-editable **Taste Note** panel.
-2. **Item detail:** split sheet with instant front/back flip, short label + 4-row vivid tailor's notes (*Fit*, *Fabric*, *True Color*, *Vibe/Condition*), and an inline **"This is wrong"** dispute strip with Narvis.
-3. **Intake / onboarding:** calm batch drop zone → Pixel Fog cleanup transition → paired front/back review cards on alabaster, with one-click **Approve All**.
-4. **Daily Brief:** a full-window Fuji-morning painting that settles into its own line drawing once outfits arrive, Narvis serif greeting, context input (Pixel Fog voice/prompt bar) and 5 inline-editable style directions (Mode 1) → streaming tall gallery-plate outfit cards with a left vertical garment color-story swatch rail, swipeable stack/try-on, hairline `−50 / +50` horizon slider, and instant inline *"Got time to talk?"* strip (Mode 2), with semi-traditional **Freeform Cat** docked alongside.
+1. **Dashboard ("The Quiet Room", bento):** a greeting beside the line drawing of the Fuji landscape, with **Start Daily Brief** (plus today's outfit if one exists); the Closet as one warm alabaster sheet, cleaned-up garments resting on contour lines; instant category filters; **+ Add pieces**; the read-only **Taste Note** panel (editing is Spike 2).
+2. **Item detail:** split sheet with instant cleaned/original photo flip, short label + 4-row vivid tailor's notes (*Fit*, *Fabric*, *True Color*, *Vibe/Condition*), **This is wrong** (opens the per-piece side chat), and **Remove from Closet** behind a clear confirm.
+3. **Intake:** calm drop zone → cleanup transition → review cards on alabaster, with one-click **Approve All**, per-card **This is wrong** side chat, and Discard. The description model can refuse: a non-garment photo (an icon, a screenshot, several pieces, an unclear shot) comes back as "That doesn't look like clothing" with a plain reason and no invented label or notes. Nothing joins the Closet until approved.
+4. **Daily Brief:** the painted Fuji-morning start screen (optional context box + Start Daily Brief) opening into a full-height thread on a quiet paper wash: Narvis's prose, inline clickable direction cards, inline streaming outfit cards (2D mannequin stack, 1–100 visual slider, "Wear this today"), a collapsed "quiet steps" disclosure per turn, and a sticky composer at the bottom.
 5. **Profile onboarding chat:** semi-traditional conversational setup with Narvis on the left, live inline-editable **Profile Card** (build, daily contexts, anti-goals) and full-body reference photo slot on the right.
 
 ---
@@ -157,20 +153,20 @@ The **complete frontend on 100% mock data**: dashboard, closet grid, item detail
 - **Done when:** the creator clicks through the whole mock experience and it feels like a product with taste.
 
 ### Spike 1: Narvis's brain, end to end
-Wire the smallest real loop into the V0 shell:
-- Brain Adapter with both drivers (local subscription proxy and OpenRouter API test mode).
+Wire the smallest real loop into the V0 shell. The current slice (locked 2026-12-16) is:
+- Brain Adapter with swappable drivers: OpenCode Go's OpenAI-compatible key (chat prose, tools, item fixer; Muse Spark 1.3 Contributor), OpenRouter (image cleanup + item vision description; also a full test-driver fallback), and the local subscription harness drivers (Claude Code, Antigravity, OpenCode) still stubbed for the next pass.
 - Narvis prompts loaded from `/prompts`.
-- Simple upload of a handful of photos (one photo per item is fine) → OpenRouter cleanup → three-level descriptions saved to the vault.
-- Daily Brief Mode 1 and Mode 2 with streaming **garment-stack** cards (no try-on yet).
-- Freeform Cat with tool access to the closet and outfits.
+- Single-photo Intake → OpenRouter cleanup → three-level description saved to the vault, with an honest non-garment refusal.
+- One-thread agentic Daily Brief: warm/chatty/playful prose, 5 clickable directions, streaming 2D-mannequin outfit cards, visual-only 1–100 slider, "Wear this today"; fresh thread per day.
+- "This is wrong" per-piece side chat and Remove from Closet on Intake cards and Closet items.
 
 **Done when:** the creator uploads real clothes, gets real outfits from Narvis they'd actually wear, and can talk them through.
 
 ### Spike 2: taste and memory
-- The −50/+50 slider with the "Got time to talk?" popup and diagnostic interview.
+- The 1–100 slider becomes persisted; the "Got time to talk?" popup and diagnostic interview.
 - Editable Taste Note, applied as silent gravity.
 - Conversational profile onboarding.
-- The "This is wrong" fix flow.
+- Deeper "This is wrong" pushback flows beyond item fields if needed.
 
 **Done when:** Narvis's outfits noticeably improve from feedback without ever bringing up irrelevant memories.
 
@@ -202,9 +198,9 @@ Wire the smallest real loop into the V0 shell:
 
 ## 6. Technical Decisions
 
-1. **The subscription comes first.** Narvis's thinking runs on the user's **existing consumer AI subscription** (ChatGPT, Claude, Gemini, or any other) through a local proxy/harness. The creator chose this on purpose: API markup is steep, and people already pay for subscriptions. Narvis needs stateful, multi-turn conversation, so stateless subagent CLI calls won't work.
-2. **The Brain Adapter is permanent.** One swappable interface with at least two drivers: the subscription proxy and an OpenRouter API driver for testing and development. Keep both forever. Nothing outside `brain/` knows which driver is running.
-3. **All paid API calls go through OpenRouter**: image cleanup and background removal, virtual try-on, and API brain mode. One key, one bill. (These cost pennies, which is acceptable.)
+1. **The subscription comes first.** Narvis's thinking runs on the user's **existing consumer AI subscription** rather than metered API markup. For the current agentic-brief pass (creator decision 2026-12-16), prose/tools/item fixes run on the creator's **OpenCode Go key** through its OpenAI-compatible endpoint (`https://opencode.ai/zen/go/v1`, model `muse-spark-1.3-contributor`, `x-opencode-session` header per conversation). The local subscription harness drivers (Claude Code, Antigravity, OpenCode ACP) are the next pass.
+2. **The Brain Adapter is permanent.** One swappable interface with drivers: OpenCode Go chat driver, OpenRouter driver, and the subscription harness stub (still coming). Keep the OpenRouter test path forever. Nothing outside `brain/` knows which driver is running.
+3. **Images go through OpenRouter; agent chat uses the subscription key.** Image cleanup, item vision description and (later) virtual try-on go through OpenRouter with one key. Agent chat/tools/fixer use the OpenCode Go key for now — an explicit creator exception (2026-12-16) to the earlier "all paid APIs through OpenRouter" rule. Note OpenCode Go's docs intend coding-agent traffic, and the Muse Spark **Contributor** tier may train on prompts; swap the model via `OPENCODE_MODEL` if the personal-data tradeoff changes.
 4. **Storage is plain local files.** JSON and Markdown plus normal folders of images you can open in Explorer. No database. A human should be able to read and edit the vault by hand.
 5. **Three separate layers:**
    - `brain/`: Brain Adapter, drivers, tool definitions, the `/prompts` loader. **No UI code.**

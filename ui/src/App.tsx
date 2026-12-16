@@ -38,7 +38,7 @@ export function App() {
   const [profile, setProfile] = useState<Profile>(EMPTY_PROFILE)
   const [tasteNote, setTasteNote] = useState('')
   const [openId, setOpenId] = useState<string | null>(null)
-  const [greeting, setGreeting] = useState(true)
+  const [briefLive, setBriefLive] = useState(false)
   const poll = useRef<number | null>(null)
 
   const applyState = useCallback((state: AppState) => {
@@ -117,20 +117,23 @@ export function App() {
     chat,
     profile,
     tasteNote,
+    briefLive,
+    setBriefLive,
     setBrief,
     setChat,
     refresh,
     openItem: setOpenId,
     go,
-    setGreeting,
   }
+
+  const live = briefLive || chat.length > 0
 
   return (
     <MotionConfig reducedMotion="user">
       <StoreContext.Provider value={store}>
         <Landscape
-          painted={view === 'brief' && greeting}
-          column={view === 'room' || view === 'profile' || (view === 'brief' && !greeting)}
+          painted={view === 'brief' && !live}
+          column={view === 'room' || view === 'profile' || (view === 'brief' && live)}
         />
 
         <header className="mx-auto flex h-16 max-w-[1360px] items-center justify-between px-8">

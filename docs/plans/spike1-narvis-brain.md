@@ -1,6 +1,6 @@
 # Spike 1: Narvis's Brain, End to End
 
-_Branch: `spike1-narvis-brain`. Status: planned 2026-12-15. Build starts after this plan and the prompt drafts are approved._
+_Branch: `spike1-narvis-brain`. Status: planned 2026-12-15. The Daily Brief shape and Freeform Cat sidebar here were superseded on 2026-12-16 by the agentic thread pass — see [`spike1-agentic-thread.md`](spike1-agentic-thread.md). Everything else (vault, prompts firewall, plain files, OpenRouter image work, no slop) still holds._
 
 ## 1. What Spike 1 is for
 

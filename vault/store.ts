@@ -26,7 +26,7 @@ export interface Item {
 }
 
 export interface Draft extends Item {
-  status: 'processing' | 'ready' | 'error'
+  status: 'processing' | 'ready' | 'error' | 'not_clothing'
   error?: string
   originalName?: string
 }
@@ -35,27 +35,37 @@ export interface Direction {
   id: string
   title: string
   line: string
+  /** True once the person clicked this direction to explore it. */
+  picked?: boolean
 }
 
 export interface Outfit {
   id: string
   title: string
   items: string[]
-  note: string
+}
+
+/** Ordered pieces of one assistant message: prose, then cards, then more prose. */
+export type AssistantPart =
+  | { type: 'text'; text: string }
+  | { type: 'directions'; directionIds: string[] }
+  | { type: 'outfit'; outfitId: string }
+
+export interface ChatMessage {
+  role: 'user' | 'assistant'
+  text: string
+  /** Assistant turns keep their ordered parts so cards stay inside the thread. */
+  parts?: AssistantPart[]
+  /** Tool names used during the turn, for the quiet "steps" disclosure. */
+  tools?: string[]
 }
 
 export interface Brief {
   date: string
   context: string
-  greeting: string
   directions: Direction[]
   outfits: Outfit[]
   chosenOutfitId?: string | null
-}
-
-export interface ChatMessage {
-  role: 'user' | 'assistant'
-  text: string
 }
 
 export interface Chat {
@@ -70,11 +80,22 @@ export interface Profile {
 }
 
 export interface ItemDescription {
+  /** Set when the photos do not show a single wearable garment. */
+  notGarment?: boolean
+  reason?: string
   label: string
   category: Category
   color: string
   colorName: string
   spec: Spec
+}
+
+export interface ItemPatch {
+  label?: string
+  category?: Category
+  color?: string
+  colorName?: string
+  spec?: Partial<Spec>
 }
 
 const HERE = path.dirname(fileURLToPath(import.meta.url))
@@ -240,6 +261,27 @@ export async function getItem(id: string): Promise<Item | null> {
   return readJson<Item>(path.join(dataDir(), 'items', assertId(id), 'item.json'))
 }
 
+/** Patch the catalogue fields of one approved item in place. */
+export async function updateItem(id: string, patch: ItemPatch): Promise<Item> {
+  const current = await getItem(id)
+  if (!current) throw new Error(`Item not found: ${id}`)
+  const next: Item = {
+    ...current,
+    ...patch,
+    id: current.id,
+    createdAt: current.createdAt,
+    photos: current.photos,
+    spec: { ...current.spec, ...(patch.spec ?? {}) },
+  }
+  await writeJson(path.join(dataDir(), 'items', assertId(id), 'item.json'), next)
+  return next
+}
+
+export async function deleteItem(id: string): Promise<void> {
+  const dir = path.join(dataDir(), 'items', assertId(id))
+  await fsp.rm(dir, { recursive: true, force: true })
+}
+
 export async function readProfile(): Promise<Profile> {
   return (await readJson<Profile>(path.join(dataDir(), 'profile.json'))) ?? { build: '', contexts: [], antiGoals: [] }
 }
@@ -257,22 +299,74 @@ function dateFile(dir: string, date: string): string {
   return path.join(dataDir(), dir, `${date}.json`)
 }
 
+interface LegacyBrief extends Partial<Brief> {
+  greeting?: string
+  outfits?: (Partial<Outfit> & { note?: string })[]
+}
+
+function normalizeBrief(raw: LegacyBrief): Brief {
+  const directions = Array.isArray(raw.directions)
+    ? raw.directions
+        .filter((d) => d && typeof d.id === 'string' && typeof d.title === 'string')
+        .map((d) => ({
+          id: d.id,
+          title: d.title,
+          line: typeof d.line === 'string' ? d.line : '',
+          ...(d.picked ? { picked: true } : {}),
+        }))
+    : []
+  const outfits = Array.isArray(raw.outfits)
+    ? raw.outfits
+        .filter((o) => o && typeof o.id === 'string')
+        .map((o) => ({
+          id: o.id as string,
+          title: typeof o.title === 'string' ? o.title : 'Outfit',
+          items: Array.isArray(o.items) ? o.items.filter((x): x is string => typeof x === 'string') : [],
+        }))
+    : []
+  return {
+    date: String(raw.date ?? today()),
+    context: typeof raw.context === 'string' ? raw.context : '',
+    directions,
+    outfits,
+    chosenOutfitId: raw.chosenOutfitId ?? null,
+  }
+}
+
 export async function readBrief(date = today()): Promise<Brief | null> {
-  return readJson<Brief>(dateFile('briefs', date))
+  const raw = await readJson<LegacyBrief>(dateFile('briefs', date))
+  return raw ? normalizeBrief(raw) : null
 }
 
 export async function writeBrief(brief: Brief): Promise<Brief> {
-  await writeJson(dateFile('briefs', brief.date), brief)
-  return brief
+  const clean = normalizeBrief(brief)
+  await writeJson(dateFile('briefs', brief.date), clean)
+  return clean
+}
+
+function normalizeChat(raw: Partial<Chat>, date: string): Chat {
+  const messages = Array.isArray(raw.messages)
+    ? raw.messages
+        .filter((m) => m && (m.role === 'user' || m.role === 'assistant'))
+        .map((m) => {
+          const base: ChatMessage = { role: m.role, text: typeof m.text === 'string' ? m.text : '' }
+          if (Array.isArray(m.parts)) base.parts = m.parts
+          if (Array.isArray(m.tools)) base.tools = m.tools.filter((t): t is string => typeof t === 'string')
+          return base
+        })
+    : []
+  return { date: typeof raw.date === 'string' ? raw.date : date, messages }
 }
 
 export async function readChat(date = today()): Promise<Chat> {
-  return (await readJson<Chat>(dateFile('chats', date))) ?? { date, messages: [] }
+  const raw = await readJson<Partial<Chat>>(dateFile('chats', date))
+  return raw ? normalizeChat(raw, date) : { date, messages: [] }
 }
 
 export async function writeChat(chat: Chat): Promise<Chat> {
-  await writeJson(dateFile('chats', chat.date), chat)
-  return chat
+  const clean = normalizeChat(chat, chat.date)
+  await writeJson(dateFile('chats', chat.date), clean)
+  return clean
 }
 
 export function imagePath(kind: 'items' | 'intake', id: string, file: string): string | null {

@@ -1,4 +1,4 @@
-import type { Brief, Direction, Item, Profile } from '../vault/store.ts'
+import type { Brief, Item, Profile } from '../vault/store.ts'
 
 export function closetLabelList(items: Item[]): string {
   if (!items.length) return '(The closet is empty.)'
@@ -26,21 +26,19 @@ export function profileBlock(profile: Profile, tasteNote: string): string {
 }
 
 export function briefBlock(brief: Brief | null): string {
-  if (!brief) return 'No Daily Brief has been built yet today.'
-  const directions = brief.directions
-    .map((d, i) => `${i + 1}. [${d.id}] ${d.title} — ${d.line}`)
-    .join('\n')
+  if (!brief) return 'No Daily Brief exists yet today.'
+  const directions = brief.directions.length
+    ? brief.directions
+        .map((d, i) => `${i + 1}. [${d.id}] ${d.title} — ${d.line}${d.picked ? ' (chosen)' : ''}`)
+        .join('\n')
+    : '(no directions on screen yet)'
   const outfits = brief.outfits.length
     ? brief.outfits
         .map(
           (o, i) =>
-            `${i + 1}. [${o.id}] ${o.title}\n   Items: ${o.items.join(', ')}\n   Note: ${o.note}`,
+            `${i + 1}. [${o.id}] ${o.title} — items: ${o.items.join(', ')}${brief.chosenOutfitId === o.id ? ' (wearing today)' : ''}`,
         )
         .join('\n')
-    : '(No outfits built yet.)'
-  return `Today: ${brief.date}\nThe person's typed context: ${brief.context || '(none)'}\nGreeting: ${brief.greeting}\nDirections:\n${directions || '(none)'}\n\nCurrent outfits:\n${outfits}`
-}
-
-export function directionsList(directions: Direction[]): string {
-  return directions.map((d) => `- ${d.title}: ${d.line}`).join('\n')
+    : '(no outfits on screen yet)'
+  return `Today: ${brief.date}\nThe person's note about today: ${brief.context || '(none)'}\nDirections on screen:\n${directions}\n\nOutfits on screen:\n${outfits}`
 }

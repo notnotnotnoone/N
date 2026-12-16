@@ -13,13 +13,14 @@ export interface Store {
   chat: ChatMessage[]
   profile: Profile
   tasteNote: string
+  /** True once today's Daily Brief has been entered in this session. */
+  briefLive: boolean
+  setBriefLive: (live: boolean) => void
   setBrief: Dispatch<SetStateAction<Brief | null>>
   setChat: Dispatch<SetStateAction<ChatMessage[]>>
   refresh: () => Promise<void>
   openItem: (id: string) => void
   go: (view: View) => void
-  /** True while the Daily Brief is greeting: the only time the landscape is painted. */
-  setGreeting: (greeting: boolean) => void
 }
 
 export const StoreContext = createContext<Store | null>(null)

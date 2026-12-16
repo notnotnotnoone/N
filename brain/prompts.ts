@@ -21,13 +21,12 @@ async function readPrompt(name: string): Promise<string> {
 }
 
 export async function loadPrompts(): Promise<PromptSet> {
-  const [narvis, directions, outfits, freeformCat, itemDescription, imageCleanup] = await Promise.all([
+  const [narvis, dailyBrief, itemFix, itemDescription, imageCleanup] = await Promise.all([
     readPrompt('narvis.md'),
-    readPrompt('daily-brief-directions.md'),
-    readPrompt('daily-brief-outfits.md'),
-    readPrompt('freeform-cat.md'),
+    readPrompt('daily-brief-thread.md'),
+    readPrompt('item-fix.md'),
     readPrompt('item-description.md'),
     readPrompt('image-cleanup.md'),
   ])
-  return { narvis, directions, outfits, freeformCat, itemDescription, imageCleanup }
+  return { narvis, dailyBrief, itemFix, itemDescription, imageCleanup }
 }

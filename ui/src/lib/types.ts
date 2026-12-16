@@ -19,8 +19,10 @@ export interface Item {
   photos: { raw: string; cleaned?: string }
 }
 
+export type DraftStatus = 'processing' | 'ready' | 'error' | 'not_clothing'
+
 export interface Draft extends Item {
-  status: 'processing' | 'ready' | 'error'
+  status: DraftStatus
   error?: string
   originalName?: string
 }
@@ -29,27 +31,33 @@ export interface Direction {
   id: string
   title: string
   line: string
+  picked?: boolean
 }
 
 export interface Outfit {
   id: string
   title: string
   items: string[]
-  note: string
+}
+
+export type AssistantPart =
+  | { type: 'text'; text: string }
+  | { type: 'directions'; directionIds: string[] }
+  | { type: 'outfit'; outfitId: string }
+
+export interface ChatMessage {
+  role: 'user' | 'assistant'
+  text: string
+  parts?: AssistantPart[]
+  tools?: string[]
 }
 
 export interface Brief {
   date: string
   context: string
-  greeting: string
   directions: Direction[]
   outfits: Outfit[]
   chosenOutfitId?: string | null
-}
-
-export interface ChatMessage {
-  role: 'user' | 'assistant'
-  text: string
 }
 
 export interface Chat {

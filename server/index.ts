@@ -6,9 +6,11 @@ import { fileURLToPath } from 'node:url'
 import {
   approveDraft,
   createDraft,
+  deleteItem,
   discardDraft,
   ensureVault,
   getDraft,
+  getItem,
   imagePath,
   listDrafts,
   listItems,
@@ -21,11 +23,12 @@ import {
   writeBrief,
   writeChat,
   type Brief,
-  type Direction,
+  type Chat,
+  type ChatMessage,
 } from '../vault/store.ts'
 import { loadPrompts } from '../brain/prompts.ts'
 import { makeOpenRouterBrain } from '../brain/openrouter.ts'
-import type { Brain } from '../brain/types.ts'
+import type { Brain, ToolContext } from '../brain/types.ts'
 
 const HERE = path.dirname(fileURLToPath(import.meta.url))
 const ROOT = path.resolve(HERE, '..')
@@ -65,13 +68,28 @@ const MIME: Record<string, string> = {
 
 let brain: Brain | null = null
 
+function driverName(): string {
+  return (process.env.BRAIN_DRIVER || 'openrouter').toLowerCase()
+}
+
+function activeModel(): string {
+  const driver = driverName()
+  if (driver === 'opencode') return process.env.OPENCODE_MODEL || 'muse-spark-1.3-contributor'
+  return process.env.OPENROUTER_TEXT_MODEL || 'google/gemini-2.5-flash-lite'
+}
+
 async function getBrain(): Promise<Brain> {
   if (brain) return brain
   const prompts = await loadPrompts()
-  const driver = (process.env.BRAIN_DRIVER || 'openrouter').toLowerCase()
+  const driver = driverName()
   if (driver === 'subscription') {
     const { makeSubscriptionBrain } = await import('../brain/subscription.ts')
     brain = await makeSubscriptionBrain(prompts)
+    return brain
+  }
+  if (driver === 'opencode') {
+    const { makeOpencodeBrain } = await import('../brain/opencode.ts')
+    brain = makeOpencodeBrain(prompts)
     return brain
   }
   brain = makeOpenRouterBrain(prompts)
@@ -143,10 +161,27 @@ async function processDraft(id: string): Promise<void> {
     const cleanedPath = path.join(path.dirname(rawFile), cleanedFile)
     await fsp.writeFile(cleanedPath, cleaned.buffer)
     const description = await b.describeItem({ raw, rawMime, cleaned: cleaned.buffer, cleanedMime: cleaned.mime })
+
+    if (description.notGarment) {
+      await fsp.rm(cleanedPath, { force: true })
+      await updateDraft(id, {
+        status: 'not_clothing',
+        error: description.reason || 'That does not look like a single piece of clothing.',
+        photos: { raw: draft.photos.raw, cleaned: undefined },
+      })
+      return
+    }
+
+    const current = await getDraft(id)
     await updateDraft(id, {
-      ...description,
-      photos: { ...draft.photos, cleaned: cleanedFile },
+      label: description.label,
+      category: description.category,
+      color: description.color,
+      colorName: description.colorName,
+      spec: description.spec,
+      photos: { ...(current?.photos ?? draft.photos), cleaned: cleanedFile },
       status: 'ready',
+      error: undefined,
     })
   } catch (err) {
     try {
@@ -155,6 +190,21 @@ async function processDraft(id: string): Promise<void> {
       // Draft may have been discarded while processing.
     }
   }
+}
+
+/** Keep a user/assistant-only transcript from the browser short and well-formed. */
+function sanitizeHistory(raw: unknown): ChatMessage[] {
+  if (!Array.isArray(raw)) return []
+  const out: ChatMessage[] = []
+  for (const entry of raw.slice(-24)) {
+    if (!entry || typeof entry !== 'object') continue
+    const m = entry as Record<string, unknown>
+    if (m.role !== 'user' && m.role !== 'assistant') continue
+    const text = typeof m.text === 'string' ? m.text.trim() : ''
+    if (!text) continue
+    out.push({ role: m.role, text })
+  }
+  return out
 }
 
 async function handleApi(req: http.IncomingMessage, res: http.ServerResponse, url: URL): Promise<boolean> {
@@ -166,9 +216,10 @@ async function handleApi(req: http.IncomingMessage, res: http.ServerResponse, ur
   if (method === 'GET' && parts[1] === 'health') {
     sendJson(res, 200, {
       ok: true,
-      driver: process.env.BRAIN_DRIVER || 'openrouter',
-      harness: process.env.HARNESS || null,
+      driver: driverName(),
+      model: activeModel(),
       openrouterKey: !!process.env.OPENROUTER_API_KEY,
+      opencodeKey: !!(process.env.OPENCODE_API_KEY || process.env.OPENCODE_GO_API_KEY),
     })
     return true
   }
@@ -213,6 +264,8 @@ async function handleApi(req: http.IncomingMessage, res: http.ServerResponse, ur
     return true
   }
 
+  // --- Intake ---
+
   if (method === 'POST' && parts[1] === 'intake' && parts.length === 2) {
     const name = url.searchParams.get('name') || 'photo.jpg'
     const mime = (req.headers['content-type'] || 'image/jpeg').toString()
@@ -234,6 +287,9 @@ async function handleApi(req: http.IncomingMessage, res: http.ServerResponse, ur
   }
 
   if (method === 'POST' && parts[1] === 'intake' && parts.length === 4 && parts[3] === 'approve') {
+    const draft = await getDraft(parts[2])
+    if (!draft) throw new Error('Draft not found.')
+    if (draft.status !== 'ready') throw new Error('Only a ready draft can be approved.')
     const item = await approveDraft(parts[2])
     sendJson(res, 200, { item })
     return true
@@ -245,135 +301,173 @@ async function handleApi(req: http.IncomingMessage, res: http.ServerResponse, ur
     return true
   }
 
-  if (method === 'POST' && parts[1] === 'brief' && parts[2] === 'directions') {
+  // --- Closet item removal ---
+
+  if (method === 'POST' && parts[1] === 'items' && parts.length === 4 && parts[3] === 'delete') {
+    const id = parts[2]
+    if (!(await getItem(id))) throw new Error('Item not found.')
+    await deleteItem(id)
+    const brief = await readBrief()
+    if (brief) {
+      let changed = false
+      const outfits = brief.outfits.flatMap((o) => {
+        if (!o.items.includes(id)) return [o]
+        changed = true
+        const items = o.items.filter((x) => x !== id)
+        return items.length ? [{ ...o, items }] : []
+      })
+      if (changed) {
+        await writeBrief({
+          ...brief,
+          outfits,
+          chosenOutfitId: outfits.some((o) => o.id === brief.chosenOutfitId) ? brief.chosenOutfitId : null,
+        })
+      }
+    }
+    sendJson(res, 200, { ok: true })
+    return true
+  }
+
+  // --- Conversation "This is wrong" fixer (per item, ephemeral transcript) ---
+
+  if (method === 'POST' && parts[1] === 'fix' && parts.length === 2) {
     const body = await readJsonBody(req)
-    const context = String(body.context ?? '')
+    const kind = body.kind === 'intake' ? 'intake' : body.kind === 'items' ? 'items' : null
+    if (!kind) throw new Error('Invalid item kind.')
+    const id = String(body.id ?? '')
+    const message = String(body.message ?? '').trim()
+    if (!message) throw new Error('Say what looks wrong first.')
+    const item = kind === 'items' ? await getItem(id) : await getDraft(id)
+    if (!item) throw new Error('Item not found.')
+    const history = sanitizeHistory(body.history)
+
+    const images: { mime: string; data: Buffer }[] = []
+    for (const file of [item.photos.raw, item.photos.cleaned].filter(Boolean) as string[]) {
+      const p = imagePath(kind, id, file)
+      if (!p) continue
+      images.push({ mime: extMime(path.extname(p).slice(1)), data: await fsp.readFile(p) })
+    }
+
+    const b = await getBrain()
+    sseStart(res)
+    try {
+      const result = await b.fixItem({
+        kind,
+        id,
+        item,
+        images,
+        history,
+        message,
+        onEvent: (event) => sseSend(res, event),
+      })
+      sseSend(res, { type: 'done', assistant: result.text, item: result.item })
+    } catch (err) {
+      sseSend(res, { type: 'error', error: (err as Error).message })
+    }
+    res.end()
+    return true
+  }
+
+  // --- Daily Brief thread ---
+
+  if (method === 'POST' && parts[1] === 'brief' && parts[2] === 'thread') {
+    const body = await readJsonBody(req)
+    const message = typeof body.message === 'string' ? body.message.trim() : ''
+    const directionId = typeof body.directionId === 'string' ? body.directionId : ''
+    const start = body.start === true
+
     const [items, profile, tasteNote] = await Promise.all([listItems(), readProfile(), readTasteNote()])
     if (!items.length) {
       sendJson(res, 400, { error: 'Your Closet is empty. Add a piece in Intake first.' })
       return true
     }
-    const b = await getBrain()
-    const result = await b.generateDirections({ context, profile, tasteNote, items })
-    const brief: Brief = {
-      date: today(),
-      context,
-      greeting: result.greeting,
-      directions: result.directions,
-      outfits: [],
-      chosenOutfitId: null,
-    }
-    await writeBrief(brief)
-    sendJson(res, 200, { brief })
-    return true
-  }
 
-  if (method === 'POST' && parts[1] === 'brief' && parts[2] === 'more') {
-    const body = await readJsonBody(req)
-    const context = String(body.context ?? '')
-    const existing = await readBrief()
-    const [items, profile, tasteNote] = await Promise.all([listItems(), readProfile(), readTasteNote()])
-    const b = await getBrain()
-    const result = await b.generateDirections({
-      context,
-      profile,
-      tasteNote,
-      items,
-      previous: existing?.directions ?? [],
-    })
-    const fresh = result.directions[0]
-    if (!fresh) throw new Error('Narvis had no new direction to add.')
-    const direction: Direction = { ...fresh, title: fresh.title, line: fresh.line }
-    sendJson(res, 200, { direction })
-    return true
-  }
-
-  if (method === 'PUT' && parts[1] === 'brief' && parts.length === 2) {
-    const body = await readJsonBody(req)
-    const brief = body.brief as Brief | undefined
-    if (!brief || !Array.isArray(brief.directions) || !Array.isArray(brief.outfits)) throw new Error('Invalid brief.')
-    brief.date = brief.date || today()
-    await writeBrief(brief)
-    sendJson(res, 200, { brief })
-    return true
-  }
-
-  if (method === 'POST' && parts[1] === 'brief' && parts[2] === 'outfits') {
-    const body = await readJsonBody(req)
-    const context = body.context === undefined ? null : String(body.context ?? '')
-    const existing = (await readBrief()) ?? {
+    const priorChat = await readChat()
+    let brief: Brief = (await readBrief()) ?? {
       date: today(),
       context: '',
-      greeting: 'Good morning.',
       directions: [],
-      outfits: [],
-    }
-    const [items, profile, tasteNote] = await Promise.all([listItems(), readProfile(), readTasteNote()])
-    if (!items.length) throw new Error('Your Closet is empty. Add a piece in Intake first.')
-    if (!existing.directions.length) throw new Error('There are no style directions to build from.')
-    const b = await getBrain()
-    let brief: Brief = {
-      ...existing,
-      date: today(),
-      context: context === null ? existing.context : context,
       outfits: [],
       chosenOutfitId: null,
     }
-    await writeBrief(brief)
-    sseStart(res)
-    for (const direction of brief.directions) {
-      try {
-        const outfit = await b.generateOutfit({ direction, context: brief.context, profile, tasteNote, items })
-        brief = { ...brief, outfits: [...brief.outfits, outfit] }
-        await writeBrief(brief)
-        sseSend(res, { type: 'outfit', outfit, brief })
-      } catch (err) {
-        sseSend(res, { type: 'outfit_error', direction, error: (err as Error).message })
-      }
-    }
-    sseSend(res, { type: 'done', brief })
-    res.end()
-    return true
-  }
+    const priorBrief = brief
 
-  if (method === 'POST' && parts[1] === 'chat' && parts.length === 2) {
-    const body = await readJsonBody(req)
-    const text = String(body.message ?? '').trim()
-    if (!text) throw new Error('Say something first.')
-    const [items, profile, tasteNote] = await Promise.all([listItems(), readProfile(), readTasteNote()])
-    const chat = await readChat()
-    chat.messages.push({ role: 'user', text })
-    const brief = await readBrief()
+    if (directionId) {
+      if (!brief.directions.some((d) => d.id === directionId)) {
+        sendJson(res, 400, { error: 'That direction is no longer on screen.' })
+        return true
+      }
+      brief = { ...brief, directions: brief.directions.map((d) => (d.id === directionId ? { ...d, picked: true } : d)) }
+    }
+
+    if (start && priorChat.messages.length === 0) {
+      brief = { ...brief, context: message }
+    }
+    if (!message && !start) {
+      sendJson(res, 400, { error: 'Say something first.' })
+      return true
+    }
+
+    const chat: Chat = { date: today(), messages: [...priorChat.messages] }
+    if (message) chat.messages.push({ role: 'user', text: message })
+
+    await writeBrief(brief)
+    await writeChat(chat)
+
     const b = await getBrain()
+    const ctx: ToolContext = {
+      items,
+      brief,
+      saveBrief: async (next) => {
+        brief = next
+        ctx.brief = next
+        await writeBrief(next)
+      },
+      onBrief: (next) => sseSend(res, { type: 'brief', brief: next }),
+    }
+
     sseStart(res)
     try {
-      let assistant = ''
-      assistant = await b.chat({
+      sseSend(res, { type: 'brief', brief: ctx.brief })
+      const result = await b.thread({
         messages: chat.messages,
-        brief,
+        brief: ctx.brief,
         items,
         profile,
         tasteNote,
-        tools: {
-          items,
-          brief,
-          saveBrief: async (next) => {
-            await writeBrief(next)
-          },
-          onBrief: () => {},
-        },
-        onEvent: (event) => {
-          sseSend(res, event)
-        },
+        tools: ctx,
+        onEvent: (event) => sseSend(res, event),
       })
-      chat.messages.push({ role: 'assistant', text: assistant })
+      const assistant: ChatMessage = {
+        role: 'assistant',
+        text: result.text,
+        parts: result.parts,
+        tools: result.tools,
+      }
+      chat.messages.push(assistant)
       await writeChat(chat)
-      sseSend(res, { type: 'done', assistant, chat })
+      await writeBrief(ctx.brief)
+      sseSend(res, { type: 'done', chat, brief: ctx.brief, assistant })
     } catch (err) {
-      chat.messages.pop()
+      await writeBrief(priorBrief).catch(() => {})
+      await writeChat(priorChat).catch(() => {})
       sseSend(res, { type: 'error', error: (err as Error).message })
     }
     res.end()
+    return true
+  }
+
+  if (method === 'POST' && parts[1] === 'brief' && parts[2] === 'choose' && parts.length === 3) {
+    const body = await readJsonBody(req)
+    const outfitId = String(body.outfitId ?? '')
+    const brief = await readBrief()
+    if (!brief) throw new Error('No Daily Brief today.')
+    if (!brief.outfits.some((o) => o.id === outfitId)) throw new Error('Outfit not found.')
+    const saved = await writeBrief({
+      ...brief,
+      chosenOutfitId: brief.chosenOutfitId === outfitId ? null : outfitId,
+    })
+    sendJson(res, 200, { brief: saved })
     return true
   }
 
@@ -417,7 +511,7 @@ const server = http.createServer(async (req, res) => {
       res.end()
     } else {
       const message = (err as Error).message || 'Something went wrong.'
-      const status = /not found/i.test(message) ? 404 : /missing|invalid|empty|first|no style|too large/i.test(message) ? 400 : 500
+      const status = /not found/i.test(message) ? 404 : /missing|invalid|empty|first|no style|too large|only a ready|cannot be|must be|say what|say something|no fields/i.test(message) ? 400 : 500
       sendJson(res, status, { error: message })
     }
   }
@@ -425,5 +519,5 @@ const server = http.createServer(async (req, res) => {
 
 ensureVault()
 server.listen(PORT, HOST, () => {
-  console.log(`N local server on http://${HOST}:${PORT} (driver: ${process.env.BRAIN_DRIVER || 'openrouter'})`)
+  console.log(`N local server on http://${HOST}:${PORT} (driver: ${driverName()}, model: ${activeModel()})`)
 })

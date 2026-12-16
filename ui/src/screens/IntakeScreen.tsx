@@ -3,6 +3,7 @@ import { Check, RefreshCw } from 'lucide-react'
 import { useStore } from '../lib/store'
 import { api, type Draft } from '../lib/types'
 import { Contour } from '../components/Contour'
+import { FixSheet } from '../components/FixSheet'
 import { ItemPhoto } from '../components/ItemPhoto'
 import { PhotoDropzone } from '../components/PhotoDropzone'
 
@@ -10,6 +11,7 @@ export function IntakeScreen() {
   const { drafts, refresh, go } = useStore()
   const [busy, setBusy] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
+  const [fixId, setFixId] = useState<string | null>(null)
 
   const upload = async (file: File) => {
     const res = await fetch(`/api/intake?name=${encodeURIComponent(file.name)}`, {
@@ -53,6 +55,7 @@ export function IntakeScreen() {
 
   const ready = drafts.filter((d) => d.status === 'ready')
   const processing = drafts.filter((d) => d.status === 'processing')
+  const fixing = drafts.find((d) => d.id === fixId) ?? null
 
   return (
     <div className="mx-auto max-w-[1360px] px-8 pb-16">
@@ -61,10 +64,10 @@ export function IntakeScreen() {
           <h1 className="voice text-[36px] leading-tight">
             {drafts.length === 0 ? 'Toss it on the bed. Snap. Next.' : 'Check my work.'}
           </h1>
-          <p className="mt-1.5 max-w-[620px] text-[13px] leading-relaxed text-ink-muted">
+          <p className="mt-1.5 max-w-[640px] text-[13px] leading-relaxed text-ink-muted">
             {drafts.length === 0
               ? 'One piece per photo. I’ll remove the background, write the notes, and show you the result. Nothing joins your Closet until you approve it.'
-              : 'Rename anything that’s wrong, then approve. Cleaning and note-writing happen in the background.'}
+              : 'If I misread a piece, hit “This is wrong” and tell me — I’ll look again and fix the notes. Nothing joins your Closet until you approve it.'}
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -75,7 +78,8 @@ export function IntakeScreen() {
           )}
           {ready.length > 0 && (
             <button type="button" onClick={() => void approveAll()} disabled={!!busy} className="btn-ink">
-              <Check className="size-4" strokeWidth={1.6} /> Approve all <span className="num text-[11px] opacity-70">{ready.length}</span>
+              <Check className="size-4" strokeWidth={1.6} /> Approve all{' '}
+              <span className="num text-[11px] opacity-70">{ready.length}</span>
             </button>
           )}
           {drafts.length === 0 && (
@@ -87,7 +91,10 @@ export function IntakeScreen() {
       </div>
 
       {error && (
-        <p role="alert" className="mt-4 rounded-[3px] border border-[#c98e7f] bg-mist-peach/30 px-3 py-2 text-[12.5px] text-[#8c3f32]">
+        <p
+          role="alert"
+          className="mt-4 rounded-[3px] border border-[#c98e7f] bg-mist-peach/30 px-3 py-2 text-[12.5px] text-[#8c3f32]"
+        >
           {error}
         </p>
       )}
@@ -101,11 +108,27 @@ export function IntakeScreen() {
         <section className="mt-8">
           <ul className="sheet grid grid-cols-1 px-2 py-3 sm:grid-cols-2 lg:grid-cols-4">
             {drafts.map((d, i) => (
-              <DraftCard key={d.id} draft={d} index={i} busy={busy} onAct={act} />
+              <DraftCard
+                key={d.id}
+                draft={d}
+                index={i}
+                busy={busy}
+                onAct={act}
+                onFix={() => setFixId(d.id)}
+              />
             ))}
           </ul>
         </section>
       )}
+
+      <FixSheet
+        kind="intake"
+        item={fixing}
+        onClose={() => {
+          setFixId(null)
+          void refresh()
+        }}
+      />
     </div>
   )
 }
@@ -115,42 +138,65 @@ function DraftCard({
   index,
   busy,
   onAct,
+  onFix,
 }: {
   draft: Draft
   index: number
   busy: string | null
   onAct: (id: string, action: 'approve' | 'discard' | 'retry') => void
+  onFix: () => void
 }) {
   const isProcessing = draft.status === 'processing'
   const isError = draft.status === 'error'
+  const isNotClothing = draft.status === 'not_clothing'
   const working = busy?.endsWith(`:${draft.id}`)
+
   return (
     <li className="flex flex-col px-3 pt-4 pb-3">
       <div className="flex items-center justify-between text-[11px] text-ink-muted">
-        <span>{draft.category}</span>
-        <span>{isProcessing ? 'in the fog' : isError ? 'needs another try' : 'ready'}</span>
+        <span>{isNotClothing ? 'Intake' : draft.category}</span>
+        <span>
+          {isProcessing
+            ? 'in the fog'
+            : isError
+              ? 'needs another try'
+              : isNotClothing
+                ? 'not clothing'
+                : 'ready'}
+        </span>
       </div>
 
       <div className="relative mt-1 grid h-52 place-items-center overflow-hidden rounded-[3px] bg-paper-garment/60 p-2">
         <ItemPhoto
           item={draft}
           kind="intake"
-          className={isProcessing ? 'opacity-45 saturate-50 blur-[1px] transition-all duration-700' : ''}
+          file={isNotClothing ? draft.photos.raw : undefined}
+          className={
+            isProcessing
+              ? 'opacity-45 saturate-50 blur-[1px] transition-all duration-700'
+              : isNotClothing
+                ? 'opacity-60 saturate-50'
+                : ''
+          }
         />
         {isProcessing && (
-          <span className="voice absolute inset-x-0 bottom-3 text-center text-[13px] italic text-ink-muted">
+          <span className="voice absolute inset-x-0 bottom-3 text-center text-[13px] text-ink-muted italic">
             Cleaning the photo and writing notes…
           </span>
         )}
       </div>
 
       <Contour lines={2} seed={index} className="mt-2" />
-      <h2 className="voice mt-2 text-[19px] leading-tight">{draft.label}</h2>
+      <h2 className="voice mt-2 text-[19px] leading-tight">
+        {isNotClothing ? 'That doesn’t look like clothing.' : draft.label}
+      </h2>
       <p className="mt-1 text-[12px] leading-relaxed text-ink-muted">
-        {isError ? (
-          <span className="text-[#8c3f32]">{draft.error || 'Something went wrong while cleaning this photo.'}</span>
-        ) : isProcessing ? (
+        {isProcessing ? (
           'The original photo is safe. Notes will appear when I’m done.'
+        ) : isNotClothing ? (
+          draft.error || 'That doesn’t look like a single piece of clothing. Try a photo of one garment on its own.'
+        ) : isError ? (
+          <span className="text-[#8c3f32]">{draft.error || 'Something went wrong while cleaning this photo.'}</span>
         ) : (
           <>
             {draft.spec.fit}. {draft.spec.fabric}.
@@ -158,20 +204,27 @@ function DraftCard({
         )}
       </p>
 
-      <div className="mt-1.5 flex items-center gap-1.5 text-[11.5px] text-ink-muted">
-        <span className="size-2 rounded-full border border-hairline" style={{ background: draft.color }} />
-        {draft.colorName}
-      </div>
+      {!isProcessing && !isError && !isNotClothing && (
+        <div className="mt-1.5 flex items-center gap-1.5 text-[11.5px] text-ink-muted">
+          <span className="size-2 rounded-full border border-hairline" style={{ background: draft.color }} />
+          {draft.colorName}
+        </div>
+      )}
 
       <div className="mt-auto flex min-h-[38px] flex-wrap items-center gap-2 pt-3">
         {isProcessing ? (
           <span className="text-[12px] text-ink-muted">Wait a moment</span>
-        ) : isError ? (
+        ) : isError || isNotClothing ? (
           <>
             <button type="button" disabled={working} onClick={() => onAct(draft.id, 'retry')} className="btn-line">
               Try again
             </button>
-            <button type="button" disabled={working} onClick={() => onAct(draft.id, 'discard')} className="text-[12px] text-ink-muted hover:text-ink-primary">
+            <button
+              type="button"
+              disabled={working}
+              onClick={() => onAct(draft.id, 'discard')}
+              className="text-[12px] text-ink-muted hover:text-ink-primary"
+            >
               Discard
             </button>
           </>
@@ -180,7 +233,15 @@ function DraftCard({
             <button type="button" disabled={working} onClick={() => onAct(draft.id, 'approve')} className="btn-line">
               Approve
             </button>
-            <button type="button" disabled={working} onClick={() => onAct(draft.id, 'discard')} className="text-[12px] text-ink-muted hover:text-ink-primary">
+            <button type="button" disabled={working} onClick={onFix} className="btn-line !px-3">
+              This is wrong
+            </button>
+            <button
+              type="button"
+              disabled={working}
+              onClick={() => onAct(draft.id, 'discard')}
+              className="text-[12px] text-ink-muted hover:text-ink-primary"
+            >
               Discard
             </button>
           </>

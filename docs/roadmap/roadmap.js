@@ -715,6 +715,10 @@ window.ROADMAP_DATA = {
   "log": [
     {
       "date": "2026-12-15",
+      "text": "Rebuilt the Spike 1 slice as an agentic Daily Brief thread on OpenCode Go (Muse Spark): mountain start screen, streamed prose, inline clickable directions, streaming 2D-mannequin outfit cards with visual 1-100 slider, warm/chatty voice. Added conversational 'This is wrong' fixer, non-garment intake refusal, and Remove from Closet; updated prompts, specs, map and notices."
+    },
+    {
+      "date": "2026-12-15",
       "text": "Implemented Spike 1 OpenRouter vertical slice: approved prompts in /prompts, vault, brain adapter/tools, local server, real intake/daily brief/chat UI, 21st-inspired N-themed dropzone. Subscription driver next."
     },
     {

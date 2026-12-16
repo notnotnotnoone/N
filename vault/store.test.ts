@@ -17,6 +17,9 @@ import {
   readProfile,
   readTasteNote,
   updateDraft,
+  updateItem,
+  deleteItem,
+  getItem,
   writeBrief,
   writeChat,
 } from './store.ts'
@@ -81,14 +84,60 @@ test('discard removes a draft and brief/chat round-trip', async () => {
     assert.equal((await listDrafts()).length, 0)
 
     const date = new Date().toLocaleDateString('en-CA')
-    const brief = { date, context: 'rain', greeting: 'Morning.', directions: [], outfits: [] }
+    const brief = {
+      date,
+      context: 'rain',
+      directions: [{ id: 'd1', title: 'Quiet', line: 'Simple.', picked: true }],
+      outfits: [{ id: 'o1', title: 'Quiet fit', items: ['a'] }],
+      chosenOutfitId: 'o1',
+    }
     await writeBrief(brief)
     assert.deepEqual(await readBrief(), brief)
 
-    const chat = { date, messages: [{ role: 'user' as const, text: 'hello' }] }
+    const chat = {
+      date,
+      messages: [
+        { role: 'user' as const, text: 'hello' },
+        {
+          role: 'assistant' as const,
+          text: 'Hi there.',
+          parts: [
+            { type: 'text' as const, text: 'Hi there.' },
+            { type: 'outfit' as const, outfitId: 'o1' },
+          ],
+          tools: ['generate_outfit'],
+        },
+      ],
+    }
     await writeChat(chat)
     assert.deepEqual(await readChat(), chat)
     assert.ok(fs.existsSync(path.join(dir, 'profile.json')))
+  } finally {
+    await fsp.rm(dir, { recursive: true, force: true })
+  }
+})
+
+test('updateItem patches fields and deleteItem removes the folder', async () => {
+  const dir = await tempVault()
+  try {
+    const draft = await createDraft({ buffer: Buffer.from('fake-jpeg'), originalName: 'tee.jpg', mime: 'image/jpeg' })
+    await updateDraft(draft.id, {
+      label: 'Tee',
+      category: 'Tops',
+      color: '#111111',
+      colorName: 'black',
+      spec: { fit: 'Boxy', fabric: 'Cotton', color: 'Black', vibe: 'Plain' },
+      status: 'ready',
+    })
+    const item = await approveDraft(draft.id)
+    const updated = await updateItem(item.id, { colorName: 'Off black', color: '#1b1b1d', spec: { color: 'Soft off black' } })
+    assert.equal(updated.colorName, 'Off black')
+    assert.equal(updated.spec.color, 'Soft off black')
+    assert.equal(updated.spec.fit, 'Boxy')
+    assert.equal((await getItem(item.id))?.color, '#1b1b1d')
+    await deleteItem(item.id)
+    assert.equal(await getItem(item.id), null)
+    assert.equal((await listItems()).length, 0)
   } finally {
     await fsp.rm(dir, { recursive: true, force: true })
   }
