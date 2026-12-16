@@ -235,6 +235,11 @@ export async function runAgent(opts: RunAgentOptions): Promise<{ text: string; p
     }
   }
 
+  return { ...finalizeParts(parts), tools: toolsUsed }
+}
+
+/** Trim prose parts, drop empties and fold adjacent text blocks into paragraphs. */
+export function finalizeParts(parts: AssistantPart[]): { text: string; parts: AssistantPart[] } {
   const cleaned: AssistantPart[] = []
   for (const part of parts) {
     if (part.type !== 'text') {
@@ -251,7 +256,7 @@ export async function runAgent(opts: RunAgentOptions): Promise<{ text: string; p
     .filter((p): p is { type: 'text'; text: string } => p.type === 'text')
     .map((p) => p.text)
     .join('\n\n')
-  return { text, parts: cleaned, tools: toolsUsed }
+  return { text, parts: cleaned }
 }
 
 /** Shared thread/fixer methods for any OpenAI-compatible chat-completions provider. */

@@ -12,7 +12,7 @@ interface Props {
   items: Item[]
   onPickDirection: (direction: Direction) => void
   onChooseOutfit: (outfitId: string) => void
-  disabled?: boolean
+  queuedDirectionId?: string | null
   streaming?: boolean
   liveSteps?: LiveStep[]
 }
@@ -29,7 +29,7 @@ export function ThreadMessage({
   items,
   onPickDirection,
   onChooseOutfit,
-  disabled,
+  queuedDirectionId,
   streaming,
   liveSteps,
 }: Props) {
@@ -97,7 +97,7 @@ export function ThreadMessage({
             key={`dirs-${i}`}
             directions={dirs}
             onPick={onPickDirection}
-            disabled={disabled || streaming}
+            queuedDirectionId={queuedDirectionId}
           />,
         )
       }

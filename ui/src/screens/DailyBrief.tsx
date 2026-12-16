@@ -35,6 +35,9 @@ export function DailyBrief() {
   const [streamParts, setStreamParts] = useState<AssistantPart[]>([])
   const [liveSteps, setLiveSteps] = useState<LiveStep[]>([])
   const [error, setError] = useState<string | null>(null)
+  const [queuedPick, setQueuedPick] = useState<Direction | null>(null)
+  const queuedPickRef = useRef<Direction | null>(null)
+  const sendingRef = useRef(false)
   const scrollRef = useRef<HTMLDivElement>(null)
   const stickRef = useRef(true)
 
@@ -61,7 +64,8 @@ export function DailyBrief() {
     payload: { message?: string; directionId?: string; start?: boolean },
     optimisticUser?: string,
   ) => {
-    if (sending) return
+    if (sendingRef.current) return
+    sendingRef.current = true
     const wasEmpty = chat.length === 0
     const isStart = !!payload.start && wasEmpty
     setStartError(null)
@@ -113,6 +117,8 @@ export function DailyBrief() {
         } else if (event.type === 'error') {
           failed = true
           const message = event.error || 'Narvis could not answer.'
+          queuedPickRef.current = null
+          setQueuedPick(null)
           setStartError(message)
           setError(message)
         }
@@ -120,9 +126,12 @@ export function DailyBrief() {
     } catch (err) {
       failed = true
       const message = (err as Error).message || 'Narvis could not answer.'
+      queuedPickRef.current = null
+      setQueuedPick(null)
       setStartError(message)
       setError(message)
     } finally {
+      sendingRef.current = false
       setSending(false)
       setStreamParts([])
       setLiveSteps([])
@@ -130,6 +139,12 @@ export function DailyBrief() {
         await refresh()
         if (isStart) setBriefLive(false)
       }
+    }
+    const queued = queuedPickRef.current
+    if (queued) {
+      queuedPickRef.current = null
+      setQueuedPick(null)
+      launchPick(queued)
     }
   }
 
@@ -146,10 +161,28 @@ export function DailyBrief() {
     void runTurn({ message: clean }, clean)
   }
 
-  const pickDirection = (direction: Direction) => {
-    if (sending) return
+  const launchPick = (direction: Direction) => {
+    setBrief((prev) =>
+      prev
+        ? {
+            ...prev,
+            directions: prev.directions.map((d) => (d.id === direction.id ? { ...d, picked: true } : d)),
+          }
+        : prev,
+    )
     const message = `Let’s do “${direction.title}” — ${direction.line}`
     void runTurn({ message, directionId: direction.id }, message)
+  }
+
+  const pickDirection = (direction: Direction) => {
+    // A card clicked while Narvis is still finishing the previous turn is
+    // queued and runs as soon as that turn lands, so an early click is never lost.
+    if (sendingRef.current) {
+      queuedPickRef.current = direction
+      setQueuedPick(direction)
+      return
+    }
+    launchPick(direction)
   }
 
   const chooseOutfit = async (outfitId: string) => {
@@ -276,7 +309,7 @@ export function DailyBrief() {
                   items={items}
                   onPickDirection={pickDirection}
                   onChooseOutfit={chooseOutfit}
-                  disabled={sending}
+                  queuedDirectionId={queuedPick?.id}
                 />
               </li>
             ))}
@@ -288,7 +321,7 @@ export function DailyBrief() {
                   items={items}
                   onPickDirection={pickDirection}
                   onChooseOutfit={chooseOutfit}
-                  disabled
+                  queuedDirectionId={queuedPick?.id}
                   streaming
                   liveSteps={liveSteps}
                 />

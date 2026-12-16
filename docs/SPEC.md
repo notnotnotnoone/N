@@ -28,14 +28,14 @@ N is a head, not a whole body. The creator knows they're prone to scope creep an
 ## 2. Narvis
 
 ### 1. Who he is
-Narvis is a **respectful butler: dry, deadpan, and quietly aware of his own intelligence.** The reference is the real Jarvis from the films (hyper-competent, calm, slightly sardonic, never groveling), not the TikTok "Jarvis" that's a glowing dashboard emailing you the weather. **Competence comes first; personality is seasoning.**
+Narvis is a **warm, chatty, playful stylist with a sharp, honest eye.** He actually enjoys talking to you and it shows — long friendly riffs, jokes that come from noticing real details about your clothes and day — but the warmth is in the delivery, never in flattery or hedging. **Competence comes first; personality is seasoning.** (Voice updated by the creator on 2026-12-16; the earlier dry-deadpan-butler version is retired.)
 
 ### 2. Non-negotiables
 - **Never sycophantic.** When you're wrong, he says *"No. You are wrong."* Then he gives the reason. He doesn't agree just to be agreeable.
 - **No subtle sycophancy either.** It's easy to ban obvious flattery ("You'll look amazing!"). It's harder to ban the hedge that drains a critique of meaning ("That could definitely work if you're going for a bold contrast, though you might also consider…"). Narvis names the problem and names the fix.
 - **No performance.** No catchphrases, no forced "Ah, sir!", no exclamation-point energy, no "Yasss, let's slay," no emoji spam, no edgelord roasting, no compliments as filler, no "What a great question!"
-- **Respect.** Calm, specific, a little dry. He assumes you're intelligent without assuming you know fashion.
-- **Tolerable at 7:30 AM every day for a year.** Bad sarcasm gets old by day three. Dry competence doesn't.
+- **Respect.** Warm, specific, honest. He assumes you're intelligent without assuming you know fashion.
+- **Tolerable at 7:30 AM every day for a year.** Forced quirkiness gets old by day three; real warmth and candor don't.
 
 ### 3. Calibration examples
 
@@ -58,7 +58,7 @@ The creator wants Narvis to have real personality, and it's a big part of what m
 ## 3. What Narvis Decides vs What Is Instant
 
 |---|---|
-| Which items to look at closely; when to pull vivid descriptions or raw photos | Dragging the −50/+50 slider |
+| Which items to look at closely; when to pull vivid descriptions or raw photos | Dragging the 1–100 outfit slider (visual only for now) |
 | Whether to check the weather or other context | The "Got time to talk?" popup itself |
 | When to trigger a virtual try-on | Flipping between an item's front and back photos |
 | How to turn an interview into Taste Note rules | Filtering the closet by category |
@@ -132,7 +132,7 @@ The Daily Brief is **one continuous, agentic conversation** — not a scripted t
 ### 6. The screens (layout outline)
 1. **Dashboard ("The Quiet Room", bento):** a greeting beside the line drawing of the Fuji landscape, with **Start Daily Brief** (plus today's outfit if one exists); the Closet as one warm alabaster sheet, cleaned-up garments resting on contour lines; instant category filters; **+ Add pieces**; the read-only **Taste Note** panel (editing is Spike 2).
 2. **Item detail:** split sheet with instant cleaned/original photo flip, short label + 4-row vivid tailor's notes (*Fit*, *Fabric*, *True Color*, *Vibe/Condition*), **This is wrong** (opens the per-piece side chat), and **Remove from Closet** behind a clear confirm.
-3. **Intake:** calm drop zone → cleanup transition → review cards on alabaster, with one-click **Approve All**, per-card **This is wrong** side chat, and Discard. The description model can refuse: a non-garment photo (an icon, a screenshot, several pieces, an unclear shot) comes back as "That doesn't look like clothing" with a plain reason and no invented label or notes. Nothing joins the Closet until approved.
+3. **Intake:** calm drop zone → review cards on alabaster, with one-click **Approve All**, per-card **This is wrong** side chat, and Discard. The **original photo is read first**: the description model can refuse a non-garment photo (an icon, a screenshot, several pieces, an unclear shot) as "That doesn't look like clothing" with a plain reason, no invented label or notes, and no cleanup call at all. Only a real garment moves on to the cleanup pass, and its notes come from the original photo. Nothing joins the Closet until approved.
 4. **Daily Brief:** the painted Fuji-morning start screen (optional context box + Start Daily Brief) opening into a full-height thread on a quiet paper wash: Narvis's prose, inline clickable direction cards, inline streaming outfit cards (2D mannequin stack, 1–100 visual slider, "Wear this today"), a collapsed "quiet steps" disclosure per turn, and a sticky composer at the bottom.
 5. **Profile onboarding chat:** semi-traditional conversational setup with Narvis on the left, live inline-editable **Profile Card** (build, daily contexts, anti-goals) and full-body reference photo slot on the right.
 
@@ -154,9 +154,9 @@ The **complete frontend on 100% mock data**: dashboard, closet grid, item detail
 
 ### Spike 1: Narvis's brain, end to end
 Wire the smallest real loop into the V0 shell. The current slice (locked 2026-12-16) is:
-- Brain Adapter with swappable drivers: OpenCode Go's OpenAI-compatible key (chat prose, tools, item fixer; Muse Spark 1.3 Contributor), OpenRouter (image cleanup + item vision description; also a full test-driver fallback), and the local subscription harness drivers (Claude Code, Antigravity, OpenCode) still stubbed for the next pass.
+- Brain Adapter with swappable drivers: OpenCode Go's OpenAI-compatible key (chat prose, tools, item fixer; Muse Spark 1.3 Contributor), OpenRouter (image cleanup + item vision description; also a full test-driver fallback), and the **subscription harness driver** for Claude Code, Antigravity (`agy`) and OpenCode (native ACP for the latter two, Claude print-mode stream-json; N's tools shared through a per-turn stdio MCP bridge). All three harnesses are implemented and live-tested on the same thread + fixer contract.
 - Narvis prompts loaded from `/prompts`.
-- Single-photo Intake → OpenRouter cleanup → three-level description saved to the vault, with an honest non-garment refusal.
+- Single-photo Intake: original photo is described first → non-garments refused before any cleanup → only real garments get OpenRouter cleanup → ready card with three-level description saved to the vault.
 - One-thread agentic Daily Brief: warm/chatty/playful prose, 5 clickable directions, streaming 2D-mannequin outfit cards, visual-only 1–100 slider, "Wear this today"; fresh thread per day.
 - "This is wrong" per-piece side chat and Remove from Closet on Intake cards and Closet items.
 
@@ -198,8 +198,8 @@ Wire the smallest real loop into the V0 shell. The current slice (locked 2026-12
 
 ## 6. Technical Decisions
 
-1. **The subscription comes first.** Narvis's thinking runs on the user's **existing consumer AI subscription** rather than metered API markup. For the current agentic-brief pass (creator decision 2026-12-16), prose/tools/item fixes run on the creator's **OpenCode Go key** through its OpenAI-compatible endpoint (`https://opencode.ai/zen/go/v1`, model `muse-spark-1.3-contributor`, `x-opencode-session` header per conversation). The local subscription harness drivers (Claude Code, Antigravity, OpenCode ACP) are the next pass.
-2. **The Brain Adapter is permanent.** One swappable interface with drivers: OpenCode Go chat driver, OpenRouter driver, and the subscription harness stub (still coming). Keep the OpenRouter test path forever. Nothing outside `brain/` knows which driver is running.
+1. **The subscription comes first.** Narvis's thinking runs on the user's **existing consumer AI subscription** rather than metered API markup. Default for this pass (creator decision 2026-12-16): prose/tools/item fixes run on the creator's **OpenCode Go key** through its OpenAI-compatible endpoint (`https://opencode.ai/zen/go/v1`, model `muse-spark-1.3-contributor`, `x-opencode-session` header per conversation). The local **subscription harness drivers** are also built (`BRAIN_DRIVER=subscription`, `HARNESS=claude|antigravity|opencode`): each turn runs in a fresh isolated harness session with N's tools exposed through a per-turn stdio MCP bridge; cleanup/vision stay on OpenRouter.
+2. **The Brain Adapter is permanent.** One swappable interface with drivers: OpenCode Go direct chat driver, OpenRouter driver (full test path), and the subscription harness driver (Claude Code, Antigravity, OpenCode). Keep the OpenRouter test path forever. Nothing outside `brain/` knows which driver is running.
 3. **Images go through OpenRouter; agent chat uses the subscription key.** Image cleanup, item vision description and (later) virtual try-on go through OpenRouter with one key. Agent chat/tools/fixer use the OpenCode Go key for now — an explicit creator exception (2026-12-16) to the earlier "all paid APIs through OpenRouter" rule. Note OpenCode Go's docs intend coding-agent traffic, and the Muse Spark **Contributor** tier may train on prompts; swap the model via `OPENCODE_MODEL` if the personal-data tradeoff changes.
 4. **Storage is plain local files.** JSON and Markdown plus normal folders of images you can open in Explorer. No database. A human should be able to read and edit the vault by hand.
 5. **Three separate layers:**
@@ -236,14 +236,20 @@ These were discussed and rejected or replaced. Don't propose them again without 
 | A photo of the whole closet for onboarding | Rejected | Hangers hide most of each garment; the AI would invent details |
 | Laundry tracking, web-scraped tips, e-commerce, rep buying | Cut | See section 5, out of scope |
 | A hand-written "alignment brief" to brief the next agent | Dropped | The full transcript plus this constitution carry more context than a summary |
+| Mode 1 directions grid → Mode 2 plates + docked Freeform Cat | Replaced (2026-12-16) | One continuous agentic thread: Narvis writes prose, puts 5 clickable directions inline, streams outfit cards inline after a pick; no pinned tray, no second chat dock; fresh thread per day |
+| Live virtual try-on in the current slice | Parked | Outfit cards show a 2D category-slot mannequin stack (upper body / lower body / shoes+extras) built from real photos; try-on returns in Spike 3 |
+| System One model (Jev / `jev-1.14`) for intake | Not used | Structured decisions can't write tailor's notes; the description model itself now has an explicit `notGarment` refusal |
+| Cleanup → describe intake order | Replaced (2026-12-16) | The cleanup image model hallucinated a leather jacket from an app icon and the description followed it. Now the original photo is described first; non-garments are refused before cleanup; only real garments get cleaned |
+| 1–100 slider persisting to disk now | Deferred | Slider renders on every outfit card but is visual-only; scores are the seed for permanent memory later |
+| All paid chat calls on OpenRouter | Amended (2026-12-16) | Creator directed using their OpenCode Go subscription key for prose/tools/fixer (Muse Spark 1.3 Contributor), images still OpenRouter; OpenRouter driver kept as full test path |
 
 ## Appendix B: Glossary
 
 - **N:** placeholder name for the app.
 - **Narvis:** working name of the butler persona (N + Jarvis).
-- **Daily Brief:** the core morning loop, made of Mode 1 (plan and directions) and Mode 2 (streaming outfits).
-- **Style direction / vibe:** one of the auto-generated aesthetic directions proposed in Mode 1.
-- **Garment stack:** the outfit card's top-to-bottom stack of the actual garments.
+- **Daily Brief:** the core morning loop: one agentic thread that opens on a painted start screen, writes prose, puts 5 clickable directions on screen, and streams outfit cards inline after a direction is picked.
+- **Style direction / vibe:** one of the five auto-generated, clickable directions Narvis puts on screen (title + one concrete line).
+- **2D mannequin stack:** the outfit card's category-slot layout of the real cleaned garment photos: upper body (outerwear behind the top), lower body, then a small shoes + extras strip.
 - **Try-on:** an AI-generated image of the outfit on the user's reference photo.
 - **Three-level description:** short label → vivid description → photo.
 - **Taste Note:** the editable plain-English summary of the user's taste.

@@ -369,16 +369,25 @@ window.ROADMAP_DATA = {
       "label": "Brain Adapter",
       "area": "brain",
       "targetRelease": "0.2.0",
-      "status": "doing",
+      "status": "unverified",
       "stories": [
         "3"
       ],
       "refs": [
         "docs/SPEC.md",
         "MAP.md",
-        "docs/plans/spike1-narvis-brain.md"
+        "docs/plans/spike1-narvis-brain.md",
+        "brain/agent.ts",
+        "brain/opencode.ts",
+        "brain/openrouter.ts",
+        "brain/subscription.ts",
+        "brain/acp.ts",
+        "brain/claude.ts",
+        "brain/bridge.ts",
+        "scripts/n-mcp.mjs"
       ],
-      "notes": "OpenRouter driver plus subscription driver for Claude Code (official SDK), Antigravity and OpenCode (native ACP). Shared N tools, streaming, validation; T3 Code MIT attribution for any adapted code. Nothing outside brain/ knows which driver is active."
+      "notes": "Brain Adapter drivers done and live-tested: OpenCode Go OpenAI-compatible (prose/tools/fixer), OpenRouter (full agent + image test path), and subscription harness drivers for Claude Code, Antigravity (agy ACP) and OpenCode (ACP), sharing N tools via a per-turn stdio MCP bridge. Creator verification pending.",
+      "completed": "2026-12-15"
     },
     {
       "id": "spike1-local-server-bridge",
@@ -713,6 +722,14 @@ window.ROADMAP_DATA = {
     }
   ],
   "log": [
+    {
+      "date": "2026-12-15",
+      "text": "Finished Spike 1 pass: subscription harness drivers for Claude Code/Antigravity/OpenCode (live-tested), original-photo-first Intake refusal (no cleanup on non-garments), queued direction clicks, extra tests (15), docs/README/notices updated, real vault cleared of bogus test data and server restarted."
+    },
+    {
+      "date": "2026-12-15",
+      "text": "Marked brain-adapter-drivers implementation complete; verification is pending."
+    },
     {
       "date": "2026-12-15",
       "text": "Rebuilt the Spike 1 slice as an agentic Daily Brief thread on OpenCode Go (Muse Spark): mountain start screen, streamed prose, inline clickable directions, streaming 2D-mannequin outfit cards with visual 1-100 slider, warm/chatty voice. Added conversational 'This is wrong' fixer, non-garment intake refusal, and Remove from Closet; updated prompts, specs, map and notices."

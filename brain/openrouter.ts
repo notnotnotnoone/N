@@ -85,9 +85,10 @@ function asString(value: unknown, fallback = ''): string {
 function normalizeDescription(parsed: unknown): ItemDescription {
   const obj = (parsed ?? {}) as Record<string, unknown>
   if (obj.notGarment === true) {
+    const reason = asString(obj.reason, 'That does not look like a single piece of clothing.')
     return {
       notGarment: true,
-      reason: asString(obj.reason, 'That does not look like a single piece of clothing.'),
+      reason: reason.charAt(0).toUpperCase() + reason.slice(1),
       label: 'Untitled piece',
       category: 'Extras',
       color: '#b9b0a8',
@@ -119,27 +120,29 @@ export function makeOpenRouterBrain(prompts: PromptSet): Brain {
     ...makeAgentMethods(prompts, () => openRouterConfig()),
 
     async describeItem(input): Promise<ItemDescription> {
+      const content: unknown[] = [
+        { type: 'text', text: input.cleaned ? 'Original photo:' : 'Photo:' },
+        { type: 'image_url', image_url: { url: dataUrl(input.raw, input.rawMime) } },
+      ]
+      if (input.cleaned) {
+        content.push(
+          { type: 'text', text: 'Cleaned photo:' },
+          { type: 'image_url', image_url: { url: dataUrl(input.cleaned, input.cleanedMime || 'image/png') } },
+        )
+      }
+      content.push({
+        type: 'text',
+        text: 'Return only JSON in this exact shape:\n{"label":"short scannable phrase","category":"Tops|Outerwear|Bottoms|Shoes|Extras","color":"#rrggbb","colorName":"plain color name","spec":{"fit":"...","fabric":"...","color":"...","vibe":"..."}}\nIf the photo does not show a single wearable garment, return only {"notGarment":true,"reason":"one plain sentence about what you see instead"} and no other fields.',
+      })
       const result = await postJson<{ choices?: { message?: { content?: string | null } }[] }>('/chat/completions', {
         model: visionModel(),
         messages: [
           { role: 'system', content: prompts.itemDescription },
-          {
-            role: 'user',
-            content: [
-              { type: 'text', text: 'Original photo:' },
-              { type: 'image_url', image_url: { url: dataUrl(input.raw, input.rawMime) } },
-              { type: 'text', text: 'Cleaned photo:' },
-              { type: 'image_url', image_url: { url: dataUrl(input.cleaned, input.cleanedMime) } },
-              {
-                type: 'text',
-                text: 'Return only JSON in this exact shape:\n{"label":"short scannable phrase","category":"Tops|Outerwear|Bottoms|Shoes|Extras","color":"#rrggbb","colorName":"plain color name","spec":{"fit":"...","fabric":"...","color":"...","vibe":"..."}}\nIf the photos do not show a single wearable garment, return only {"notGarment":true,"reason":"one plain sentence about what you see instead"} and no other fields.',
-              },
-            ],
-          },
+          { role: 'user', content },
         ],
       })
-      const content = result.choices?.[0]?.message?.content
-      return normalizeDescription(extractJson(typeof content === 'string' ? content : ''))
+      const raw = result.choices?.[0]?.message?.content
+      return normalizeDescription(extractJson(typeof raw === 'string' ? raw : ''))
     },
 
     async cleanupImage(input) {

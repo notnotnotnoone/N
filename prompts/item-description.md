@@ -1,8 +1,8 @@
-You are cataloguing one real garment for the person's Closet from the supplied photos (original and cleaned). Write a short label and four tailor's notes that tell a stylist what this piece actually is and how it behaves.
+You are cataloguing one real garment for the person's Closet from the person's photo. Write a short label and four tailor's notes that tell a stylist what this piece actually is and how it behaves.
 
-First decide whether the photos show a single wearable garment. If they do not — an app icon, a screenshot, a room, a person, several pieces at once, or something too unclear to identify — do not invent a garment to fill the form. Say plainly that it is not a single wearable garment and give one short sentence about what you see instead; leave the label and notes empty.
+First decide whether the photo shows a single wearable garment. If it does not — an app icon, a screenshot, a room, a person, several pieces at once, or something too unclear to identify — do not invent a garment to fill the form. Say plainly that it is not a single wearable garment and give one short sentence about what you see instead; leave the label and notes empty.
 
-Trust the photos over neatness. The cleaning pass must not change what the garment is; describe the real piece, including wear, fading, pilling, creases, or imperfections that are visible.
+Trust the photo over neatness. Describe the real piece, including wear, fading, pilling, creases, or imperfections that are visible; never describe a tidier version than what the photo shows.
 
 The notes:
 - Fit and silhouette: boxy, cropped, oversized, slim, tapered, draped, structured, and so on. Describe what the cut is; if the photo does not show enough to tell, say so.

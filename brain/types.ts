@@ -66,6 +66,6 @@ export interface Brain {
   driver: 'openrouter' | 'opencode' | 'subscription'
   thread(input: ThreadInput): Promise<ThreadResult>
   fixItem(input: FixInput): Promise<FixResult>
-  describeItem(input: { raw: Buffer; rawMime: string; cleaned: Buffer; cleanedMime: string }): Promise<ItemDescription>
+  describeItem(input: { raw: Buffer; rawMime: string; cleaned?: Buffer; cleanedMime?: string }): Promise<ItemDescription>
   cleanupImage(input: { raw: Buffer; rawMime: string }): Promise<{ buffer: Buffer; mime: string }>
 }

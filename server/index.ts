@@ -28,6 +28,7 @@ import {
 } from '../vault/store.ts'
 import { loadPrompts } from '../brain/prompts.ts'
 import { makeOpenRouterBrain } from '../brain/openrouter.ts'
+import { bridgeTools, callBridge } from '../brain/bridge.ts'
 import type { Brain, ToolContext } from '../brain/types.ts'
 
 const HERE = path.dirname(fileURLToPath(import.meta.url))
@@ -75,6 +76,7 @@ function driverName(): string {
 function activeModel(): string {
   const driver = driverName()
   if (driver === 'opencode') return process.env.OPENCODE_MODEL || 'muse-spark-1.3-contributor'
+  if (driver === 'subscription') return `subscription:${(process.env.HARNESS || 'opencode').toLowerCase()}`
   return process.env.OPENROUTER_TEXT_MODEL || 'google/gemini-2.5-flash-lite'
 }
 
@@ -155,15 +157,12 @@ async function processDraft(id: string): Promise<void> {
     const raw = await fsp.readFile(rawFile)
     const rawMime = extMime(path.extname(rawFile).slice(1))
     const b = await getBrain()
-    const cleaned = await b.cleanupImage({ raw, rawMime })
-    const ext = cleaned.mime === 'image/png' ? 'png' : cleaned.mime === 'image/webp' ? 'webp' : 'jpg'
-    const cleanedFile = `cleaned.${ext}`
-    const cleanedPath = path.join(path.dirname(rawFile), cleanedFile)
-    await fsp.writeFile(cleanedPath, cleaned.buffer)
-    const description = await b.describeItem({ raw, rawMime, cleaned: cleaned.buffer, cleanedMime: cleaned.mime })
 
+    // 1. Read the original photo first. The notes come from the person's real
+    // picture, never from an edited version, and a non-garment is refused
+    // before any image model gets a chance to "clean" it into something else.
+    const description = await b.describeItem({ raw, rawMime })
     if (description.notGarment) {
-      await fsp.rm(cleanedPath, { force: true })
       await updateDraft(id, {
         status: 'not_clothing',
         error: description.reason || 'That does not look like a single piece of clothing.',
@@ -171,6 +170,13 @@ async function processDraft(id: string): Promise<void> {
       })
       return
     }
+
+    // 2. Only a real garment gets the studio cleanup pass.
+    const cleaned = await b.cleanupImage({ raw, rawMime })
+    const ext = cleaned.mime === 'image/png' ? 'png' : cleaned.mime === 'image/webp' ? 'webp' : 'jpg'
+    const cleanedFile = `cleaned.${ext}`
+    const cleanedPath = path.join(path.dirname(rawFile), cleanedFile)
+    await fsp.writeFile(cleanedPath, cleaned.buffer)
 
     const current = await getDraft(id)
     await updateDraft(id, {
@@ -217,6 +223,7 @@ async function handleApi(req: http.IncomingMessage, res: http.ServerResponse, ur
     sendJson(res, 200, {
       ok: true,
       driver: driverName(),
+      harness: driverName() === 'subscription' ? (process.env.HARNESS || 'opencode').toLowerCase() : null,
       model: activeModel(),
       openrouterKey: !!process.env.OPENROUTER_API_KEY,
       opencodeKey: !!(process.env.OPENCODE_API_KEY || process.env.OPENCODE_GO_API_KEY),
@@ -261,6 +268,24 @@ async function handleApi(req: http.IncomingMessage, res: http.ServerResponse, ur
       'Cache-Control': 'no-store',
     })
     fs.createReadStream(file).pipe(res)
+    return true
+  }
+
+  // --- Local tool bridge for subscription harnesses (scripts/n-mcp.mjs) ---
+
+  if (method === 'POST' && parts[1] === 'bridge' && parts.length === 3) {
+    const id = parts[2]
+    const body = await readJsonBody(req)
+    try {
+      if (body.op === 'list') {
+        sendJson(res, 200, { tools: bridgeTools(id) })
+      } else {
+        const out = await callBridge(id, String(body.name ?? ''), body.args ?? {})
+        sendJson(res, 200, out)
+      }
+    } catch (err) {
+      sendJson(res, 404, { ok: false, error: (err as Error).message })
+    }
     return true
   }
 

@@ -14,6 +14,7 @@ What every file and folder owns, and how data flows. If something isn't on this 
 | `README.md` | What this repo is, in a few lines, plus where to start reading. |
 | `THIRD_PARTY_NOTICES.md` | Credits and license notes for 21st.dev component references and adapted open-source work. |
 | `package.json`, `scripts/dev.mjs` | Root scripts: start local server + Vite UI together, run tests. |
+| `scripts/n-mcp.mjs` | Tiny stdio MCP helper a subscription harness spawns; exposes the active turn's N tools and forwards calls to `N_BRIDGE_URL`. |
 | `.gitignore` | Keeps personal data and secrets out of git. |
 | `.env.example` | Tracked list of config variables (no secrets). `.env` is git-ignored. |
 
@@ -26,7 +27,7 @@ What every file and folder owns, and how data flows. If something isn't on this 
 | `docs/roadmap/` | Offline visual highway roadmap (`index.html`), task board (`tasks.html`), and single-source-of-truth data (`roadmap.js`). |
 | `scripts/` | Roadmap CLI (`roadmap.py`), validator (`check_roadmap.py`), and dev runner (`dev.mjs`). |
 | `prompts/` | **Protected.** Model-facing Markdown approved by the creator: `narvis.md`, `daily-brief-thread.md`, `item-fix.md`, `item-description.md`, `image-cleanup.md`. See `prompts/README.md`. |
-| `server/` | Local Node + TypeScript HTTP/SSE server on 127.0.0.1: state, media, intake, Daily Brief thread, fixer, delete/choose routes, `.env` loading. The one local door between `ui/`, `brain/` and `vault/`. |
+| `server/` | Local Node + TypeScript HTTP/SSE server on 127.0.0.1: state, media, intake (describe original first → refuse non-garment → cleanup only real garments), Daily Brief thread, fixer, delete/choose routes, `/api/bridge/:id` for subscription harnesses, `.env` loading. The one local door between `ui/`, `brain/` and `vault/`. |
 | `brain/` | Brain Adapter, drivers, shared N tools, prompt loader, context builders, agent loop. No UI code. |
 | `vault/` | Plain-file local storage (`store.ts` + tests). No AI logic. |
 | `vault/data/` _(git-ignored)_ | The person's real items, photos, drafts, profile, Taste Note, briefs, chats. |
@@ -41,8 +42,12 @@ What every file and folder owns, and how data flows. If something isn't on this 
 | `tools.ts` | Agent tools: `list_closet`, `get_item`, `get_brief`, `generate_directions`, `generate_outfit`, `swap_outfit_item`; fixer tool `update_item_fields` + patch validation. |
 | `agent.ts` | Provider-agnostic OpenAI-compatible streaming agent loop (prose/tool calls/parts), wire-history/request builders, shared `thread` + `fixItem` methods, per-conversation session config. |
 | `opencode.ts` | OpenCode Go driver (`OPENCODE_BASE_URL`, `OPENCODE_MODEL`, `OPENCODE_API_KEY`, `x-opencode-session`): agent chat/tools/fixer; image methods delegate to OpenRouter. |
-| `openrouter.ts` | OpenRouter driver: full agent contract via `agent.ts` + vision item description (with non-garment refusal) + image cleanup; health/live checks. |
-| `subscription.ts` | Subscription harness stub (Claude Code, Antigravity, OpenCode ACP) — still clear-error; next pass. |
+| `openrouter.ts` | OpenRouter driver: full agent contract via `agent.ts` + vision item description (original photo first; `notGarment` refusal; optional cleaned image) + image cleanup. |
+| `subscription.ts` | Subscription driver (Claude Code, Antigravity, OpenCode): fresh isolated harness session per turn; thread + fixer through the per-turn MCP bridge; image methods delegate to OpenRouter. |
+| `bridge.ts` | In-process registry for active agent turns (`registerBridge`, `bridgeTools`, `callBridge`, `bridgeUrl`) used by the local `/api/bridge/:id` route and `scripts/n-mcp.mjs`. |
+| `acp.ts` | Minimal Agent Client Protocol stdio client (initialize, session/new + MCP config, optional session config/set_config_option, session/prompt stream, permission auto-allow, session updates, kill tree). |
+| `claude.ts` | Claude Code print-mode stream-json runner (`--input-format stream-json`, `--system-prompt`, `--setting-sources ""`, `--tools ""`, strict MCP config, partial-message text deltas, image content blocks). |
+| `bin.ts` | Resolves harness CLI executables on Windows (`.exe` / shim reading) and `killTree` for cleaning up harness child processes. |
 
 ## Inside `vault/`
 | Path | Owns |
@@ -73,14 +78,15 @@ What every file and folder owns, and how data flows. If something isn't on this 
 | `components/TasteNotePanel.tsx` | Read-only real vault note; editing arrives in Spike 2. |
 | `components/Contour.tsx` | Shared contour line separator. |
 | `screens/QuietRoom.tsx` | Real Closet grid + filters + today's chosen outfit + empty state. |
-| `screens/IntakeScreen.tsx` | Real upload → cleaning → review → approve/discard/retry flow, non-garment refusal card, per-draft "This is wrong" FixSheet. |
-| `screens/DailyBrief.tsx` | Mountain start screen (optional context, Start Daily Brief) + full agentic thread: streamed parts, live steps, direction picking, outfit choosing, auto-scroll, composer. |
+| `screens/IntakeScreen.tsx` | Real upload → original-photo description → non-garment refusal card (no cleanup) or cleanup → review → approve/discard/retry flow, per-card "This is wrong" FixSheet. |
+| `screens/DailyBrief.tsx` | Mountain start screen (optional context, Start Daily Brief) + full agentic thread: streamed parts, live steps, direction picking (early clicks while a turn is finishing are queued and shown as chosen immediately), outfit choosing, auto-scroll, composer. |
 | `screens/ProfileScreen.tsx` | Parked Spike 1 state showing real empty vault fields. |
 | `components/Garment.tsx`, `TryOnFigure.tsx`, `mock/*` | Old V0 mock fixtures kept for reference; not used on the real path. |
 
 ## Data flow (current)
 ```
-photo upload ─▶ server ─▶ vault draft ─▶ OpenRouter image cleanup + vision description (or not-clothing refusal) ─▶ review / "This is wrong" fixer ─▶ Approve ─▶ vault item
+photo upload ─▶ server ─▶ vault draft ─▶ OpenRouter vision description on the ORIGINAL photo (not-clothing refusal stops here, no cleanup) ─▶ OpenRouter image cleanup only for real garments ─▶ review / "This is wrong" fixer ─▶ Approve ─▶ vault item
+Subscription harnesses: brain/subscription.ts ─▶ fresh Claude/ACP session ─▶ scripts/n-mcp.mjs ─▶ POST /api/bridge/:id ─▶ active turn tools (same brief/part events)
 Daily Brief: ui ─▶ POST /api/brief/thread (SSE) ─▶ brain agent (OpenCode Go Muse Spark: /prompts + vault context + tools) ─▶ streamed prose, direction/outfit parts, brief updates ─▶ inline thread cards
 "This is wrong": ui FixSheet ─▶ POST /api/fix (SSE) ─▶ brain.fixItem (photos + fields + update_item_fields) ─▶ item.json patched ─▶ live refresh
 Wear / Remove: ui ─▶ POST /api/brief/choose · POST /api/items/:id/delete ─▶ vault
