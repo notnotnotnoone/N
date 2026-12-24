@@ -145,26 +145,21 @@ export function App() {
     go,
   }
 
-  const live = briefLive || chat.length > 0
-
   return (
     <MotionConfig reducedMotion="user">
       <StoreContext.Provider value={store}>
-        <Landscape
-          painted={view === 'brief' && !live}
-          column={view === 'room' || view === 'profile' || (view === 'brief' && live)}
-        />
+        <Landscape />
 
-        <header className="mx-auto flex h-16 max-w-[1360px] items-center justify-between px-8">
-          <p className="voice text-[16px] text-ink-primary/75 italic">{todayLabel()}.</p>
-          <nav className="flex gap-1">
+        <header className="relative z-20 mx-auto flex h-16 max-w-[1360px] items-center justify-between gap-4 px-4 sm:px-8">
+          <p className="voice text-[18px] text-ink-primary/80 italic max-md:hidden">{todayLabel()}.</p>
+          <nav className="flex gap-1 max-md:w-full max-md:justify-between">
             <LayoutGroup>
               {SCREENS.map((s) => (
                 <a
                   key={s.view}
                   href={`#/${s.view}`}
                   aria-current={view === s.view ? 'page' : undefined}
-                  className={`relative px-3 py-2 text-[13px] ${view === s.view ? 'font-medium text-ink-slate' : 'text-ink-primary/80 hover:text-ink-primary'}`}
+                  className={`relative px-2 py-2.5 text-[14px] sm:px-3 sm:text-[15px] ${view === s.view ? 'font-medium text-ink-slate' : 'text-ink-primary/85 hover:text-ink-primary'}`}
                 >
                   {s.name}
                   {view === s.view && (
@@ -193,7 +188,7 @@ export function App() {
 
         <main>
           {loadError && (
-            <div role="alert" className="mx-auto mb-4 flex max-w-[1360px] items-center justify-between gap-4 px-8 text-[13px] text-[#8c3f32]">
+            <div role="alert" className="mx-auto mb-4 flex max-w-[1360px] items-center justify-between gap-4 px-4 text-[15px] sm:px-8 text-[#8c3f32]">
               <span>Could not reach the local vault: {loadError}</span>
               <button type="button" onClick={() => void refresh()} className="btn-line">
                 Try again

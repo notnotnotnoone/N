@@ -142,11 +142,11 @@ function FixChat({
           <ItemPhoto item={item} kind={kind} />
         </div>
         <div className="min-w-0 flex-1">
-          <p className="flex items-center gap-1.5 text-[11.5px] text-ink-muted">
+          <p className="flex items-center gap-1.5 text-[13px] text-ink-muted">
             <MessageCircle className="size-3.5" strokeWidth={1.4} /> This is wrong
           </p>
           <Dialog.Title className="voice mt-1 text-[21px] leading-[1.15] text-balance">{item.label}</Dialog.Title>
-          <p className="mt-1 flex items-center gap-1.5 text-[11.5px] text-ink-muted">
+          <p className="mt-1 flex items-center gap-1.5 text-[13px] text-ink-muted">
             <span
               className="size-2.5 rounded-full border border-hairline-strong"
               style={{ background: item.color }}
@@ -169,7 +169,7 @@ function FixChat({
             <p className="voice text-[17px] leading-[1.5] text-ink-primary/85">
               Something off about this one? Tell me what looks wrong and I’ll look again at the real photos.
             </p>
-            <p className="mt-2 text-[12px] leading-relaxed text-ink-muted">
+            <p className="mt-2 text-[14px] leading-relaxed text-ink-muted">
               Narvis will push back if it thinks the notes are right — and only change what’s actually wrong.
             </p>
             <div className="mt-4 flex flex-wrap gap-2">
@@ -178,7 +178,7 @@ function FixChat({
                   key={chip}
                   type="button"
                   onClick={() => void send(chip)}
-                  className="btn-line !py-1.5 !text-[12px]"
+                  className="btn-line !py-1.5 !text-[14px]"
                 >
                   {chip}
                 </button>
@@ -191,7 +191,7 @@ function FixChat({
           {messages.map((m, i) =>
             m.role === 'user' ? (
               <li key={i} className="flex justify-end">
-                <p className="max-w-[85%] rounded-[16px] rounded-br-[4px] border border-hairline bg-paper-garment/85 px-3.5 py-2 text-[13.5px] leading-[1.5] whitespace-pre-wrap">
+                <p className="max-w-[85%] rounded-[16px] rounded-br-[4px] border border-hairline bg-paper-garment/85 px-3.5 py-2 text-[15px] leading-[1.5] whitespace-pre-wrap">
                   {m.text}
                 </p>
               </li>
@@ -223,7 +223,7 @@ function FixChat({
             <li>
               <p
                 role="alert"
-                className="rounded-[3px] border border-[#c98e7f] bg-mist-peach/30 px-3 py-2 text-[12px] text-[#8c3f32]"
+                className="rounded-[3px] border border-[#c98e7f] bg-mist-peach/30 px-3 py-2 text-[14px] text-[#8c3f32]"
               >
                 {error}
               </p>
@@ -245,7 +245,7 @@ function FixChat({
             disabled={sending}
             placeholder={sending ? 'Narvis is looking again…' : 'Tell Narvis what looks wrong…'}
             aria-label="Tell Narvis what looks wrong"
-            className="max-h-[110px] min-h-[22px] flex-1 resize-none bg-transparent py-1 text-[13.5px] leading-[1.5] outline-none placeholder:text-ink-muted/85 disabled:opacity-60"
+            className="max-h-[110px] min-h-[22px] flex-1 resize-none bg-transparent py-1 text-[15px] leading-[1.5] outline-none placeholder:text-ink-muted/85 disabled:opacity-60"
           />
           <button
             type="button"

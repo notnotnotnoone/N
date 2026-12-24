@@ -19,9 +19,9 @@ N is built with its own code. Some interaction and layout ideas reference open-s
   - **Chat Panel** (component `53367`)
   No component code was copied; patterns were reverse-engineered from the preview screenshots and rebuilt with Narvis's own prose rendering, tool-step disclosure and Fuji Morning styling.
 
-- **`ui/src/components/OutfitSlider.tsx`** — the 1–100 outfit slider's hairline track, bead thumb and value bubble that appears while touching the thumb follow the interaction pattern of **Range Slider** by GooseUI (21st.dev component `52776`), restyled for Fuji Morning and made local/visual-only.
+- **`ui/src/components/OutfitSlider.tsx`** — the 1–100 outfit slider's hairline track and bead thumb follow the interaction pattern of **Range Slider** by GooseUI (21st.dev component `52776`), restyled for Fuji Morning and made local/visual-only.
 
-- **`ui/src/components/DirectionCards.tsx`** — clickable direction cards take their selected-card cue (outlined choice with a check badge) from **Radio cards** (component `53725`) and **Choice Cards** (components `49860` / `24928`), with N's own card layout and copy.
+- **`ui/src/components/DirectionRidges.tsx`** — the clickable directions take their selected cue (a check beside the choice) from **Radio cards** (component `53725`) and **Choice Cards** (components `49860` / `24928`), with N's own card layout and copy.
 
 - **`ui/src/components/FixSheet.tsx`** — the "This is wrong" side chat uses the edge-drawer / adaptive-sheet pattern shown by **Adaptive Sheet** (component `43698`), **Drawer** (component `31360`) and **Chat Composer Drawer** (component `45275`), rewritten on Radix Dialog with Fuji Morning styling.
 

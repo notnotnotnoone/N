@@ -19,6 +19,7 @@ import {
   readProfile,
   readTasteNote,
   replaceDraftRaw,
+  saveCleanedPhoto,
   today,
   updateDraft,
   writeBrief,
@@ -27,12 +28,20 @@ import {
   type Chat,
   type ChatMessage,
 } from '../vault/store.ts'
-import { loadPrompts } from '../brain/prompts.ts'
 import { cropBox, normalizeOrientation } from './crops.ts'
 import { makeOpenRouterBrain } from '../brain/openrouter.ts'
 import { bridgeTools, callBridge } from '../brain/bridge.ts'
 import type { Brain, ErrorDetails, ToolContext, TurnMeta } from '../brain/types.ts'
-import { applyDevConfig, devRuntime, getDevStatus, runDevReset, runPlayground } from './dev.ts'
+import {
+  applyDevConfig,
+  devRuntime,
+  getDevInspect,
+  getDevStatus,
+  getEffectivePrompts,
+  runDevReset,
+  runPlayground,
+  updatePromptOverrides,
+} from './dev.ts'
 
 const HERE = path.dirname(fileURLToPath(import.meta.url))
 const ROOT = path.resolve(HERE, '..')
@@ -88,7 +97,7 @@ async function buildBrain(driver: string): Promise<Brain> {
     const { makeReplayBrain } = await import('../brain/replay.ts')
     return makeReplayBrain(() => devRuntime.replay)
   }
-  const prompts = await loadPrompts()
+  const prompts = await getEffectivePrompts()
   if (driver === 'subscription') {
     const { makeSubscriptionBrain } = await import('../brain/subscription.ts')
     return await makeSubscriptionBrain(prompts)
@@ -158,6 +167,7 @@ function extMime(ext: string): string {
 
 /** Describe and clean one real garment photo (an original upload or a crop). */
 async function finishDraft(id: string): Promise<void> {
+  const started = Date.now()
   try {
     const draft = await getDraft(id)
     if (!draft) return
@@ -167,9 +177,8 @@ async function finishDraft(id: string): Promise<void> {
     const rawMime = extMime(path.extname(rawFile).slice(1))
     const b = await getBrain()
 
-    // Read the original photo first. The notes come from the person's real
-    // picture, never from an edited version, and a non-garment is refused
-    // before any image model gets a chance to "clean" it into something else.
+    // Read the original photo only. Background removal is optional and
+    // happens on demand in the browser when the user clicks "Clean background".
     const description = await b.describeItem({ raw, rawMime })
     if (description.notGarment) {
       await updateDraft(id, {
@@ -177,15 +186,16 @@ async function finishDraft(id: string): Promise<void> {
         error: description.reason || 'That does not look like a single piece of clothing.',
         photos: { raw: draft.photos.raw, cleaned: undefined },
       })
+      devRuntime.lastIntake = {
+        at: new Date().toISOString(),
+        id,
+        driver: b.driver,
+        durationMs: Date.now() - started,
+        status: 'not_clothing',
+        description,
+      }
       return
     }
-
-    // Only a real garment gets the studio cleanup pass.
-    const cleaned = await b.cleanupImage({ raw, rawMime })
-    const ext = cleaned.mime === 'image/png' ? 'png' : cleaned.mime === 'image/webp' ? 'webp' : 'jpg'
-    const cleanedFile = `cleaned.${ext}`
-    const cleanedPath = path.join(path.dirname(rawFile), cleanedFile)
-    await fsp.writeFile(cleanedPath, cleaned.buffer)
 
     const current = await getDraft(id)
     await updateDraft(id, {
@@ -194,11 +204,27 @@ async function finishDraft(id: string): Promise<void> {
       color: description.color,
       colorName: description.colorName,
       spec: description.spec,
-      photos: { ...(current?.photos ?? draft.photos), cleaned: cleanedFile },
+      photos: { ...(current?.photos ?? draft.photos) },
       status: 'ready',
       error: undefined,
     })
+    devRuntime.lastIntake = {
+      at: new Date().toISOString(),
+      id,
+      driver: b.driver,
+      durationMs: Date.now() - started,
+      status: 'ready',
+      description,
+    }
   } catch (err) {
+    devRuntime.lastIntake = {
+      at: new Date().toISOString(),
+      id,
+      driver: driverName(),
+      durationMs: Date.now() - started,
+      status: 'error',
+      error: (err as Error).message,
+    }
     try {
       await updateDraft(id, { status: 'error', error: (err as Error).message })
     } catch {
@@ -327,6 +353,22 @@ async function handleApi(req: http.IncomingMessage, res: http.ServerResponse, ur
     return true
   }
 
+  if (method === 'GET' && parts[1] === 'dev' && parts[2] === 'inspect') {
+    sendJson(res, 200, await getDevInspect())
+    return true
+  }
+
+  if (method === 'POST' && parts[1] === 'dev' && parts[2] === 'prompts') {
+    const body = await readJsonBody(req)
+    updatePromptOverrides(body as Parameters<typeof updatePromptOverrides>[0])
+    brain = null
+    sendJson(res, 200, {
+      inspect: await getDevInspect(),
+      status: getDevStatus(driverName(), activeModel()),
+    })
+    return true
+  }
+
   if (method === 'POST' && parts[1] === 'dev' && parts[2] === 'playground') {
     const body = await readJsonBody(req)
     sseStart(res)
@@ -442,6 +484,16 @@ async function handleApi(req: http.IncomingMessage, res: http.ServerResponse, ur
     return true
   }
 
+  if (method === 'POST' && (parts[1] === 'intake' || parts[1] === 'items') && parts.length === 4 && parts[3] === 'cleaned') {
+    const kind = parts[1] as 'intake' | 'items'
+    const mime = (req.headers['content-type'] || 'image/png').toString()
+    const buffer = await readBody(req)
+    if (!buffer.length) throw new Error('Cleaned image upload was empty.')
+    const updated = await saveCleanedPhoto(kind, parts[2], buffer, mime)
+    sendJson(res, 200, kind === 'intake' ? { draft: updated } : { item: updated })
+    return true
+  }
+
   // --- Closet item removal ---
 
   if (method === 'POST' && parts[1] === 'items' && parts.length === 4 && parts[3] === 'delete') {
@@ -490,6 +542,7 @@ async function handleApi(req: http.IncomingMessage, res: http.ServerResponse, ur
     }
 
     const b = await getBrain()
+    const fixStart = Date.now()
     sseStart(res)
     try {
       const result = await b.fixItem({
@@ -501,8 +554,29 @@ async function handleApi(req: http.IncomingMessage, res: http.ServerResponse, ur
         message,
         onEvent: (event) => sseSend(res, event),
       })
+      devRuntime.lastFix = {
+        at: new Date().toISOString(),
+        kind,
+        id,
+        driver: b.driver,
+        model: activeModel(),
+        durationMs: Date.now() - fixStart,
+        message,
+        tools: result.tools,
+      }
       sseSend(res, { type: 'done', assistant: result.text, item: result.item })
     } catch (err) {
+      devRuntime.lastFix = {
+        at: new Date().toISOString(),
+        kind,
+        id,
+        driver: b.driver,
+        model: activeModel(),
+        durationMs: Date.now() - fixStart,
+        message,
+        tools: [],
+        error: (err as Error).message,
+      }
       sseSend(res, { type: 'error', error: (err as Error).message })
     }
     res.end()
@@ -610,9 +684,14 @@ async function handleApi(req: http.IncomingMessage, res: http.ServerResponse, ur
         driver: b.driver,
         model: activeModel(),
         durationMs: Date.now() - turnStart,
+        ...(firstTokenAt !== null ? { ttftMs: firstTokenAt - turnStart } : {}),
         itemCount: items.length,
         tasteNoteChars: tasteNote.length,
         tools: result.tools,
+        ...(result.usage ? { usage: result.usage } : {}),
+        ...(result.reasoning ? { reasoning: result.reasoning } : {}),
+        ...(result.toolCalls ? { toolCalls: result.toolCalls } : {}),
+        contextPreview: `Context: "${brief.context || '(none)'}" · ${items.length} items · Taste Note ${tasteNote.length} chars · ${chat.messages.length} msgs`,
       }
       sseSend(res, { type: 'done', chat, brief: ctx.brief, assistant, meta })
     } catch (err) {

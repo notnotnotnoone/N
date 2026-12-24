@@ -61,17 +61,17 @@ What every file and folder owns, and how data flows. If something isn't on this 
 ## Inside `ui/src/`
 | Path | Owns |
 |---|---|
-| `main.tsx`, `App.tsx` | Entry point; header, view switching (`#/room`, `#/brief`, `#/intake`, `#/profile`), loads real state from `/api/state`, painted-vs-drawn landscape switch (`briefLive`). |
-| `lib/types.ts`, `lib/store.ts`, `lib/sse.ts` | API types (brief, directions, outfits, chat parts, drafts), shared state context, SSE stream reader. |
+| `main.tsx`, `App.tsx` | Entry point; header, view switching (`#/room`, `#/brief`, `#/intake`, `#/profile`), loads real state from `/api/state`. |
+| `lib/types.ts`, `lib/store.ts`, `lib/sse.ts`, `lib/bgRemove.ts` | API types (brief, directions, outfits, chat parts, drafts), shared state context, SSE stream reader, and on-demand in-browser transparent background removal (`@imgly/background-removal`). |
 | `lib/utils.ts` | Class-name helper. |
-| `styles/tokens.css`, `styles/base.css` | Fuji Morning tokens; resets, grain, buttons, sheet, legacy range classes. |
-| `fog/Landscape.tsx` | The one landscape behind the app: painted while Narvis greets on the Daily Brief start screen, contour drawing otherwise. |
+| `styles/tokens.css`, `styles/base.css` | Fuji Morning tokens; resets, grain, buttons, sheet, paper rise, mist, legacy range classes. |
+| `fog/Landscape.tsx` | The one painted landscape behind every screen; sits lower on portrait screens. |
 | `fog/FogVeil.tsx` | Swarm Rebuild dissolve/condense canvas wrapper used when outfit cards appear. |
 | `components/ItemPhoto.tsx` | Renders real vault photos (cleaned or original). |
 | `components/PhotoDropzone.tsx` | Real upload dropzone with drag depth, paste, validation, previews and animated rows (21st.dev-inspired, N-themed). |
-| `components/DirectionCards.tsx` | Clickable five-direction cards inline in the thread (chosen state check badge). |
-| `components/OutfitCard.tsx` | Inline outfit card: number, title, 2D category-slot mannequin stack of real garment photos, slider, "Wear this today". |
-| `components/OutfitSlider.tsx` | Visual-only 1–100 slider with value bubble on interaction (GooseUI Range Slider pattern restyled). |
+| `components/DirectionRidges.tsx` | The directions as full-width mountain ridges inline in the thread; the chosen one carries a check. |
+| `components/OutfitCard.tsx` | One outfit to a window, inline in the thread: garment photos laid out like a body on a hill line, its name split either side, pieces, slider, "Wear this today". |
+| `components/OutfitSlider.tsx` | Visual-only 1–100 slider (GooseUI Range Slider pattern restyled). |
 | `components/ThreadMessage.tsx` | Thread turn renderer: user paper bubble, assistant prose with light `*em*`/`**strong**`, grouped inline direction/outfit blocks, streaming caret. |
 | `components/ToolSteps.tsx` | Live "thinking" checklist panel + collapsed persisted "quiet steps" disclosure + thinking dots. |
 | `components/ThreadComposer.tsx` | Sticky auto-growing composer (Enter send, Shift+Enter newline). |
@@ -82,10 +82,16 @@ What every file and folder owns, and how data flows. If something isn't on this 
 | `components/DevDrawer.tsx` | Collapsible Dev Mode side drawer: Dev Vault isolation & resets, day simulation, Brain driver switcher, last-turn inspector, and Model Playground. |
 | `components/TasteNotePanel.tsx` | Read-only real vault note; editing arrives in Spike 2. |
 | `components/Contour.tsx` | Shared contour line separator. |
+| `fog/ridge.ts` | Ridge and conifer shapes shared by the painting and the direction ridges. |
+| `components/Paper.tsx` | The alabaster hill in front of the painting; holds each screen's clothes and work. |
+| `components/Shelf.tsx` | The lines clothes stand on: `Shelf` (shared by neighbours in a row) and `HillLine` (edge to edge). |
+| `components/OutfitFigure.tsx` | An outfit's photos laid out like a body; used by outfit cards and the Quiet Room. |
+| `components/Terrace.tsx` | One kind of clothing across the whole window in the Closet: large name, pieces on one hill line, slides sideways when full. |
 | `screens/QuietRoom.tsx` | Real Closet grid + filters + today's chosen outfit + empty state. |
 | `screens/IntakeScreen.tsx` | Real upload → piece detection / split when several spaced pieces share one photo → original-photo description → non-garment refusal card (no cleanup) or cleanup → review → approve/discard/retry flow, split labels per card, per-card "This is wrong" FixSheet. |
 | `screens/DailyBrief.tsx` | Mountain start screen (optional context, Start Daily Brief) + full agentic thread: streamed parts, live steps, direction picking (early clicks while a turn is finishing are queued and shown as chosen immediately), outfit choosing, auto-scroll, composer. |
-| `screens/ProfileScreen.tsx` | Parked Spike 1 state showing real empty vault fields. |
+| `screens/ProfileScreen.tsx` | Parked Spike 1 state showing real empty vault fields, one full-width row each. |
+| `components/Rings.tsx` | Closed contour rings that mark where a photo goes (Intake drop area, Profile reference photo). |
 | `components/Garment.tsx`, `TryOnFigure.tsx`, `mock/*` | Old V0 mock fixtures kept for reference; not used on the real path. |
 
 ## Data flow (current)

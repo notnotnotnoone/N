@@ -16,8 +16,10 @@ import {
   today,
   type Brief,
 } from '../vault/store.ts'
+import { loadPrompts } from '../brain/prompts.ts'
+import { FIX_TOOL_SCHEMAS, TOOL_SCHEMAS } from '../brain/tools.ts'
 import type { ReplayConfig, ReplayScenario, ReplaySpeed } from '../brain/replay.ts'
-import type { Brain, ChatStreamEvent, ToolContext } from '../brain/types.ts'
+import type { Brain, ChatStreamEvent, PromptSet, TokenUsage, ToolCallDetail, ToolContext } from '../brain/types.ts'
 
 const HERE = path.dirname(fileURLToPath(import.meta.url))
 const ROOT = path.resolve(HERE, '..')
@@ -29,8 +31,35 @@ export interface TurnTrace {
   driver: string
   model: string
   durationMs: number
+  ttftMs?: number
   itemCount: number
   tasteNoteChars: number
+  tools: string[]
+  usage?: TokenUsage
+  reasoning?: string
+  toolCalls?: ToolCallDetail[]
+  contextPreview?: string
+  error?: string
+}
+
+export interface IntakeTrace {
+  at: string
+  id: string
+  driver: string
+  durationMs: number
+  status: string
+  description?: unknown
+  error?: string
+}
+
+export interface FixTrace {
+  at: string
+  kind: 'items' | 'intake'
+  id: string
+  driver: string
+  model: string
+  durationMs: number
+  message: string
   tools: string[]
   error?: string
 }
@@ -39,14 +68,74 @@ export interface DevRuntime {
   devVault: boolean
   driverOverride: string | null
   replay: ReplayConfig
+  promptOverrides: Partial<PromptSet>
   lastTurn: TurnTrace | null
+  lastIntake: IntakeTrace | null
+  lastFix: FixTrace | null
 }
 
 export const devRuntime: DevRuntime = {
   devVault: false,
   driverOverride: null,
   replay: { speed: 'fast', scenario: 'normal' },
+  promptOverrides: {},
   lastTurn: null,
+  lastIntake: null,
+  lastFix: null,
+}
+
+export async function getEffectivePrompts(): Promise<PromptSet> {
+  const base = await loadPrompts()
+  return {
+    ...base,
+    ...Object.fromEntries(
+      Object.entries(devRuntime.promptOverrides).filter(([, v]) => typeof v === 'string' && v.length > 0),
+    ),
+  }
+}
+
+export function updatePromptOverrides(body: {
+  overrides?: Partial<Record<keyof PromptSet, string | null>>
+  resetAll?: boolean
+}): Partial<PromptSet> {
+  if (body.resetAll) {
+    devRuntime.promptOverrides = {}
+    return devRuntime.promptOverrides
+  }
+  const keys: (keyof PromptSet)[] = ['narvis', 'dailyBrief', 'itemFix', 'itemDescription', 'itemDetect', 'imageCleanup']
+  if (body.overrides) {
+    for (const k of keys) {
+      if (!(k in body.overrides)) continue
+      const val = body.overrides[k]
+      if (val === null || val === undefined || val === '') {
+        delete devRuntime.promptOverrides[k]
+      } else {
+        devRuntime.promptOverrides[k] = String(val)
+      }
+    }
+  }
+  return devRuntime.promptOverrides
+}
+
+export async function getDevInspect() {
+  const defaults = await loadPrompts()
+  const effective = await getEffectivePrompts()
+  return {
+    prompts: {
+      defaults,
+      overrides: devRuntime.promptOverrides,
+      effective,
+    },
+    schemas: {
+      thread: TOOL_SCHEMAS,
+      fix: FIX_TOOL_SCHEMAS,
+    },
+    traces: {
+      brief: devRuntime.lastTurn,
+      intake: devRuntime.lastIntake,
+      fix: devRuntime.lastFix,
+    },
+  }
 }
 
 export function setDevVault(enabled: boolean): void {
@@ -87,6 +176,7 @@ export function getDevStatus(activeDriver: string, activeModel: string) {
     driverOverride: devRuntime.driverOverride,
     model: activeModel,
     replay: devRuntime.replay,
+    overrideKeys: Object.keys(devRuntime.promptOverrides),
     lastTurn: devRuntime.lastTurn,
   }
 }
@@ -152,7 +242,7 @@ export async function runDevReset(action: string): Promise<{ ok: boolean; messag
   throw new Error(`Unknown reset action: ${action}`)
 }
 
-const sleep = (ms: number) => new Promise<void>((r) => setTimeout(r, ms))
+const sleep = (ms: number) => (ms > 0 ? new Promise<void>((r) => setTimeout(r, ms)) : Promise.resolve())
 
 export async function runPlayground(
   body: {
@@ -241,7 +331,6 @@ export async function runPlayground(
     return
   }
 
-  // Live sandpit prompt against selected or active driver
   const promptText = (body.prompt || '').trim() || 'Give me a quick 2-sentence style check on my current closet.'
   const { brain, model } = await getBrainFor(body.driver)
   const [items, profile, tasteNote, existingBrief] = await Promise.all([
@@ -280,6 +369,9 @@ export async function runPlayground(
       itemCount: items.length,
       tasteNoteChars: tasteNote.length,
       tools: result.tools,
+      ...(result.usage ? { usage: result.usage } : {}),
+      ...(result.reasoning ? { reasoning: result.reasoning } : {}),
+      ...(result.toolCalls ? { toolCalls: result.toolCalls } : {}),
     },
   })
   send({ type: 'done', brief })

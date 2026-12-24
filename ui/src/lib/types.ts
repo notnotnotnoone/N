@@ -112,6 +112,10 @@ export interface AppState {
   today: string
 }
 
+export function partsOf(message: ChatMessage): AssistantPart[] {
+  return message.parts ?? (message.text ? [{ type: 'text', text: message.text }] : [])
+}
+
 export function mediaUrl(kind: 'items' | 'intake', id: string, file: string): string {
   return `/api/media/${kind}/${id}/${encodeURIComponent(file)}`
 }

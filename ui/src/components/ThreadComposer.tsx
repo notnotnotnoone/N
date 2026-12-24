@@ -38,7 +38,7 @@ export function ThreadComposer({
 
   return (
     <div>
-      <div className="relative flex items-end gap-2 rounded-[22px] border border-hairline-strong bg-paper-garment px-4 py-2.5 shadow-[0_18px_40px_-24px_rgba(63,60,90,0.45)] transition-colors focus-within:border-ink-slate focus-within:ring-1 focus-within:ring-ink-slate/30">
+      <div className="relative flex items-end gap-2 rounded-[26px] border border-hairline-strong bg-[#fcf9f5] py-2.5 pr-2.5 pl-6 shadow-[0_18px_40px_-24px_rgba(63,60,90,0.45)] transition-colors focus-within:border-ink-slate focus-within:ring-1 focus-within:ring-ink-slate/30">
         <textarea
           ref={ref}
           value={value}
@@ -48,21 +48,18 @@ export function ThreadComposer({
           disabled={disabled}
           placeholder={placeholder ?? (disabled ? 'Narvis is still talking…' : 'Talk to Narvis…')}
           aria-label="Message Narvis"
-          className="max-h-[160px] min-h-[24px] flex-1 resize-none bg-transparent py-1 text-[14px] leading-[1.55] outline-none placeholder:text-ink-muted/85 disabled:opacity-60"
+          className="max-h-[160px] min-h-[24px] flex-1 resize-none bg-transparent py-1 self-center text-[17px] leading-[1.5] outline-none placeholder:text-ink-muted disabled:opacity-60"
         />
         <button
           type="button"
           onClick={submit}
           disabled={disabled || !value.trim()}
           aria-label="Send message"
-          className="mb-0.5 grid size-9 shrink-0 place-items-center rounded-full bg-ink-primary text-paper-garment transition-[transform,opacity] duration-150 active:scale-95 disabled:opacity-25"
+          className="grid size-11 shrink-0 place-items-center rounded-full bg-ink-slate text-paper-garment transition-[transform,opacity] duration-150 active:scale-95 disabled:opacity-25"
         >
-          <ArrowUp className="size-4" strokeWidth={1.7} />
+          <ArrowUp className="size-5" strokeWidth={1.7} />
         </button>
       </div>
-      <p className="mt-2 text-center text-[11px] text-ink-muted/85">
-        Enter to send · Shift + Enter for a new line
-      </p>
     </div>
   )
 }

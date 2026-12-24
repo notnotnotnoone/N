@@ -260,6 +260,24 @@ export async function updateDraft(id: string, patch: Partial<Draft>): Promise<Dr
   return next
 }
 
+export async function saveCleanedPhoto(
+  kind: 'items' | 'intake',
+  id: string,
+  buffer: Buffer,
+  mime = 'image/png',
+): Promise<Item | Draft> {
+  const safe = assertId(id)
+  const current = kind === 'intake' ? await getDraft(safe) : await getItem(safe)
+  if (!current) throw new Error(`${kind === 'intake' ? 'Draft' : 'Item'} not found: ${id}`)
+  const ext = extFor(mime, 'cleaned.png')
+  const file = `cleaned.${ext}`
+  const dir = path.join(dataDir(), kind, safe)
+  await fsp.writeFile(path.join(dir, file), buffer)
+  const next = { ...current, photos: { ...current.photos, cleaned: file } }
+  await writeJson(path.join(dir, 'item.json'), next)
+  return next
+}
+
 export async function approveDraft(id: string): Promise<Item> {
   const draft = await getDraft(id)
   if (!draft) throw new Error(`Draft not found: ${id}`)

@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { ArrowRight, ChevronDown } from 'lucide-react'
 import { useStore } from '../lib/store'
-import { Contour } from '../components/Contour'
+import { NEAREST } from '../components/DirectionRidges'
+import { Paper } from '../components/Paper'
 import { ThreadMessage } from '../components/ThreadMessage'
 import { ThreadComposer } from '../components/ThreadComposer'
 import type { LiveStep } from '../components/ToolSteps'
-import { api, type AssistantPart, type Brief, type ChatMessage, type Direction, type ErrorDetails, type TurnMeta } from '../lib/types'
+import { api, partsOf, type AssistantPart, type Brief, type ChatMessage, type Direction, type ErrorDetails, type TurnMeta } from '../lib/types'
 import { postSse } from '../lib/sse'
 import { cn } from '../lib/utils'
 
@@ -40,7 +41,7 @@ function ErrorAlert({ err, className }: { err: TurnError; className?: string }) 
   return (
     <div
       role="alert"
-      className={cn('rounded-[3px] border border-[#c98e7f] bg-mist-peach/30 px-3 py-2 text-[12.5px] text-[#8c3f32]', className)}
+      className={cn('rounded-[3px] border border-[#c98e7f] bg-mist-peach/30 px-3 py-2 text-[14px] text-[#8c3f32]', className)}
     >
       <div className="flex items-start justify-between gap-3">
         <span>{err.message}</span>
@@ -49,7 +50,7 @@ function ErrorAlert({ err, className }: { err: TurnError; className?: string }) 
             type="button"
             aria-expanded={open}
             onClick={() => setOpen((v) => !v)}
-            className="flex shrink-0 items-center gap-1 font-mono text-[11px] text-[#8c3f32]/80 underline-offset-2 hover:underline"
+            className="flex shrink-0 items-center gap-1 font-mono text-[13px] text-[#8c3f32]/80 underline-offset-2 hover:underline"
           >
             <span>Details</span>
             <ChevronDown className={cn('size-3 transition-transform duration-150', open && 'rotate-180')} strokeWidth={1.5} />
@@ -57,14 +58,14 @@ function ErrorAlert({ err, className }: { err: TurnError; className?: string }) 
         )}
       </div>
       {open && d && (
-        <div className="mt-2 space-y-1 border-t border-[#c98e7f]/40 pt-2 font-mono text-[11px] text-[#6d2f24]">
+        <div className="mt-2 space-y-1 border-t border-[#c98e7f]/40 pt-2 font-mono text-[13px] text-[#6d2f24]">
           <div className="flex flex-wrap gap-x-3 gap-y-0.5">
             {d.driver && <span>driver: {d.driver}</span>}
             {d.model && <span>model: {d.model}</span>}
             {d.status !== undefined && <span>status: {d.status}</span>}
           </div>
           {d.raw && (
-            <pre className="max-h-40 overflow-auto whitespace-pre-wrap break-words rounded-[2px] bg-paper-ground/60 p-1.5 text-[10.5px]">
+            <pre className="max-h-40 overflow-auto whitespace-pre-wrap break-words rounded-[2px] bg-paper-ground/60 p-1.5 text-[12px]">
               {d.raw}
             </pre>
           )}
@@ -76,9 +77,9 @@ function ErrorAlert({ err, className }: { err: TurnError; className?: string }) 
 
 /**
  * The Daily Brief: a mountain-backdrop start screen (optional note about the
- * day) that opens into one continuous agentic thread. Narvis writes prose,
- * puts five clickable directions on screen and streams outfit cards inline as
- * they are built. Fresh thread every day.
+ * day) that opens into one continuous agentic thread. Narvis speaks in the sky,
+ * the directions come up as the mountain's own ridges, and outfits stream in
+ * one to a window on the paper hill below. Fresh thread every day.
  */
 export function DailyBrief() {
   const { items, brief, setBrief, chat, setChat, refresh, go, briefLive, setBriefLive } = useStore()
@@ -100,10 +101,24 @@ export function DailyBrief() {
 
   const live = briefLive || chat.length > 0
 
-  const scrollToBottom = useCallback(() => {
+  /** Follow new words down, but never push the newest ridges or outfit up under the header. */
+  const followTop = useCallback(() => {
     const el = scrollRef.current
-    if (el) el.scrollTo({ top: el.scrollHeight, behavior: 'auto' })
+    if (!el) return 0
+    const bottom = el.scrollHeight - el.clientHeight
+    const turn = el.querySelector('[data-latest]')
+    const newest = [...(turn?.querySelectorAll('[data-anchor]') ?? [])].pop()
+    if (!newest) return bottom
+    const box = newest.getBoundingClientRect()
+    const underHeader = el.scrollTop + box.top - 84
+    // Ridges only need to clear the composer, so the sky stays in view above them.
+    const clear = newest.tagName === 'UL' ? Math.max(0, el.scrollTop + box.bottom - el.clientHeight + 30) : bottom
+    return Math.min(bottom, underHeader, clear)
   }, [])
+
+  const scrollToBottom = useCallback(() => {
+    scrollRef.current?.scrollTo({ top: followTop(), behavior: 'auto' })
+  }, [followTop])
 
   useEffect(() => {
     if (!live || !stickRef.current) return
@@ -114,7 +129,7 @@ export function DailyBrief() {
   const onScroll = () => {
     const el = scrollRef.current
     if (!el) return
-    stickRef.current = el.scrollHeight - el.scrollTop - el.clientHeight < 140
+    stickRef.current = followTop() - el.scrollTop < 140
   }
 
   const runTurn = async (
@@ -287,39 +302,42 @@ export function DailyBrief() {
 
   if (!live) {
     return (
-      <div className="mx-auto flex min-h-[calc(100vh-64px)] max-w-[1360px] flex-col px-8 pb-14">
-        <section className="max-w-[620px] pt-[8vh]">
-          <p className="voice text-[15px] text-ink-primary/60 italic">Daily Brief</p>
-          <h1 className="voice mt-3 text-[clamp(38px,4.4vw,58px)] leading-[1.06] tracking-[-0.02em] text-balance">
-            Let’s get you dressed.
+      <div className="mx-auto flex min-h-[calc(100svh-64px)] max-w-[1360px] flex-col px-4 pb-5 sm:px-8">
+        <section className="pt-[clamp(20px,5svh,64px)]">
+          <h1 className="voice text-[min(16vw,clamp(56px,12.8svh,136px))] leading-[0.9] tracking-[-0.04em]">
+            Let’s get
+            <br />
+            you dressed.
           </h1>
-          <Contour lines={3} seed={2} className="mt-5 !w-[240px]" />
-          <p className="mt-4 max-w-[490px] text-[14.5px] leading-relaxed text-ink-primary/75">
+          <p className="mt-5 max-w-[39.5em] text-[16px] leading-relaxed text-ink-primary/90">
             Tell me anything about the day — the weather, the plan, the trousers that are in the wash — or
             leave it blank and I’ll start rummaging through the closet. You can keep talking to me after;
             the whole thing is a conversation.
           </p>
         </section>
 
-        <section className="mt-auto max-w-[760px] pt-10">
+        <section className="mx-auto mt-auto w-full max-w-[860px] pt-10">
+          {startError && <ErrorAlert err={startError} className="mb-3 !bg-paper-garment" />}
           {items.length === 0 ? (
-            <div className="sheet px-6 py-5">
-              <p className="voice text-[20px] leading-snug">The closet is empty for now.</p>
-              <p className="mt-1.5 text-[13px] text-ink-muted">
-                Add a few real pieces in Intake and I’ll have something to work with.
-              </p>
-              <button type="button" onClick={() => go('intake')} className="btn-ink mt-4">
+            <div className="sheet flex flex-wrap items-center justify-between gap-4 px-7 py-6">
+              <div>
+                <p className="voice text-[26px] leading-snug">The closet is empty for now.</p>
+                <p className="mt-1.5 text-[15px] text-ink-muted">
+                  Add a few real pieces in Intake and I’ll have something to work with.
+                </p>
+              </div>
+              <button type="button" onClick={() => go('intake')} className="btn-ink">
                 Add pieces <ArrowRight className="size-4" strokeWidth={1.4} />
               </button>
             </div>
           ) : (
-            <div className="sheet px-5 pt-4 pb-4">
+            <div className="flex items-center gap-3 rounded-[30px] bg-[#fcf9f5] py-2.5 pr-2.5 pl-6 shadow-[0_18px_40px_-20px_rgba(63,60,90,0.5)] transition-shadow focus-within:ring-1 focus-within:ring-ink-slate/50 max-sm:flex-col max-sm:items-stretch max-sm:pt-4 max-sm:pl-2.5">
               <label htmlFor="brief-context" className="sr-only">
                 Anything about today (optional)
               </label>
               <textarea
                 id="brief-context"
-                rows={2}
+                rows={1}
                 value={context}
                 onChange={(e) => setContext(e.target.value)}
                 onKeyDown={(e) => {
@@ -329,88 +347,95 @@ export function DailyBrief() {
                   }
                 }}
                 placeholder="What’s today like? (optional)"
-                className="block w-full resize-none bg-transparent px-1 text-[15px] leading-[1.55] outline-none placeholder:text-ink-muted/80"
+                className="field-sizing-content max-h-[160px] min-h-[27px] flex-1 resize-none bg-transparent text-[18px] leading-[1.5] outline-none placeholder:text-ink-muted max-sm:px-4"
               />
-              <div className="mt-2 flex flex-wrap items-center justify-between gap-3">
-                <span className="text-[11.5px] text-ink-muted">
-                  Leave it blank and I’ll take it from here.
-                </span>
-                <button
-                  type="button"
-                  onClick={startBrief}
-                  disabled={sending}
-                  className="btn-ink !px-6 !py-3"
-                >
-                  Start Daily Brief <ArrowRight className="size-4" strokeWidth={1.4} />
-                </button>
-              </div>
+              <button type="button" onClick={startBrief} disabled={sending} className="btn-ink justify-center !px-7 !py-3.5 !text-[16px]">
+                Start Daily Brief <ArrowRight className="size-4" strokeWidth={1.4} />
+              </button>
             </div>
           )}
-          {startError && <ErrorAlert err={startError} className="mt-3" />}
         </section>
       </div>
     )
   }
 
+  const said = chat[0]?.role === 'user' ? chat[0].text : ''
+  const turns: ChatMessage[] = sending ? [...chat, { role: 'assistant', text: '', parts: streamParts }] : chat
+
+  // The day opens in the sky: the first exchange, up to and including the ridges.
+  // Everything after that is on the paper hill in front of them.
+  const first = turns.findIndex((m) => m.role === 'assistant')
+  const opening = first < 0 ? [] : partsOf(turns[first])
+  const ridgesAt = opening.findIndex((p) => p.type === 'directions')
+  const outfitAt = opening.findIndex((p) => p.type === 'outfit')
+  const ridged = ridgesAt >= 0 && (outfitAt < 0 || ridgesAt < outfitAt)
+  const cut = ridged ? ridgesAt + 1 : outfitAt >= 0 ? outfitAt : opening.length
+  const head = first < 0 ? turns : turns.slice(0, first + 1)
+  const rest = first < 0 ? [] : turns.slice(first + 1)
+  const tail = opening.slice(cut)
+  const grounded = tail.length > 0 || rest.length > 0
+
+  const turn = (m: ChatMessage, i: number, extra?: { sky?: boolean; continued?: boolean }) => {
+    const streaming = sending && i === turns.length - 1
+    return (
+      <ThreadMessage
+        message={m}
+        brief={brief}
+        items={items}
+        onPickDirection={pickDirection}
+        onChooseOutfit={chooseOutfit}
+        queuedDirectionId={queuedPick?.id}
+        rise={briefLive}
+        streaming={streaming}
+        liveSteps={streaming ? liveSteps : undefined}
+        liveReasoning={streaming ? liveReasoning : undefined}
+        meta={streaming ? (streamMeta.driver || streamMeta.model ? streamMeta : undefined) : turnMetaByIndex[i]}
+        {...extra}
+      />
+    )
+  }
+  const latest = (i: number) => (i === turns.length - 1 ? true : undefined)
+
   return (
     <>
-      {/* A paper wash over the faint landscape so prose stays calm to read. */}
-      <div
-        aria-hidden
-        className="pointer-events-none fixed inset-0 bg-paper-ground/75"
-        style={{ zIndex: -5 }}
-      />
-      <div className="mx-auto flex h-[calc(100vh-64px)] min-h-[540px] max-w-[1360px] flex-col px-8 pb-3">
-        <div ref={scrollRef} onScroll={onScroll} className="min-h-0 flex-1 overflow-y-auto">
-        <div className="mx-auto w-full max-w-[1020px] pt-5 pb-8">
-          <div className="mb-7 flex items-center gap-3 text-[11.5px] text-ink-muted">
-            <span className="label">Today</span>
-            <span className="min-w-0 flex-1">
-              <Contour lines={2} seed={1} className="opacity-70" />
-            </span>
-            {brief?.context ? (
-              <span className="max-w-[55%] truncate text-right text-[12px] text-ink-muted/90">
-                {brief.context}
-              </span>
+      <div ref={scrollRef} onScroll={onScroll} className="under-header fixed inset-0 z-10 overflow-x-hidden overflow-y-auto">
+        <div className="flex min-h-full flex-col">
+          <ol className="space-y-5 pt-[100px]">
+            {brief?.context && brief.context !== said ? (
+              <li className="voice mx-auto max-w-[1360px] px-4 text-[19px] italic sm:px-8">{brief.context}</li>
             ) : null}
-          </div>
-
-          <ol className="space-y-7">
-            {chat.map((m, i) => (
-              <li key={i}>
-                <ThreadMessage
-                  message={m}
-                  brief={brief}
-                  items={items}
-                  onPickDirection={pickDirection}
-                  onChooseOutfit={chooseOutfit}
-                  queuedDirectionId={queuedPick?.id}
-                  meta={turnMetaByIndex[i]}
-                />
+            {head.map((m, i) => (
+              <li key={i} data-latest={latest(i)}>
+                {turn(i === first ? { ...m, parts: opening.slice(0, cut) } : m, i, { sky: true })}
               </li>
             ))}
-            {sending && (
-              <li>
-                <ThreadMessage
-                  message={{ role: 'assistant', text: '', parts: streamParts }}
-                  brief={brief}
-                  items={items}
-                  onPickDirection={pickDirection}
-                  onChooseOutfit={chooseOutfit}
-                  queuedDirectionId={queuedPick?.id}
-                  streaming
-                  liveSteps={liveSteps}
-                  liveReasoning={liveReasoning}
-                  meta={streamMeta.driver || streamMeta.model ? streamMeta : undefined}
-                />
-              </li>
-            )}
           </ol>
+          {ridged && !grounded && <div aria-hidden className="flex-1" style={{ background: NEAREST }} />}
+          {grounded && (
+            <>
+              {!ridged && <div aria-hidden className="h-[34svh] shrink-0" />}
+              <Paper rise={briefLive} className="flex-1">
+                <ol className="space-y-16 pt-4 pb-40">
+                  {tail.length > 0 && (
+                    <li data-latest={latest(first)}>
+                      {turn({ ...turns[first], parts: tail }, first, { continued: true })}
+                    </li>
+                  )}
+                  {rest.map((m, k) => (
+                    <li key={first + 1 + k} data-latest={latest(first + 1 + k)}>
+                      {turn(m, first + 1 + k)}
+                    </li>
+                  ))}
+                </ol>
+              </Paper>
+            </>
+          )}
         </div>
       </div>
 
-        <div className="mx-auto w-full max-w-[840px] shrink-0 pt-2">
-          {error && <ErrorAlert err={error} className="mb-2" />}
+      <div className={cn('pointer-events-none fixed inset-x-0 bottom-0 z-20 pt-12', grounded && 'bg-linear-to-t from-paper-garment from-55% to-transparent')}>
+        <div className="pointer-events-auto mx-auto w-full max-w-[860px] px-4 pb-5">
+          {error && <ErrorAlert err={error} className="mb-2 !bg-paper-garment" />}
           <ThreadComposer value={draft} onChange={setDraft} onSubmit={sendMessage} disabled={sending} />
         </div>
       </div>

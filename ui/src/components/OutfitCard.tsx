@@ -3,154 +3,104 @@ import { FogVeil } from '../fog/FogVeil'
 import { useStore } from '../lib/store'
 import { cn } from '../lib/utils'
 import type { Item, Outfit } from '../lib/types'
-import { Contour } from './Contour'
-import { ItemPhoto } from './ItemPhoto'
+import { OutfitFigure } from './OutfitFigure'
 import { OutfitSlider } from './OutfitSlider'
+import { HillLine, Shelf } from './Shelf'
 
 interface Props {
   index: number
   outfit: Outfit
   pieces: Item[]
-  chosen: boolean
-  onChoose: () => void
+  chosen?: boolean
+  onChoose?: () => void
+  /** On the Quiet Room: already chosen, so only the clothes and their names. */
+  today?: boolean
 }
 
-const plate = (n: number) => String(n).padStart(2, '0')
+/** The name breaks in two around the clothes, as near the middle as its words allow. */
+function halves(title: string): [string, string] {
+  const words = title.trim().split(/\s+/)
+  let best = 1
+  for (let k = 1; k < words.length; k++) {
+    const off = (n: number) => Math.abs(words.slice(0, n).join(' ').length - title.length / 2)
+    if (off(k) < off(best)) best = k
+  }
+  return [words.slice(0, best).join(' '), words.slice(best).join(' ')]
+}
 
 /**
- * One outfit card inside the Daily Brief thread: a 2D mannequin stack of the
- * real garment photos (upper body / lower body / shoes+extras strip), a
- * visual-only 1–100 slider and "Wear this today".
+ * One outfit, given the whole window: the real garment photos laid out like a
+ * body (upper over lower, shoes and extras beside) and standing on a hill line
+ * that runs edge to edge, with the outfit's name set large on either side.
  */
-export function OutfitCard({ index, outfit, pieces, chosen, onChoose }: Props) {
+export function OutfitCard({ index, outfit, pieces, chosen, onChoose, today }: Props) {
   const { openItem } = useStore()
-
-  const of = (category: Item['category']) => pieces.filter((p) => p.category === category)
-  const tops = of('Tops')
-  const outers = of('Outerwear')
-  const bottoms = of('Bottoms')
-  const shoes = of('Shoes')
-  const extras = of('Extras')
-  const known = new Set([...tops, ...outers, ...bottoms, ...shoes, ...extras].map((p) => p.id))
-  const others = pieces.filter((p) => !known.has(p.id))
-  const strip = [...shoes, ...extras, ...others]
-
-  const hasUpper = tops.length + outers.length > 0
-  const hasLower = bottoms.length > 0
-  const upperTone = !hasLower && !strip.length ? 'top-[6%] h-[82%]' : !hasLower ? 'top-[4%] h-[70%]' : 'top-[2%] h-[52%]'
-  const lowerTone = !hasUpper ? 'top-[12%] h-[72%]' : 'top-[46%] h-[44%]'
+  const [first, second] = halves(outfit.title)
+  // Sized so the longest single word still fits its side of the clothes.
+  const longest = Math.max(...outfit.title.split(/\s+/).map((w) => w.length), 6)
+  const nameSize = `clamp(44px, ${Math.min(9.4, 57 / longest).toFixed(2)}cqw, 148px)`
 
   return (
-    <FogVeil veiled={false} appear colors={pieces.map((p) => p.color)} className="h-full">
-      <article aria-label={`Outfit ${index + 1}: ${outfit.title}`} className="sheet flex h-full flex-col overflow-hidden">
-        <header className="flex items-start gap-2.5 px-4 pt-3.5 pb-1">
-          <span className="num mt-1.5 text-[10.5px] text-ink-muted">{plate(index + 1)}</span>
-          <h3 className="voice flex-1 text-[19px] leading-[1.15] tracking-[-0.005em] text-balance">{outfit.title}</h3>
-        </header>
+    <FogVeil veiled={false} appear colors={pieces.map((p) => p.color)}>
+      <article data-anchor aria-label={today ? outfit.title : `Outfit ${index + 1}: ${outfit.title}`} className="@container relative">
+        <HillLine className="absolute inset-x-0 bottom-0 hidden @4xl:block" />
+        <div className="mx-auto max-w-[1360px] px-4 sm:px-8">
+          <div className="@container">
+            <div className="relative grid gap-x-6 @4xl:grid-cols-[minmax(0,1fr)_minmax(0,1.24fr)_minmax(0,1fr)] @4xl:grid-rows-[1fr_auto]">
+              <h3
+                className="voice leading-[0.92] tracking-[-0.035em] @4xl:contents"
+                style={{ fontSize: nameSize }}
+              >
+                <span className="@4xl:col-start-1 @4xl:row-start-1 @4xl:pt-[2svh]">{first}</span>{' '}
+                {second && (
+                  <span className="@4xl:col-start-3 @4xl:row-start-2 @4xl:self-end @4xl:pb-[72px] @4xl:text-right">{second}</span>
+                )}
+              </h3>
 
-        {/* 2D mannequin: upper body / lower body / shoes + extras strip. */}
-        <div className="relative mx-3 mt-1 h-[290px] overflow-hidden rounded-[3px] bg-paper-garment/70">
-          <Contour
-            lines={3}
-            seed={index + 1}
-            className="pointer-events-none absolute inset-x-8 top-[44%] opacity-50"
-          />
+              <div className="relative @max-4xl:mt-6 @4xl:col-start-2 @4xl:row-span-2 @4xl:row-start-1">
+                <div className="relative flex h-[min(120cqw,560px)] gap-1 pb-9 @4xl:pl-[5%] @4xl:h-[clamp(470px,calc(100svh-296px),860px)]">
+                  <OutfitFigure pieces={pieces} />
+                </div>
+                <Shelf className="relative -mt-8 @4xl:hidden" />
+              </div>
 
-          {/* Lower body paints first; the upper body overlaps it at the waist.
-              No z-index on the zones, so the garment blends can reach the paper. */}
-          {hasLower && (
-            <div className={cn('absolute inset-x-0 flex items-center justify-center', lowerTone)}>
-              {bottoms.map((p) => (
-                <Piece
-                  key={p.id}
-                  item={p}
-                  onOpen={() => openItem(p.id)}
-                  className={cn('h-full shrink-0', bottoms.length > 1 ? 'w-[48%]' : 'w-[64%]')}
-                />
-              ))}
+              <ul className="@max-4xl:mt-6 @4xl:col-start-3 @4xl:row-start-1 @4xl:justify-self-end @4xl:pt-[3svh]">
+                {pieces.map((p) => (
+                  <li key={p.id}>
+                    <button
+                      type="button"
+                      onClick={() => openItem(p.id)}
+                      className="flex min-h-10 items-center gap-3 text-left text-[17px] underline decoration-transparent underline-offset-4 transition-colors hover:decoration-ink-slate/50"
+                    >
+                      <span aria-hidden className="size-3.5 shrink-0 rounded-full border border-hairline-strong" style={{ background: p.color }} />
+                      {p.label}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+
+              <div className="@max-4xl:mt-6 @4xl:col-start-1 @4xl:row-start-2 @4xl:max-w-[340px] @4xl:pb-[72px]">
+                {today ? (
+                  <p className="voice @max-4xl:hidden text-[clamp(24px,2.2vw,34px)] leading-none tracking-[-0.01em] italic">Wearing today</p>
+                ) : (
+                  <>
+                    <OutfitSlider label={`outfit ${index + 1}: ${outfit.title}`} />
+                    <button
+                      type="button"
+                      aria-pressed={chosen}
+                      onClick={onChoose}
+                      className={cn('mt-5 w-full justify-center !py-3.5 !text-[16px]', chosen ? 'btn-ink' : 'btn-line')}
+                    >
+                      {chosen && <Check className="size-[18px]" strokeWidth={1.8} />}
+                      {chosen ? 'Wearing this today' : 'Wear this today'}
+                    </button>
+                  </>
+                )}
+              </div>
             </div>
-          )}
-
-          {hasUpper && (
-            <div className={cn('absolute inset-x-0 flex items-center justify-center', upperTone)}>
-              {outers.map((p) => (
-                <Piece
-                  key={p.id}
-                  item={p}
-                  onOpen={() => openItem(p.id)}
-                  className={cn(
-                    'h-full shrink-0',
-                    tops.length ? 'w-[58%]' : outers.length > 1 ? 'w-[48%]' : 'w-[62%]',
-                  )}
-                />
-              ))}
-              {tops.map((p) => (
-                <Piece
-                  key={p.id}
-                  item={p}
-                  onOpen={() => openItem(p.id)}
-                  className={cn(
-                    'h-full shrink-0',
-                    outers.length ? 'w-[58%] -ml-[16%]' : tops.length > 1 ? 'w-[48%]' : 'w-[62%]',
-                  )}
-                />
-              ))}
-            </div>
-          )}
-
-          {strip.length > 0 && (
-            <div className="absolute inset-x-0 bottom-1.5 flex h-[11%] items-center justify-center gap-3">
-              {strip.map((p) => (
-                <button
-                  key={p.id}
-                  type="button"
-                  onClick={() => openItem(p.id)}
-                  aria-label={p.label}
-                  title={p.label}
-                  className="h-full w-10 shrink-0 transition-transform duration-200 hover:-translate-y-0.5"
-                >
-                  <ItemPhoto item={p} className="mix-blend-darken" />
-                </button>
-              ))}
-            </div>
-          )}
-        </div>
-
-        <div className="mt-auto px-4 pt-2 pb-3.5">
-          <OutfitSlider label={`outfit ${index + 1}: ${outfit.title}`} />
-          <button
-            type="button"
-            aria-pressed={chosen}
-            onClick={onChoose}
-            className={cn('mt-2.5 w-full justify-center', chosen ? 'btn-ink !py-2.5' : 'btn-line')}
-          >
-            {chosen && <Check className="size-3.5" strokeWidth={1.8} />}
-            {chosen ? 'Wearing this today' : 'Wear this today'}
-          </button>
+          </div>
         </div>
       </article>
     </FogVeil>
-  )
-}
-
-function Piece({
-  item,
-  onOpen,
-  className,
-}: {
-  item: Item
-  onOpen: () => void
-  className?: string
-}) {
-  return (
-    <button
-      type="button"
-      onClick={onOpen}
-      aria-label={item.label}
-      title={`${item.label} · ${item.colorName}`}
-      className={cn('p-1 transition-transform duration-200 ease-out hover:-translate-y-0.5', className)}
-    >
-      <ItemPhoto item={item} className="mix-blend-darken" />
-    </button>
   )
 }

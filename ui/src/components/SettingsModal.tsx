@@ -58,15 +58,15 @@ export function SettingsModal({ open, devUnlocked, onClose, onUnlockDev, onOpenD
           </button>
         </div>
 
-        <p className="mt-3 text-[13px] leading-relaxed text-ink-muted">
+        <p className="mt-3 text-[15px] leading-relaxed text-ink-muted">
           App preferences and appearance controls will live here as N grows.
         </p>
 
         {devUnlocked && (
           <div className="mt-5 flex items-center justify-between rounded-xl border border-ink-primary/10 bg-white/60 px-4 py-3">
             <div>
-              <p className="text-[13px] font-medium text-ink-primary">Developer Mode</p>
-              <p className="text-[12px] text-ink-muted">Dev Vault, state resets &amp; Model Playground</p>
+              <p className="text-[15px] font-medium text-ink-primary">Developer Mode</p>
+              <p className="text-[14px] text-ink-muted">Dev Vault, state resets &amp; Model Playground</p>
             </div>
             <button
               type="button"
@@ -74,7 +74,7 @@ export function SettingsModal({ open, devUnlocked, onClose, onUnlockDev, onOpenD
                 onClose()
                 onOpenDev()
               }}
-              className="btn-line text-[12px]"
+              className="btn-line text-[14px]"
             >
               Open Drawer
             </button>
@@ -86,11 +86,11 @@ export function SettingsModal({ open, devUnlocked, onClose, onUnlockDev, onOpenD
             type="button"
             onClick={handleSecretTap}
             title="N local build"
-            className="cursor-default select-none text-[11px] text-ink-muted/60 transition hover:text-ink-muted"
+            className="cursor-default select-none text-[13px] text-ink-muted/60 transition hover:text-ink-muted"
           >
             N · local build{!devUnlocked && taps > 1 ? ` (${5 - taps})` : ''}
           </button>
-          <span className="text-[11px] text-ink-muted/50">Ctrl+Shift+D</span>
+          <span className="text-[13px] text-ink-muted/50">Ctrl+Shift+D</span>
         </div>
       </div>
     </div>

@@ -1,8 +1,9 @@
 import type { ReactNode } from 'react'
 import { cn } from '../lib/utils'
-import type { AssistantPart, Brief, ChatMessage, Direction, Item, TurnMeta } from '../lib/types'
-import { DirectionCards } from './DirectionCards'
+import { partsOf, type Brief, type ChatMessage, type Direction, type Item, type TurnMeta } from '../lib/types'
+import { DirectionRidges } from './DirectionRidges'
 import { OutfitCard } from './OutfitCard'
+import { Crest } from './Paper'
 import { renderInline } from './Prose'
 import {
   DriverModelBadge,
@@ -24,10 +25,19 @@ interface Props {
   liveSteps?: LiveStep[]
   liveReasoning?: string
   meta?: TurnMeta
+  /** Spoken in the painting's sky, above the ridges. */
+  sky?: boolean
+  /** The rest of a turn that began in the sky: no second badge or step list. */
+  continued?: boolean
+  /** Directions come up as they arrive, and stand still when a saved thread is reopened. */
+  rise?: boolean
 }
 
+/** Words keep to one column; ridges and outfits run the full width of the window. */
+const COLUMN = 'mx-auto w-full max-w-[1360px] px-4 sm:px-8'
+
 /**
- * One turn in the Daily Brief thread. User turns sit in a soft paper bubble on
+ * One turn in the Daily Brief thread. User turns sit in a soft peach bubble on
  * the right; Narvis replies as quiet serif prose with direction and outfit
  * blocks living inside the message itself. Layout follows the calm
  * light-thread reference (Message Thread / chat panel) found on 21st.dev.
@@ -43,19 +53,26 @@ export function ThreadMessage({
   liveSteps,
   liveReasoning,
   meta,
+  sky,
+  continued,
+  rise,
 }: Props) {
   if (message.role === 'user') {
     return (
-      <div className="flex justify-end">
-        <div className="max-w-[80%] rounded-[18px] rounded-br-[5px] border border-hairline bg-paper-garment/85 px-4 py-2.5 shadow-[0_2px_10px_-8px_rgba(63,60,90,0.4)]">
-          <p className="whitespace-pre-wrap text-[14px] leading-[1.55] text-ink-primary/90">{message.text}</p>
+      <div className={cn(COLUMN, 'flex', sky ? 'justify-start' : 'justify-end')}>
+        <div
+          className={cn(
+            'max-w-[min(80%,38rem)] rounded-[20px] px-5 py-3',
+            sky ? 'rounded-bl-[5px] bg-paper-garment/75' : 'rounded-br-[5px] bg-mist-peach/45',
+          )}
+        >
+          <p className="whitespace-pre-wrap text-[17px] leading-[1.5]">{message.text}</p>
         </div>
       </div>
     )
   }
 
-  const parts: AssistantPart[] =
-    message.parts ?? (message.text ? [{ type: 'text', text: message.text }] : [])
+  const parts = partsOf(message)
   let lastTextIdx = -1
   parts.forEach((p, idx) => {
     if (p.type === 'text') lastTextIdx = idx
@@ -76,11 +93,18 @@ export function ThreadMessage({
           .map((p) => p.trim())
           .filter(Boolean)
         blocks.push(
-          <div key={`text-${i}`} className={cn('max-w-[760px]', blocks.length > 0 && 'mt-5')}>
+          <div key={`text-${i}`} className={cn(COLUMN, blocks.length > 0 && 'mt-10')}>
             {paras.map((p, pi) => (
               <p
                 key={pi}
-                className="voice mt-3.5 text-pretty whitespace-pre-wrap text-[17.5px] leading-[1.62] tracking-[-0.002em] text-ink-primary/90 first:mt-0"
+                className={cn(
+                  'voice mt-3.5 text-pretty whitespace-pre-wrap first:mt-0',
+                  sky && text.length < 150
+                    ? 'max-w-[18.5em] text-[clamp(27px,2.55vw,44px)] leading-[1.12] tracking-[-0.02em]'
+                    : sky
+                      ? 'max-w-[28em] text-[clamp(19px,1.6vw,23px)] leading-[1.42]'
+                      : 'max-w-[34em] text-[clamp(21px,1.9vw,28px)] leading-[1.4] tracking-[-0.008em]',
+                )}
               >
                 {renderInline(p)}
                 {caret && pi === paras.length - 1 && (
@@ -104,59 +128,32 @@ export function ThreadMessage({
         .filter((d): d is Direction => !!d)
       if (dirs.length) {
         blocks.push(
-          <DirectionCards
-            key={`dirs-${i}`}
-            directions={dirs}
-            onPick={onPickDirection}
-            queuedDirectionId={queuedDirectionId}
-          />,
+          <div key={dirs[0].id} className={blocks.length ? 'mt-8' : undefined}>
+            <DirectionRidges directions={dirs} onPick={onPickDirection} queuedDirectionId={queuedDirectionId} rise={rise} />
+            {!sky && <Crest className="relative -mt-11 h-11" />}
+          </div>,
         )
       }
       i += 1
       continue
     }
 
-    // Group consecutive outfit blocks into one grid.
-    const ids: string[] = [part.outfitId]
-    let j = i + 1
-    while (j < parts.length && parts[j].type === 'outfit') {
-      ids.push((parts[j] as { type: 'outfit'; outfitId: string }).outfitId)
-      j += 1
-    }
-    const startKey = i
-    i = j
-    const found = ids.flatMap((id) => {
-      if (!brief) return []
-      const idx = brief.outfits.findIndex((o) => o.id === id)
-      if (idx < 0) return []
-      return [{ outfit: brief.outfits[idx], idx }]
-    })
-    if (found.length) {
+    const idx = brief?.outfits.findIndex((o) => o.id === part.outfitId) ?? -1
+    const outfit = brief?.outfits[idx]
+    if (outfit) {
       blocks.push(
-        <div
-          key={`outfits-${startKey}`}
-          className={cn(
-            'mt-4 grid gap-4',
-            found.length === 1 ? 'max-w-[400px] grid-cols-1' : 'grid-cols-1 sm:grid-cols-2',
-          )}
-        >
-          {found.map(({ outfit, idx }) => (
-            <OutfitCard
-              key={outfit.id}
-              index={idx}
-              outfit={outfit}
-              pieces={
-                outfit.items
-                  .map((id) => items.find((it) => it.id === id))
-                  .filter((x): x is Item => !!x)
-              }
-              chosen={brief?.chosenOutfitId === outfit.id}
-              onChoose={() => onChooseOutfit(outfit.id)}
-            />
-          ))}
+        <div key={outfit.id} className={blocks.length ? 'mt-14' : undefined}>
+          <OutfitCard
+            index={idx}
+            outfit={outfit}
+            pieces={outfit.items.map((id) => items.find((it) => it.id === id)).filter((x): x is Item => !!x)}
+            chosen={brief?.chosenOutfitId === outfit.id}
+            onChoose={() => onChooseOutfit(outfit.id)}
+          />
         </div>,
       )
     }
+    i += 1
   }
 
   const reasoning = streaming ? (liveReasoning ?? '') : (meta?.reasoning ?? '')
@@ -164,18 +161,24 @@ export function ThreadMessage({
 
   return (
     <div>
-      {(meta?.driver || meta?.model) && (
-        <div className="mb-2">
-          <DriverModelBadge driver={meta.driver} model={meta.model} />
+      {!continued && (
+        <div className={cn(COLUMN, 'flex flex-wrap items-start gap-x-3')}>
+          {(meta?.driver || meta?.model) && (
+            <div className="mb-2">
+              <DriverModelBadge driver={meta.driver} model={meta.model} />
+            </div>
+          )}
+          {!streaming && (message.tools?.length || meta) ? <SavedToolSteps tools={message.tools ?? []} meta={meta} /> : null}
+          {reasoning.trim() ? <ReasoningBlock text={reasoning} streaming={streaming} /> : null}
+          {thinking && <ThinkingDots />}
         </div>
       )}
-      {!streaming && (message.tools?.length || meta) ? (
-        <SavedToolSteps tools={message.tools ?? []} meta={meta} />
-      ) : null}
-      {reasoning.trim() ? <ReasoningBlock text={reasoning} streaming={streaming} /> : null}
-      {thinking && <ThinkingDots />}
       {blocks}
-      {streaming && <LiveToolSteps steps={liveSteps ?? []} />}
+      {streaming && !!liveSteps?.length && (
+        <div className={COLUMN}>
+          <LiveToolSteps steps={liveSteps} />
+        </div>
+      )}
     </div>
   )
 }

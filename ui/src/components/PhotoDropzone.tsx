@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useId, useRef, useState } from 'react'
 import { Check, ImagePlus, Upload, X } from 'lucide-react'
 import { cn } from '../lib/utils'
+import { Rings } from './Rings'
 
 /**
  * Real photo dropzone for Intake.
@@ -24,6 +25,8 @@ interface Props {
   maxSize?: number
   maxFiles?: number
   className?: string
+  /** Shorter once there are drafts to check. */
+  compact?: boolean
 }
 
 function formatBytes(bytes: number): string {
@@ -36,7 +39,7 @@ function hasFiles(event: React.DragEvent): boolean {
   return Array.from(event.dataTransfer?.types ?? []).includes('Files')
 }
 
-export function PhotoDropzone({ onUpload, disabled = false, maxSize = 20 * 1024 * 1024, maxFiles = 40, className }: Props) {
+export function PhotoDropzone({ onUpload, disabled = false, maxSize = 20 * 1024 * 1024, maxFiles = 40, className, compact }: Props) {
   const [items, setItems] = useState<UploadItem[]>([])
   const [errors, setErrors] = useState<string[]>([])
   const [dragging, setDragging] = useState(false)
@@ -161,13 +164,11 @@ export function PhotoDropzone({ onUpload, disabled = false, maxSize = 20 * 1024 
         @keyframes n-drop-enter { from { grid-template-rows: 0fr; } to { grid-template-rows: 1fr; } }
         @keyframes n-drop-leave { from { grid-template-rows: 1fr; } to { grid-template-rows: 0fr; } }
         @keyframes n-drop-shake { 0%,100% { transform: translateX(0); } 20%,60% { transform: translateX(-3px); } 40%,80% { transform: translateX(3px); } }
-        @keyframes n-drop-bounce { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
         @keyframes n-drop-sweep { from { transform: translateX(-100%); } to { transform: translateX(250%); } }
         @media (prefers-reduced-motion: no-preference) {
           .n-drop-row { display: grid; grid-template-rows: 1fr; animation: n-drop-enter 240ms cubic-bezier(.2,0,0,1) backwards; }
           .n-drop-row > div { min-height: 0; overflow: hidden; }
           .n-drop-row[data-state="leaving"] { animation: n-drop-leave 200ms cubic-bezier(.2,0,0,1) forwards; }
-          .n-drop-icon[data-dragging="true"] > svg { animation: n-drop-bounce 900ms ease-in-out infinite; }
           .n-drop-surface[data-error="1"] { animation: n-drop-shake 300ms; }
           .n-drop-surface[data-error="0"] { animation: n-drop-shake 300ms; }
           .n-drop-progress::after { content: ""; display: block; width: 40%; height: 100%; background: var(--ink-slate); animation: n-drop-sweep 1.2s ease-in-out infinite; }
@@ -178,13 +179,16 @@ export function PhotoDropzone({ onUpload, disabled = false, maxSize = 20 * 1024 
         onPaste={paste}
         data-error={errorTick ? errorTick % 2 : undefined}
         className={cn(
-          'n-drop-surface group relative flex cursor-pointer flex-col items-center justify-center gap-2 rounded-[3px] border border-dashed border-hairline-strong bg-mist-peach/10 px-6 py-10 text-center transition-colors duration-200',
-          !disabled && 'hover:border-ink-slate/60 hover:bg-mist-peach/25',
-          dragging && 'border-ink-slate bg-mist-peach/35',
+          'n-drop-surface group relative flex cursor-pointer',
+          compact
+            ? 'flex-wrap items-center gap-x-6 gap-y-2 rounded-full py-3 transition-colors duration-200'
+            : 'min-h-[clamp(300px,44svh,460px)] flex-col items-center justify-center gap-4 px-[12%] text-center',
+          compact && dragging && 'bg-mist-peach/60',
           disabled && 'cursor-not-allowed opacity-50',
           'has-[input:focus-visible]:outline-[1.5px] has-[input:focus-visible]:outline-offset-2 has-[input:focus-visible]:outline-ink-slate',
         )}
       >
+        {!compact && <Rings lit={dragging} />}
         <input
           ref={inputRef}
           type="file"
@@ -203,20 +207,21 @@ export function PhotoDropzone({ onUpload, disabled = false, maxSize = 20 * 1024 
         <span
           data-dragging={dragging}
           className={cn(
-            'n-drop-icon grid size-11 place-items-center rounded-full border border-hairline bg-paper-garment text-ink-slate transition-colors',
-            dragging && 'border-ink-slate text-ink-primary',
+            'n-drop-icon relative grid shrink-0 place-items-center rounded-full bg-ink-slate text-paper-garment transition-colors group-hover:bg-ink-primary',
+            compact ? 'size-12' : 'size-16',
+            dragging && 'bg-ink-primary',
           )}
         >
-          {dragging ? <Upload className="size-5" strokeWidth={1.3} /> : <ImagePlus className="size-5" strokeWidth={1.3} />}
+          {dragging ? <Upload className="size-6" strokeWidth={1.3} /> : <ImagePlus className="size-6" strokeWidth={1.3} />}
         </span>
-        <span className="voice text-[20px] leading-tight">{dragging ? 'Let go and I’ll take it from here' : 'Toss photos here, or choose them'}</span>
-        <span id={hintId} className="text-[12px] text-ink-muted">
+        <span className={cn('voice relative tracking-[-0.02em]', compact ? 'text-[clamp(24px,2.3vw,34px)] leading-tight' : 'text-[clamp(32px,4.2vw,62px)] leading-none text-balance')}>{dragging ? 'Let go and I’ll take it from here' : 'Toss photos here, or choose them'}</span>
+        <span id={hintId} className={cn('relative text-[15px] text-ink-muted', compact && 'lg:ml-auto')}>
           One or several pieces spaced apart per photo · images up to {formatBytes(maxSize)} · paste works too
         </span>
       </label>
 
       {errors.length > 0 && (
-        <ul key={errorTick} id={errorId} role="alert" className="space-y-0.5 text-[12px] text-[#9b4a3c]">
+        <ul key={errorTick} id={errorId} role="alert" className="space-y-0.5 text-[14px] text-[#9b4a3c]">
           {errors.map((message, i) => (
             <li key={`${i}-${message}`}>{message}</li>
           ))}
@@ -233,8 +238,8 @@ export function PhotoDropzone({ onUpload, disabled = false, maxSize = 20 * 1024 
                     <img src={item.preview} alt="" className="size-full object-cover" />
                   </span>
                   <span className="min-w-0 flex-1">
-                    <span className="block truncate text-[13px] font-medium">{item.file.name}</span>
-                    <span className="block text-[11px] text-ink-muted">
+                    <span className="block truncate text-[15px] font-medium">{item.file.name}</span>
+                    <span className="block text-[13px] text-ink-muted">
                       {formatBytes(item.file.size)}
                       {item.status === 'uploading' && ' · handing it over'}
                       {item.status === 'error' && ` · ${item.error}`}

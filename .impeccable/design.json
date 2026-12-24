@@ -334,17 +334,17 @@
   ],
   "narrative": {
     "northStar": "One Landscape",
-    "overview": "**Creative North Star: \"One Landscape\"**\n\nA Fuji morning on rag paper. On the Daily Brief it is a full-window painting that greets you; once there is work to do the paint drains away and only its drawing remains, as a small ink horizon and as contour strokes that divide, shelve and mark. The clothes then lead.\n\nThe system refuses the dashboard of bordered cards. Structure comes from space, contour linework and a few sheets of warm alabaster lying on the paper. It is calm and daily, not a showpiece: movement is barely there.",
+    "overview": "**Creative North Star: \"One Landscape\"**\n\nA painted Fuji morning stands behind every screen and greets you. In front of it rises the near hill: a sheet of alabaster whose crest carries the contour lines. Words sit in the open sky; clothes and work sit on the hill. How high the hill stands is how much there is to do: low in the Quiet Room, nearly to the top once the Daily Brief starts.\n\nThe system refuses the dashboard of bordered cards. Structure comes from space, contour lines and shelves. It is calm and daily: movement is barely there.",
     "keyCharacteristics": [
-      "Warm paper, slate ink, no saturated accent; the garments supply the colour.",
-      "A wavy contour stroke where another system would draw a rule or a box.",
-      "Serif speaks, sans operates, mono counts.",
-      "Things dissolve into ink-mist and condense out of it."
+      "One painting, never washed out and never behind working text.",
+      "Garments stand on a shared shelf line, large, with their true colour beside them.",
+      "Serif speaks, sans operates.",
+      "Things condense out of ink-mist."
     ],
     "rules": [
       {
         "name": "The Paint Stays in the Painting Rule",
-        "body": "Painted colour belongs to the greeting. Everywhere else the landscape is slate linework on paper.",
+        "body": "Painted colour belongs to the landscape. On the hill, linework is slate and the ground is plain Alabaster.",
         "section": "colors"
       },
       {
@@ -371,12 +371,12 @@
     "dos": [
       "**Do** separate with a contour stroke or space.",
       "**Do** keep garments on Alabaster with their true colours beside them.",
-      "**Do** keep text in the painting on open sky or pale water.",
+      "**Do** keep text in the painting on open sky.",
       "**Do** hold body text at 4.5:1 or better and respect reduced motion."
     ],
     "donts": [
       "**Don't** make a dashboard of bordered cards.",
-      "**Don't** run linework behind words.",
+      "**Don't** run linework or the mountain behind words.",
       "**Don't** give Narvis an avatar or a chatbot icon.",
       "**Don't** add movement while the user is typing or rating.",
       "**Don't** set prose or status sentences in the numeric font."

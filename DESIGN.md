@@ -1,6 +1,6 @@
 ---
 name: N (working name)
-description: One Fuji-morning landscape, painted when it greets you and drawn in contour lines when there is work to do.
+description: One painted Fuji morning behind every screen, with the clothes standing on a paper hill in front of it.
 colors:
   paper-ground: "#f4eae2"
   paper-garment: "#f7f1eb"
@@ -16,44 +16,44 @@ colors:
 typography:
   display:
     fontFamily: "Newsreader, Georgia, Times New Roman, serif"
-    fontSize: "48px"
+    fontSize: "clamp(44px, 5.6vw, 80px)"
     fontWeight: 400
-    lineHeight: 1.08
-    letterSpacing: "-0.015em"
-  greeting:
+    lineHeight: 1.02
+    letterSpacing: "-0.025em"
+  conversation:
     fontFamily: "Newsreader, Georgia, Times New Roman, serif"
-    fontSize: "clamp(30px, 2.6vw, 40px)"
+    fontSize: "clamp(20px, 1.75vw, 24px)"
     fontWeight: 400
-    lineHeight: 1.24
-    letterSpacing: "-0.01em"
+    lineHeight: 1.45
+    letterSpacing: "-0.004em"
   headline:
     fontFamily: "Newsreader, Georgia, Times New Roman, serif"
-    fontSize: "30px"
+    fontSize: "clamp(40px, 4.2vw, 60px)"
     fontWeight: 400
     lineHeight: 1
   title:
     fontFamily: "Newsreader, Georgia, Times New Roman, serif"
-    fontSize: "22px"
+    fontSize: "27px"
     fontWeight: 400
     lineHeight: 1.25
   voice:
     fontFamily: "Newsreader, Georgia, Times New Roman, serif"
-    fontSize: "16px"
+    fontSize: "20px"
     fontWeight: 400
-    lineHeight: 1.45
+    lineHeight: 1.4
   body:
     fontFamily: "Inter, -apple-system, BlinkMacSystemFont, sans-serif"
-    fontSize: "13px"
+    fontSize: "16px"
     fontWeight: 400
     lineHeight: 1.625
   label:
     fontFamily: "Inter, -apple-system, BlinkMacSystemFont, sans-serif"
-    fontSize: "11.5px"
+    fontSize: "13.5px"
     fontWeight: 500
-    letterSpacing: "0.02em"
+    letterSpacing: "0.01em"
   numeric:
     fontFamily: "JetBrains Mono, ui-monospace, SFMono-Regular, monospace"
-    fontSize: "11px"
+    fontSize: "13px"
     fontFeature: "tnum"
 rounded:
   sheet: "3px"
@@ -70,13 +70,13 @@ components:
     backgroundColor: "{colors.ink-primary}"
     textColor: "{colors.paper-garment}"
     rounded: "{rounded.pill}"
-    padding: "10px 20px"
+    padding: "12px 24px"
   button-ink-hover:
     backgroundColor: "{colors.ink-slate}"
   button-line:
     textColor: "{colors.ink-primary}"
     rounded: "{rounded.pill}"
-    padding: "7px 14px"
+    padding: "9px 17px"
   button-line-hover:
     backgroundColor: "rgba(235, 200, 184, 0.28)"
   sheet:
@@ -84,8 +84,8 @@ components:
     rounded: "{rounded.sheet}"
   voice-bar:
     backgroundColor: "{colors.paper-garment}"
-    rounded: "{rounded.voice-bar}"
-    padding: "14px 16px 36px"
+    rounded: "26px"
+    padding: "10px 10px 10px 24px"
   chat-bubble-mine:
     backgroundColor: "rgba(235, 200, 184, 0.45)"
     textColor: "{colors.ink-primary}"
@@ -99,15 +99,15 @@ components:
 
 **Creative North Star: "One Landscape"**
 
-A Fuji morning on rag paper. On the Daily Brief it is a full-window painting that greets you; once there is work to do the paint drains away and only its drawing remains, as a faint ink-and-wash backdrop and as contour strokes that divide, shelve and mark. The clothes then lead.
+A painted Fuji morning stands behind every screen and greets you. In front of it rises the near hill: a sheet of alabaster whose crest carries the contour lines. Words sit in the open sky; clothes and work sit on the hill. How high the hill stands is how much there is to do: low in the Quiet Room; in the Daily Brief it follows the ridges you choose from.
 
-The system refuses the dashboard of bordered cards. Structure comes from space, contour linework and a few sheets of warm alabaster lying on the paper. It is calm and daily, not a showpiece: movement is barely there.
+The system refuses the dashboard of bordered cards. Structure comes from space, contour lines and shelves. It is calm and daily: movement is barely there.
 
 **Key Characteristics:**
-- Warm paper, slate ink, no saturated accent; the garments supply the colour.
-- A wavy contour stroke where another system would draw a rule or a box.
-- Serif speaks, sans operates, mono counts.
-- Things dissolve into ink-mist and condense out of it.
+- One painting, never washed out and never behind working text.
+- Garments stand on a shared shelf line, large, with their true colour beside them.
+- Serif speaks, sans operates.
+- Things condense out of ink-mist.
 
 ## Colors
 
@@ -121,22 +121,21 @@ Cool slate ink on warm morning paper, with peach held back for the user's own ma
 - **Peach Mist** (#ebc8b8): selection, the user's chat bubbles (45%), inline-edit hover and focus, line-button hover, drop-target wash.
 - **Warm End** (#dd9a7d): only the positive side of the rating horizon.
 - **Warm Ink** (#9a4f33): the positive score numeral, the readable twin of Warm End (5.3:1 on Alabaster). The negative score takes Slate Ink.
-- **Dawn** (#f6d8c8) and **Dusk** (#dfe2ec): the page ground grades from Dawn at the top through Rag Paper to Dusk at the foot, like the sky of the painting. Atmosphere only; garments and sheets stay on clean Alabaster. The right-hand column fade is tinted a warm peach to match.
 - **Slate Ink as action:** the filled button, the current nav item, closet filter and card tab are Slate Ink (the nav, filter and tab also go medium weight). Filled-button hover deepens to Night Ink.
 
 ### Tertiary
 - **Mauve Mist** (#c8b7be) and **Slate Mist** (#7989a7): fog grains, the rating gradient, the far ridge, the intake sorting tray.
 
 ### Neutral
-- **Rag Paper** (#f4eae2): the ground of every screen.
-- **Alabaster** (#f7f1eb): under garments, inputs and button text.
+- **Rag Paper** (#f4eae2): the foot of the lake, the item page's notes, empty photo slots.
+- **Alabaster** (#f7f1eb): the paper hill, under every garment, and button text.
 - **Muted Ink** (#5c6270): captions, labels, placeholders, inactive controls.
 - **Hairlines** (slate ink at 14% and 28%): swatch rims, line buttons, input borders, scrollbar.
 
 The painting uses its own literal pigments (sky, ridge, water and snow gradients in `ui/src/fog/Landscape.tsx`). They are paint, not interface tokens.
 
 ### Named Rules
-**The Paint Stays in the Painting Rule.** Full painted colour belongs to the greeting. Everywhere else the landscape is ink on paper with a light wash of the same pigments (`Horizon`), and interface linework stays slate.
+**The Paint Stays in the Painting Rule.** Painted colour belongs to the landscape, which includes the direction ridges. On the hill, linework is slate and the ground is plain Alabaster.
 
 **The Truthful Fabric Rule.** Garments sit on clean Alabaster; grain, tint and gradient never go over them.
 
@@ -149,38 +148,38 @@ The painting uses its own literal pigments (sky, ridge, water and snow gradients
 **Character:** A bookish serif for anything said or named, a plain small sans for anything pressed.
 
 ### Hierarchy
-- **Display** (400, 48px, 1.08): the Quiet Room welcome.
-- **Greeting** (400, clamp 30 to 40px, 1.24, balanced): the line in the sky.
-- **Headline** (400, 30 to 36px): screen and section titles, item name.
-- **Title** (400, 18 to 24px): directions, outfit cards, panel headings.
-- **Voice** (400, 14.5 to 16px, about 1.4): outfit notes, spec values, taste lines.
-- **Conversation** (400, 18px, 1.45): Narvis's turns, the same size in the chat dock and on Profile. In the dock only his latest is Night Ink; earlier ones recede to Muted Ink.
-- **Body** (400, 13px, 1.625): descriptions and help text.
-- **Label** (500, 11.5px, 0.02em, sentence case, Muted Ink): field names beside or above their value.
-- **Numeric** (10 to 13px): counts, scores, hex values, outfit plates.
+- **Display** (400, clamp 44 to 80px, 1.02): each screen's greeting, in the sky.
+- **Headline** (400, clamp 32 to 60px): sections on the hill, item name, outfit name.
+- **Title** (400, 27px): directions, intake drafts.
+- **Conversation** (400, clamp 20 to 24px, 1.45): Narvis's turns.
+- **Voice** (400, 20 to 22px): spec values, taste lines.
+- **Body** (400, 15 to 17px): descriptions, controls, the user's own turns.
+- **Label** (500, 13.5 to 14px, sentence case, Muted Ink): field names and colour names.
 
-Button text is Inter 500 at 12.5 to 13px.
+Nothing the user reads is under 13px, except raw tool payloads and the dev drawer.
 
 ### Named Rules
 **The Three Voices Rule.** Newsreader is what is said or named, Inter is what is operated, JetBrains Mono is for figures.
 
 ## Layout
 
-A centred 1360px column with a 32px gutter under a 64px header (date and weather left, four text destinations right, nothing between them).
+A centred 1360px column with a 32px gutter (16px on phones) under a 64px header.
 
-- **Brief, plan:** one viewport. The greeting keeps the sky (600px max, at least 58vh with the header); directions auto-fit at 190px minimum on the pale water; voice bar and Build at the bottom.
-- **Brief, outfits:** fixed height. A snapping row of whole cards, two, or three from 880px of container, beside a 320px chat dock.
-- **Quiet Room:** welcome beside a 340px Taste Note, then an auto-fill garment grid (196px minimum) on one sheet.
-- **Profile:** conversation (560px measure) beside a 420px card.
+- **Quiet Room:** a one-line greeting (to 132px) and the Start button in the sky, with the painting left clear. Today's outfit comes first on the hill, laid out like a Brief outfit without its rating. The Closet follows as `Terrace` rows in body order (outerwear, tops, bottoms, shoes, extras): name to 108px, pieces at rough relative size on an edge-to-edge line. A filter shows one kind as a wrapping grid. The page ends at dusk: the Taste Note in large Alabaster serif on the nearest, darkest ridge.
+- **Brief, start:** the full painting, a very large greeting (to 136px) above, an 860px input bar on the water where the composer will be.
+- **Brief, thread:** Narvis's first words stay in the sky; the directions rise beneath them as full-width ridges, with the summit in view above; the paper hill follows. Words keep the 1360px column; ridges and hill lines run edge to edge. The thread melts under the header; an 860px composer floats at the foot.
+- **Outfits:** one to a window. Clothes in the middle on an edge-to-edge hill line, the name split large on either side (first part top left, second bottom right), pieces top right, rating and "Wear this today" bottom left. Stacks in one column when narrow.
+- **Intake:** a very large greeting in the sky. Empty, the drop area is a set of closed contour rings on the hill, clear in the middle, washing peach on hover and drag. With drafts it shrinks to one line, and each piece takes a full-width row: clothes left on a hill line, name to 72px and notes beside them, buttons in a fixed 212px column at the right.
+- **Profile:** a very large greeting in the sky. On the hill, each part of the profile is a full-width row on its own hill line: its name to 92px on the left, what Narvis knows beside it. The reference photo slot is the same contour rings as Intake's drop area.
 
-Rhythm runs 4, 8, 16, 32, 40px. Density is open around words and compact inside outfit cards.
+On portrait screens the sky is taller and the mountain sits low, so words never cross it.
 
 ## Elevation & Depth
 
-Flat paper with one kind of lift. A sheet lies on the landscape; nothing else floats except the item drawer over its 25% ink scrim.
+Flat paper with one kind of lift. Only what lies directly on the painting is lifted (the Brief's input sheet), plus the composer and the item drawer over its 25% ink scrim.
 
 ### Shadow Vocabulary
-- **Sheet** (`0 1px 2px rgba(63,60,80,0.07), 0 14px 34px -18px rgba(63,60,90,0.28)`): outfit cards, the closet, intake review cards, today's pieces, the Brief's voice bar.
+- **Sheet** (`0 1px 2px rgba(63,60,80,0.07), 0 14px 34px -18px rgba(63,60,90,0.28)`): the Brief's input sheet.
 - **Bead** (`0 1px 4px rgba(31,38,51,0.18)`): the rating thumb.
 
 ### Named Rules
@@ -193,7 +192,7 @@ Sheets and inline-edit fields are nearly square (3px). Everything pressed is a p
 The signature form is the **contour stroke**: four hand-drawn-feeling paths, stretched to width, 1px non-scaling, one to three lines 4px apart at 28%, 19% and 10% slate. Icons are Lucide at thin stroke (1 to 1.6).
 
 ### Named Rules
-**The Contour, Not Rule Rule.** Dividers, shelves, section marks, drop zones and the active-tab underline are contour strokes, not straight rules or boxes. Vary the seed between neighbours.
+**The Contour, Not Rule Rule.** Dividers, shelves, drop zones, the hill's crest and the active-tab underline are contour strokes, not straight rules or boxes. Vary the seed between neighbours.
 
 ## Components
 
@@ -208,8 +207,13 @@ Quiet pills that give slightly when pressed (scale 0.97, 140ms).
 ### Navigation
 Plain 13px words. The current one is Night Ink with a two-line contour beneath that slides between items; the same mark serves closet filters and card tabs. The item drawer's Front/Back switch is the exception, a filled pill.
 
-### Sheets (garment cards)
-Outfit cards stack upper, bottoms and shoes, separated by contour strokes, with a 12px strip of each garment's true colour down the left edge. In the closet each garment rests on its own two-line contour and rises 6px on hover.
+### Paper and Shelf (signature)
+`Paper` is the near hill: Alabaster with a contour-lined crest. `Shelf` is the line clothes stand on; its ends meet, so a row of garments shares one shelf. Garments rise 8px on hover. Outfits lay upper over lower with shoes beside, on one hill line.
+
+### Directions (signature)
+`DirectionRidges`: one painted ridge per direction, pale and far to deep and near, always ending on the nearest. Night Ink on the three pale ridges, Alabaster on the two deep ones. The name leans in on hover; the chosen ridge says so with a check.
+
+**No giant suns.** Flat discs over the painting, behind clothes or behind ridges were tried and removed at the creator's request. The painting's own small sun is the only one.
 
 ### Inputs
 - **Voice bar:** bordered Alabaster, mic and send as 36px circles, a slate stipple that rises only while listening or thinking. Still at rest.
@@ -217,31 +221,29 @@ Outfit cards stack upper, bottoms and shoes, separated by contour strokes, with 
 - **One text entry:** the Brief, the chat dock and Profile all use the voice bar.
 - **Focus:** border turns Slate Ink with a 1px ring.
 
-### Rating horizon
-A 1px line grading slate to warm from -50 to +50, a centre tick, a 16px bead, the signed score in mono.
+### Rating
+A 3px track from 1 to 100 filled with Slate Ink, a 20px bead, the score in serif.
 
 ### The voice (chat)
 Narvis has no avatar and no bubble: his words are serif on the page. Only the user's words get a bubble.
 
-### Landscape and Horizon (signature)
-Where a screen sets text down its right side (Taste Note, Profile card, chat dock), one shared fade (`.column-fade`) takes the backdrop to paper beneath it.
-
-`Landscape` paints behind the app and fades out over 1.1s when the greeting ends. `Horizon` is the same scene as ink and wash: same geometry, clouds, birds, treeline, mist and water, lines firmer up close, edges dissolving into the paper. It sits behind the whole app at 34% opacity, in the same frame as the painting so nothing shifts between screens, and must keep detail parity with the painting.
+### Landscape (signature)
+`Landscape` paints one still scene behind the app: sky, sun, cone with snow running down its gullies, three ridges that sink into mist, and a lake that holds the reflection.
 
 ### Motion
-The one physics is fog: content dissolves into drifting grains and condenses back. Two mist banks cross the painting in 90s and 130s and hold while a field has focus. Sliders, flips and filters respond at once. Reduced motion stills all of it.
+The one physics is fog: content dissolves into drifting grains and condenses back. The direction ridges come up one after another, once, over 1.1s, and the hill follows. Two mist banks cross the painting in 90s and 130s and hold while a field has focus. Sliders, flips and filters respond at once. Reduced motion stills all of it.
 
 ## Do's and Don'ts
 
 ### Do:
 - **Do** separate with a contour stroke or space.
 - **Do** keep garments on Alabaster with their true colours beside them.
-- **Do** keep text in the painting on open sky or pale water.
+- **Do** keep text in the painting on open sky.
 - **Do** hold body text at 4.5:1 or better and respect reduced motion.
 
 ### Don't:
 - **Don't** make a dashboard of bordered cards.
-- **Don't** run linework behind words, except the faint backdrop.
+- **Don't** run linework or the mountain behind words.
 - **Don't** give Narvis an avatar or a chatbot icon.
 - **Don't** add movement while the user is typing or rating.
 - **Don't** set prose or status sentences in the numeric font.

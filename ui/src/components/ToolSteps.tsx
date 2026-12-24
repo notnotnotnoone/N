@@ -68,7 +68,7 @@ function StepRow({
             className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-0.5 text-left transition-colors hover:text-ink-primary"
           >
             <span>{toolLabel(name)}</span>
-            <code className="rounded-[2px] bg-ink-primary/[0.05] px-1 py-0.5 font-mono text-[10.5px] text-ink-slate/80">
+            <code className="rounded-[2px] bg-ink-primary/[0.05] px-1 py-0.5 font-mono text-[12px] text-ink-slate/80">
               {name}
             </code>
             <ChevronRight
@@ -79,23 +79,23 @@ function StepRow({
         ) : (
           <span className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-0.5">
             <span>{toolLabel(name)}</span>
-            <code className="rounded-[2px] bg-ink-primary/[0.05] px-1 py-0.5 font-mono text-[10.5px] text-ink-slate/80">
+            <code className="rounded-[2px] bg-ink-primary/[0.05] px-1 py-0.5 font-mono text-[12px] text-ink-slate/80">
               {name}
             </code>
           </span>
         )}
       </div>
       {expanded && hasPayload && (
-        <div className="ml-5 space-y-1.5 rounded-[3px] border border-hairline bg-paper-ground/70 p-2 font-mono text-[11px] leading-relaxed text-ink-primary/80">
+        <div className="ml-5 space-y-1.5 rounded-[3px] border border-hairline bg-paper-ground/70 p-2 font-mono text-[13px] leading-relaxed text-ink-primary/80">
           {args !== undefined && (
             <div>
-              <div className="text-[10px] uppercase tracking-wider text-ink-muted">args</div>
+              <div className="text-[12px] uppercase tracking-wider text-ink-muted">args</div>
               <pre className="mt-0.5 max-h-40 overflow-auto whitespace-pre-wrap break-words">{formatJson(args)}</pre>
             </div>
           )}
           {result !== undefined && (
             <div>
-              <div className="text-[10px] uppercase tracking-wider text-ink-muted">result</div>
+              <div className="text-[12px] uppercase tracking-wider text-ink-muted">result</div>
               <pre className="mt-0.5 max-h-48 overflow-auto whitespace-pre-wrap break-words">{formatJson(result)}</pre>
             </div>
           )}
@@ -109,7 +109,7 @@ export function DriverModelBadge({ driver, model }: { driver?: string; model?: s
   if (!driver && !model) return null
   const text = driver && model ? `${driver} · ${model}` : driver || model
   return (
-    <span className="inline-flex items-center rounded-[3px] border border-hairline bg-paper-garment/60 px-1.5 py-0.5 font-mono text-[10.5px] text-ink-muted">
+    <span className="inline-flex items-center rounded-[3px] border border-hairline bg-paper-garment/60 px-1.5 py-0.5 font-mono text-[12px] text-ink-muted">
       {text}
     </span>
   )
@@ -125,14 +125,14 @@ export function ReasoningBlock({ text, streaming }: { text: string; streaming?: 
         type="button"
         aria-expanded={open}
         onClick={() => setOpen((v) => !v)}
-        className="flex items-center gap-1.5 text-[11.5px] text-ink-muted transition-colors hover:text-ink-slate"
+        className="flex items-center gap-1.5 text-[13px] text-ink-muted transition-colors hover:text-ink-slate"
       >
         <Brain className="size-3" strokeWidth={1.4} />
         <span>{streaming ? 'Thinking…' : 'Thinking'}</span>
         <ChevronDown className={cn('size-3 transition-transform duration-200', open && 'rotate-180')} strokeWidth={1.5} />
       </button>
       {open && (
-        <div className="mt-2 max-h-60 overflow-y-auto rounded-[4px] border border-hairline bg-paper-garment/50 px-3 py-2 font-mono text-[11.5px] leading-relaxed whitespace-pre-wrap text-ink-muted">
+        <div className="mt-2 max-h-60 overflow-y-auto rounded-[4px] border border-hairline bg-paper-garment/50 px-3 py-2 font-mono text-[13px] leading-relaxed whitespace-pre-wrap text-ink-muted">
           {text}
         </div>
       )}
@@ -149,7 +149,7 @@ export function LiveToolSteps({ steps }: { steps: LiveStep[] }) {
   return (
     <div className="mt-4 flex max-w-[540px] items-start gap-2.5 rounded-[4px] border border-hairline bg-paper-garment/60 px-3.5 py-2.5">
       <Sparkles className="mt-0.5 size-3.5 shrink-0 text-ink-slate/70" strokeWidth={1.4} />
-      <ul className="min-w-0 flex-1 space-y-1.5 text-[12.5px] leading-snug">
+      <ul className="min-w-0 flex-1 space-y-1.5 text-[14px] leading-snug">
         {steps.map((s, i) => (
           <StepRow key={i} name={s.name} running={s.status === 'running'} args={s.args} result={s.result} />
         ))}
@@ -187,16 +187,16 @@ export function SavedToolSteps({ tools, meta }: { tools: string[]; meta?: TurnMe
         type="button"
         aria-expanded={open}
         onClick={() => setOpen((v) => !v)}
-        className="flex items-center gap-1.5 text-[11.5px] text-ink-muted transition-colors hover:text-ink-slate"
+        className="flex items-center gap-1.5 text-[13px] text-ink-muted transition-colors hover:text-ink-slate"
       >
         <Sparkles className="size-3" strokeWidth={1.4} />
         <span>{label}</span>
         <ChevronDown className={cn('size-3 transition-transform duration-200', open && 'rotate-180')} strokeWidth={1.5} />
       </button>
       {open && (
-        <div className="mt-2 max-w-[580px] space-y-2 border-l border-hairline pl-3 text-[12px] text-ink-muted">
+        <div className="mt-2 max-w-[580px] space-y-2 border-l border-hairline pl-3 text-[14px] text-ink-muted">
           {hasStats && (
-            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-[11px] text-ink-muted/90">
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-[13px] text-ink-muted/90">
               {(totalStr || ttftStr) && (
                 <span>
                   {[totalStr ? `${totalStr} total` : null, ttftStr ? `${ttftStr} first token` : null]
@@ -222,13 +222,13 @@ export function SavedToolSteps({ tools, meta }: { tools: string[]; meta?: TurnMe
 
 export function ThinkingDots({ label = 'Narvis is thinking' }: { label?: string }) {
   return (
-    <p className="flex items-center gap-2 text-[12.5px] text-ink-muted" aria-live="polite">
+    <p className="flex items-center gap-2 text-[14px] text-ink-muted" aria-live="polite">
       <span>{label}</span>
       <span className="flex gap-1" aria-hidden>
         {[0, 1, 2].map((i) => (
           <span
             key={i}
-            className="size-1 animate-bounce rounded-full bg-ink-slate/70"
+            className="size-1 animate-pulse rounded-full bg-ink-slate/70"
             style={{ animationDelay: `${i * 140}ms` }}
           />
         ))}

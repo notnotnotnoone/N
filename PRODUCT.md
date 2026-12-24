@@ -35,7 +35,7 @@ The Daily Brief is the core loop: greeting and plan, five editable directions, o
 
 - Fuji-morning palette: `#F4EAE2`, `#EBC8B8`, `#C8B7BE`, `#7989A7`, `#3F507B`.
 - The Daily Brief feels like a painting; it greets, then settles so the clothes lead.
-- Every other screen is warm and drawn with contour lines, the same hand as the painting.
+- The same painting stands behind every screen; work and clothes sit on a paper hill edged with contour lines.
 - Movement is barely there, and stops while the user is typing or rating.
 - Calm, not performative: this is a daily tool, not a showpiece.
 - Pixel Fog is the single motion law. No avatars or chatbot icons.

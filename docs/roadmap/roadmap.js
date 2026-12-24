@@ -4,7 +4,7 @@ window.ROADMAP_DATA = {
   "now": "Locking in the real name and building V0 (the 100% mock-data aesthetic sandbox)",
   "prd": "docs/SPEC.md",
   "repo": "https://github.com/notnotnotnoone/N",
-  "updated": "2026-12-15",
+  "updated": "2026-12-24",
   "activeRelease": "0.1.0",
   "highways": [
     {
@@ -546,6 +546,131 @@ window.ROADMAP_DATA = {
       ]
     },
     {
+      "id": "dev-inspector-browser-bg",
+      "targetRelease": "0.2.0",
+      "title": "Upgrade Dev Mode with full model inspector, prompt overrides, and in-browser transparent background removal",
+      "status": "unverified",
+      "area": "ui",
+      "stories": [],
+      "notes": "Added full model Inspector, session-only prompt overrides, tool schemas viewer, and optional in-browser transparent background removal.",
+      "label": "Dev Inspector & Browser BG Removal",
+      "completed": "2026-12-17",
+      "refs": [
+        "vault/store.ts",
+        "server/dev.ts",
+        "server/index.ts",
+        "ui/src/lib/bgRemove.ts",
+        "ui/src/screens/IntakeScreen.tsx",
+        "ui/src/components/ItemDetailSheet.tsx",
+        "ui/src/components/DevDrawer.tsx"
+      ]
+    },
+    {
+      "id": "ui-overhaul-cloth",
+      "targetRelease": "0.2.0",
+      "title": "Overhaul the whole web UI around a live cloth woven from the closet's own colours",
+      "status": "dropped",
+      "area": "ui",
+      "stories": [],
+      "notes": "Built and checked with replay data at four screen sizes, reduced motion and no WebGL2. Creator still to judge the look, ideally with real garment photos.\nDropped: Creator rejected the grey-and-tartan look; the Fuji Morning look was restored and is being improved instead.",
+      "label": "Cloth UI Overhaul",
+      "completed": "2026-12-23",
+      "refs": [
+        "DESIGN.md",
+        "ui/src/cloth/engine.ts",
+        "ui/src/styles/tokens.css"
+      ]
+    },
+    {
+      "id": "finish-fuji-look",
+      "targetRelease": "0.2.0",
+      "title": "Finish the Fuji Morning look: painting on every screen, clothes on a paper hill, larger type and garments",
+      "status": "done",
+      "area": "ui",
+      "stories": [],
+      "notes": "Creator said to keep it (2026-12-24), lukewarm: felt little had changed from the earlier Fuji look. Not yet seen with real garment photos.",
+      "label": "Fuji Look Finished",
+      "completed": "2026-12-24",
+      "refs": [
+        "DESIGN.md",
+        "ui/src/fog/Landscape.tsx",
+        "ui/src/components/Paper.tsx",
+        "ui/src/screens/QuietRoom.tsx"
+      ]
+    },
+    {
+      "id": "brief-ridges-layout",
+      "targetRelease": "0.2.0",
+      "title": "Rework the Daily Brief layout: directions as mountain ridges, one outfit to a window",
+      "status": "done",
+      "area": "ui",
+      "stories": [],
+      "notes": "Creator approved the new layout and the split outfit name (2026-12-24).",
+      "label": "Ridge Directions",
+      "completed": "2026-12-24",
+      "refs": [
+        "ui/src/screens/DailyBrief.tsx",
+        "ui/src/components/DirectionRidges.tsx",
+        "ui/src/components/OutfitCard.tsx"
+      ]
+    },
+    {
+      "id": "quiet-room-layout",
+      "targetRelease": "0.2.0",
+      "title": "Rework the Quiet Room layout to match the approved Daily Brief",
+      "status": "done",
+      "area": "ui",
+      "stories": [],
+      "notes": "Creator approved after the giant sun was removed (2026-12-24).",
+      "label": "Quiet Room Layout",
+      "completed": "2026-12-24",
+      "refs": [
+        "ui/src/screens/QuietRoom.tsx",
+        "ui/src/components/Terrace.tsx",
+        "ui/src/components/TasteNotePanel.tsx"
+      ]
+    },
+    {
+      "id": "intake-layout",
+      "targetRelease": "0.2.0",
+      "title": "Rework the Intake layout to match the approved Daily Brief and Quiet Room",
+      "status": "done",
+      "area": "ui",
+      "stories": [],
+      "notes": "Creator approved (2026-12-24).",
+      "label": "Intake Layout",
+      "completed": "2026-12-24",
+      "refs": [
+        "ui/src/screens/IntakeScreen.tsx",
+        "ui/src/components/PhotoDropzone.tsx"
+      ]
+    },
+    {
+      "id": "replay-detect-items",
+      "targetRelease": "0.2.0",
+      "title": "Give the Replay test driver garment detection so photo uploads work in test mode",
+      "status": "todo",
+      "area": "brain",
+      "stories": [],
+      "notes": "brain/replay.ts has no detectItems, so Intake uploads fail with 'b.detectItems is not a function' in Replay mode only. The three real drivers have it.",
+      "label": "Replay Detection"
+    },
+    {
+      "id": "profile-layout",
+      "targetRelease": "0.2.0",
+      "title": "Rework the Profile layout to match the other approved screens",
+      "status": "unverified",
+      "area": "ui",
+      "stories": [],
+      "notes": "Relaid out and checked at five sizes, empty and filled; waiting for the creator's verdict.",
+      "label": "Profile Layout",
+      "completed": "2026-12-24",
+      "refs": [
+        "ui/src/screens/ProfileScreen.tsx",
+        "ui/src/components/Rings.tsx"
+      ]
+    },
+    {
       "id": "spike2-slider-popup-interview",
       "stage": 1,
       "title": "Wire instant -50/+50 rating persistence and non-agentic Got time to talk popup into 3-5 message diagnostic interviews",
@@ -767,6 +892,114 @@ window.ROADMAP_DATA = {
     }
   ],
   "log": [
+    {
+      "date": "2026-12-24",
+      "text": "Relaid out all four screens around the Fuji landscape (Daily Brief ridges, Quiet Room, Intake rows, Profile rows), and committed the in-browser background cleaning and garment inspector work alongside it."
+    },
+    {
+      "date": "2026-12-24",
+      "text": "Marked profile-layout implementation complete; verification is pending."
+    },
+    {
+      "date": "2026-12-24",
+      "text": "Started profile-layout toward 0.2.0."
+    },
+    {
+      "date": "2026-12-24",
+      "text": "Added task profile-layout toward 0.2.0: Rework the Profile layout to match the other approved screens"
+    },
+    {
+      "date": "2026-12-24",
+      "text": "Completed intake-layout toward 0.2.0; no release was created."
+    },
+    {
+      "date": "2026-12-24",
+      "text": "Added task replay-detect-items toward 0.2.0: Give the Replay test driver garment detection so photo uploads work in test mode"
+    },
+    {
+      "date": "2026-12-24",
+      "text": "Marked intake-layout implementation complete; verification is pending."
+    },
+    {
+      "date": "2026-12-24",
+      "text": "Daily Brief: removed the suns behind chosen ridges and outfits at the creator's request."
+    },
+    {
+      "date": "2026-12-24",
+      "text": "Started intake-layout toward 0.2.0."
+    },
+    {
+      "date": "2026-12-24",
+      "text": "Added task intake-layout toward 0.2.0: Rework the Intake layout to match the approved Daily Brief and Quiet Room"
+    },
+    {
+      "date": "2026-12-24",
+      "text": "Completed quiet-room-layout toward 0.2.0; no release was created."
+    },
+    {
+      "date": "2026-12-24",
+      "text": "Quiet Room: removed the giant sun the creator rejected; today's outfit now stands on the hill with its name split either side."
+    },
+    {
+      "date": "2026-12-24",
+      "text": "Marked quiet-room-layout implementation complete; verification is pending."
+    },
+    {
+      "date": "2026-12-24",
+      "text": "Started quiet-room-layout toward 0.2.0."
+    },
+    {
+      "date": "2026-12-24",
+      "text": "Added task quiet-room-layout toward 0.2.0: Rework the Quiet Room layout to match the approved Daily Brief"
+    },
+    {
+      "date": "2026-12-24",
+      "text": "Completed brief-ridges-layout toward 0.2.0; no release was created."
+    },
+    {
+      "date": "2026-12-24",
+      "text": "Marked brief-ridges-layout implementation complete; verification is pending."
+    },
+    {
+      "date": "2026-12-24",
+      "text": "Added task brief-ridges-layout toward 0.2.0: Rework the Daily Brief layout: directions as mountain ridges, one outfit to a window"
+    },
+    {
+      "date": "2026-12-24",
+      "text": "Completed finish-fuji-look toward 0.2.0; no release was created."
+    },
+    {
+      "date": "2026-12-24",
+      "text": "Marked finish-fuji-look implementation complete; verification is pending."
+    },
+    {
+      "date": "2026-12-24",
+      "text": "Added task finish-fuji-look toward 0.2.0: Finish the Fuji Morning look: painting on every screen, clothes on a paper hill, larger type and garments"
+    },
+    {
+      "date": "2026-12-23",
+      "text": "Dropped ui-overhaul-cloth: Creator rejected the grey-and-tartan look; the Fuji Morning look was restored and is being improved instead."
+    },
+    {
+      "date": "2026-12-23",
+      "text": "Replaced the Fuji Morning look with a neutral shell and a live cloth woven from garment colours; behaviour, server, brain and prompts unchanged."
+    },
+    {
+      "date": "2026-12-23",
+      "text": "Marked ui-overhaul-cloth implementation complete; verification is pending."
+    },
+    {
+      "date": "2026-12-23",
+      "text": "Added task ui-overhaul-cloth toward 0.2.0: Overhaul the whole web UI around a live cloth woven from the closet's own colours"
+    },
+    {
+      "date": "2026-12-17",
+      "text": "Marked dev-inspector-browser-bg implementation complete; verification is pending."
+    },
+    {
+      "date": "2026-12-17",
+      "text": "Added task dev-inspector-browser-bg toward 0.2.0: Upgrade Dev Mode with full model inspector, prompt overrides, and in-browser transparent background removal"
+    },
     {
       "date": "2026-12-15",
       "text": "Add multi-garment Intake photo splitting: detect spaced pieces, crop and describe each as its own draft, with UI split labels and tests."

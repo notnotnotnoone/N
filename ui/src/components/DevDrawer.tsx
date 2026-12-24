@@ -1,10 +1,32 @@
 import { useCallback, useEffect, useState } from 'react'
-import { FlaskConical, RefreshCw, RotateCcw, Sparkles, Terminal, Trash2, X } from 'lucide-react'
+import { Check, Copy, FlaskConical, RefreshCw, RotateCcw, Sparkles, Terminal, Trash2, X } from 'lucide-react'
 import { api, type AssistantPart, type Brief, type ChatMessage } from '../lib/types'
 import { postSse } from '../lib/sse'
 import { useStore } from '../lib/store'
 import { ThreadMessage } from './ThreadMessage'
 import type { LiveStep } from './ToolSteps'
+
+interface ToolCallDetail {
+  name: string
+  args: unknown
+  result?: unknown
+}
+
+interface TurnTrace {
+  at: string
+  driver: string
+  model: string
+  durationMs: number
+  ttftMs?: number
+  itemCount: number
+  tasteNoteChars: number
+  tools: string[]
+  usage?: { inputTokens?: number; outputTokens?: number; totalTokens?: number; reasoningTokens?: number }
+  reasoning?: string
+  toolCalls?: ToolCallDetail[]
+  contextPreview?: string
+  error?: string
+}
 
 interface DevStatus {
   devVault: boolean
@@ -15,20 +37,49 @@ interface DevStatus {
   driver: string
   driverOverride: string | null
   model: string
+  overrideKeys?: string[]
   replay: {
     speed: 'instant' | 'fast' | 'realistic'
     scenario: 'normal' | 'slow-early-click' | 'refusal' | 'error'
   }
-  lastTurn: {
-    at: string
-    driver: string
-    model: string
-    durationMs: number
-    itemCount: number
-    tasteNoteChars: number
-    tools: string[]
-    error?: string
-  } | null
+  lastTurn: TurnTrace | null
+}
+
+type PromptKey = 'narvis' | 'dailyBrief' | 'itemFix' | 'itemDescription' | 'itemDetect' | 'imageCleanup'
+
+interface DevInspect {
+  prompts: {
+    defaults: Record<PromptKey, string>
+    overrides: Partial<Record<PromptKey, string>>
+    effective: Record<PromptKey, string>
+  }
+  schemas: {
+    thread: unknown[]
+    fix: unknown[]
+  }
+  traces: {
+    brief: TurnTrace | null
+    intake: {
+      at: string
+      id: string
+      driver: string
+      durationMs: number
+      status: string
+      description?: unknown
+      error?: string
+    } | null
+    fix: {
+      at: string
+      kind: 'items' | 'intake'
+      id: string
+      driver: string
+      model: string
+      durationMs: number
+      message: string
+      tools: string[]
+      error?: string
+    } | null
+  }
 }
 
 interface PlaygroundEvent {
@@ -43,6 +94,15 @@ interface PlaygroundEvent {
   trace?: Record<string, unknown>
 }
 
+const PROMPT_LABELS: { key: PromptKey; label: string }[] = [
+  { key: 'narvis', label: 'narvis.md' },
+  { key: 'dailyBrief', label: 'daily-brief-thread.md' },
+  { key: 'itemFix', label: 'item-fix.md' },
+  { key: 'itemDescription', label: 'item-description.md' },
+  { key: 'itemDetect', label: 'item-detect.md' },
+  { key: 'imageCleanup', label: 'image-cleanup.md' },
+]
+
 interface Props {
   open: boolean
   onClose: () => void
@@ -50,11 +110,17 @@ interface Props {
 
 export function DevDrawer({ open, onClose }: Props) {
   const store = useStore()
-  const [tab, setTab] = useState<'state' | 'playground'>('state')
+  const [tab, setTab] = useState<'state' | 'inspect' | 'prompts' | 'playground'>('state')
   const [status, setStatus] = useState<DevStatus | null>(null)
+  const [inspect, setInspect] = useState<DevInspect | null>(null)
   const [busy, setBusy] = useState(false)
   const [notice, setNotice] = useState<string | null>(null)
   const [errMsg, setErrMsg] = useState<string | null>(null)
+  const [copied, setCopied] = useState(false)
+
+  // Prompt override editor state
+  const [activePrompt, setActivePrompt] = useState<PromptKey>('narvis')
+  const [promptDraft, setPromptDraft] = useState('')
 
   // Playground state
   const [pgDriver, setPgDriver] = useState<string>('')
@@ -67,18 +133,25 @@ export function DevDrawer({ open, onClose }: Props) {
   const [pgTrace, setPgTrace] = useState<Record<string, unknown> | null>(null)
   const [pgError, setPgError] = useState<string | null>(null)
 
-  const loadStatus = useCallback(async () => {
+  const loadAll = useCallback(async () => {
     try {
-      const s = await api<DevStatus>('/api/dev/status')
+      const [s, ins] = await Promise.all([api<DevStatus>('/api/dev/status'), api<DevInspect>('/api/dev/inspect')])
       setStatus(s)
+      setInspect(ins)
+      setPromptDraft(ins.prompts.effective[activePrompt] ?? '')
     } catch (err) {
       setErrMsg((err as Error).message)
     }
-  }, [])
+  }, [activePrompt])
 
   useEffect(() => {
-    if (open) void loadStatus()
-  }, [open, loadStatus])
+    if (open) void loadAll()
+  }, [open, loadAll])
+
+  const selectPromptTab = (key: PromptKey) => {
+    setActivePrompt(key)
+    if (inspect) setPromptDraft(inspect.prompts.effective[key] ?? '')
+  }
 
   const updateConfig = async (patch: Record<string, unknown>, afterMessage?: string) => {
     setBusy(true)
@@ -112,7 +185,7 @@ export function DevDrawer({ open, onClose }: Props) {
       })
       setStatus(res.status)
       setNotice(res.message)
-      if (action === 'today' || action === 'next-day' || action === 'reset-day' || action === 'empty' || action === 'restore-seed') {
+      if (['today', 'next-day', 'reset-day', 'empty', 'restore-seed'].includes(action)) {
         store.setBriefLive(false)
       }
       await store.refresh()
@@ -121,6 +194,43 @@ export function DevDrawer({ open, onClose }: Props) {
     } finally {
       setBusy(false)
     }
+  }
+
+  const savePromptOverride = async (resetOne = false, resetAll = false) => {
+    setBusy(true)
+    setErrMsg(null)
+    setNotice(null)
+    try {
+      const payload = resetAll
+        ? { resetAll: true }
+        : { overrides: { [activePrompt]: resetOne ? null : promptDraft } }
+      const res = await api<{ inspect: DevInspect; status: DevStatus }>('/api/dev/prompts', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      })
+      setInspect(res.inspect)
+      setStatus(res.status)
+      setPromptDraft(res.inspect.prompts.effective[activePrompt] ?? '')
+      setNotice(
+        resetAll
+          ? 'Reset all prompt overrides to /prompts/*.md.'
+          : resetOne
+            ? `Reset ${activePrompt} override.`
+            : `Applied session-only override for ${activePrompt}.`,
+      )
+    } catch (err) {
+      setErrMsg((err as Error).message)
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  const copyTraceBundle = async () => {
+    if (!inspect) return
+    await navigator.clipboard.writeText(JSON.stringify({ status, traces: inspect.traces }, null, 2))
+    setCopied(true)
+    setTimeout(() => setCopied(false), 1800)
   }
 
   const runPg = async (payload: { mode: 'micro' | 'chat'; microType?: string; prompt?: string }) => {
@@ -153,7 +263,7 @@ export function DevDrawer({ open, onClose }: Props) {
         '/api/dev/playground',
         { ...payload, ...(pgDriver ? { driver: pgDriver } : {}) },
         (ev) => {
-          setPgEvents((prev) => [...prev.slice(-39), JSON.stringify(ev)])
+          setPgEvents((prev) => [...prev.slice(-59), `${new Date().toLocaleTimeString()} ${JSON.stringify(ev)}`])
           if (ev.type === 'text' && ev.text) {
             appendText(ev.text, ev.fresh)
           } else if (ev.type === 'tool' && ev.tool) {
@@ -184,10 +294,12 @@ export function DevDrawer({ open, onClose }: Props) {
 
   if (!open) return null
 
+  const overrideCount = status?.overrideKeys?.length ?? 0
+
   return (
     <aside
       aria-label="Developer Mode Drawer"
-      className="fixed top-0 right-0 z-50 flex h-full w-full max-w-[460px] flex-col border-l border-ink-primary/15 bg-[#f6f3ed]/95 shadow-2xl backdrop-blur-md"
+      className="fixed top-0 right-0 z-50 flex h-full w-full max-w-[560px] flex-col border-l border-ink-primary/15 bg-[#f6f3ed]/95 shadow-2xl backdrop-blur-md"
     >
       <div className="flex items-center justify-between border-b border-ink-primary/10 px-5 py-3.5">
         <div className="flex items-center gap-2">
@@ -202,11 +314,16 @@ export function DevDrawer({ open, onClose }: Props) {
               {status.devVault ? 'DEV VAULT' : 'REAL VAULT'}
             </span>
           )}
+          {overrideCount > 0 && (
+            <span className="rounded-full bg-indigo-900/10 px-2 py-0.5 text-[10.5px] font-medium text-indigo-900">
+              {overrideCount} PROMPT OVERRIDE{overrideCount > 1 ? 'S' : ''}
+            </span>
+          )}
         </div>
         <div className="flex items-center gap-1">
           <button
             type="button"
-            onClick={() => void loadStatus()}
+            onClick={() => void loadAll()}
             aria-label="Refresh dev status"
             className="rounded-full p-1.5 text-ink-muted hover:bg-ink-primary/5 hover:text-ink-primary"
           >
@@ -223,25 +340,26 @@ export function DevDrawer({ open, onClose }: Props) {
         </div>
       </div>
 
-      <div className="flex border-b border-ink-primary/10 px-5">
-        <button
-          type="button"
-          onClick={() => setTab('state')}
-          className={`border-b-2 px-3 py-2 text-[12.5px] font-medium transition ${
-            tab === 'state' ? 'border-ink-slate text-ink-primary' : 'border-transparent text-ink-muted hover:text-ink-primary'
-          }`}
-        >
-          State &amp; Brain
-        </button>
-        <button
-          type="button"
-          onClick={() => setTab('playground')}
-          className={`border-b-2 px-3 py-2 text-[12.5px] font-medium transition ${
-            tab === 'playground' ? 'border-ink-slate text-ink-primary' : 'border-transparent text-ink-muted hover:text-ink-primary'
-          }`}
-        >
-          Model Playground
-        </button>
+      <div className="flex border-b border-ink-primary/10 px-4">
+        {(
+          [
+            { id: 'state', label: 'State & Brain' },
+            { id: 'inspect', label: 'Inspector' },
+            { id: 'prompts', label: 'Prompts & Schemas' },
+            { id: 'playground', label: 'Playground' },
+          ] as const
+        ).map((t) => (
+          <button
+            key={t.id}
+            type="button"
+            onClick={() => setTab(t.id)}
+            className={`border-b-2 px-3 py-2 text-[12px] font-medium transition ${
+              tab === t.id ? 'border-ink-slate text-ink-primary' : 'border-transparent text-ink-muted hover:text-ink-primary'
+            }`}
+          >
+            {t.label}
+          </button>
+        ))}
       </div>
 
       <div className="flex-1 overflow-y-auto px-5 py-4 text-[12.5px]">
@@ -258,7 +376,6 @@ export function DevDrawer({ open, onClose }: Props) {
 
         {tab === 'state' && status && (
           <div className="space-y-5">
-            {/* Vault Isolation */}
             <section className="rounded-xl border border-ink-primary/10 bg-white/60 p-3.5">
               <div className="flex items-center justify-between">
                 <div>
@@ -356,7 +473,6 @@ export function DevDrawer({ open, onClose }: Props) {
               )}
             </section>
 
-            {/* Brain & Replay Controls */}
             <section className="rounded-xl border border-ink-primary/10 bg-white/60 p-3.5">
               <h3 className="font-medium text-ink-primary">Brain Driver</h3>
               <p className="text-[11.5px] text-ink-muted">
@@ -429,46 +545,238 @@ export function DevDrawer({ open, onClose }: Props) {
                 </div>
               )}
             </section>
+          </div>
+        )}
 
-            {/* Last Turn Inspector */}
-            <section className="rounded-xl border border-ink-primary/10 bg-white/60 p-3.5">
+        {tab === 'inspect' && (
+          <div className="space-y-4">
+            <div className="flex items-center justify-between">
               <div className="flex items-center gap-1.5">
                 <Terminal className="h-3.5 w-3.5 text-ink-muted" />
-                <h3 className="font-medium text-ink-primary">Last Daily Brief Turn</h3>
+                <h3 className="font-medium text-ink-primary">Model Visibility &amp; Traces</h3>
               </div>
-              {status.lastTurn ? (
-                <dl className="mt-2 space-y-1 text-[11.5px]">
-                  <div className="flex justify-between">
-                    <dt className="text-ink-muted">Driver / Model</dt>
-                    <dd className="font-mono text-ink-primary">
-                      {status.lastTurn.driver} · {status.lastTurn.model}
-                    </dd>
-                  </div>
-                  <div className="flex justify-between">
-                    <dt className="text-ink-muted">Duration</dt>
-                    <dd className="font-mono text-ink-primary">{status.lastTurn.durationMs} ms</dd>
-                  </div>
-                  <div className="flex justify-between">
-                    <dt className="text-ink-muted">Context</dt>
-                    <dd className="text-ink-primary">
-                      {status.lastTurn.itemCount} items · {status.lastTurn.tasteNoteChars} taste chars
-                    </dd>
-                  </div>
-                  <div className="flex justify-between gap-2">
-                    <dt className="text-ink-muted">Tools</dt>
-                    <dd className="truncate font-mono text-ink-primary">
-                      {status.lastTurn.tools.length ? status.lastTurn.tools.join(', ') : 'none'}
-                    </dd>
-                  </div>
-                  {status.lastTurn.error && (
-                    <div className="mt-1 rounded bg-[#8c3f32]/10 p-1.5 text-[11px] text-[#8c3f32]">
-                      {status.lastTurn.error}
+              <button
+                type="button"
+                onClick={() => void copyTraceBundle()}
+                className="btn-line flex items-center gap-1.5 py-1 text-[11px]"
+              >
+                {copied ? <Check className="h-3 w-3" /> : <Copy className="h-3 w-3" />}
+                {copied ? 'Copied JSON' : 'Copy Debug Bundle'}
+              </button>
+            </div>
+
+            <section className="rounded-xl border border-ink-primary/10 bg-white/60 p-3.5">
+              <h4 className="font-medium text-ink-primary">Last Daily Brief Turn</h4>
+              {inspect?.traces.brief ? (
+                <div className="mt-2 space-y-2.5 text-[11.5px]">
+                  <dl className="space-y-1">
+                    <div className="flex justify-between">
+                      <dt className="text-ink-muted">Driver / Model</dt>
+                      <dd className="font-mono text-ink-primary">
+                        {inspect.traces.brief.driver} · {inspect.traces.brief.model}
+                      </dd>
                     </div>
+                    <div className="flex justify-between">
+                      <dt className="text-ink-muted">Latency</dt>
+                      <dd className="font-mono text-ink-primary">
+                        {inspect.traces.brief.durationMs} ms
+                        {inspect.traces.brief.ttftMs !== undefined ? ` (TTFT ${inspect.traces.brief.ttftMs} ms)` : ''}
+                      </dd>
+                    </div>
+                    {inspect.traces.brief.usage && (
+                      <div className="flex justify-between">
+                        <dt className="text-ink-muted">Tokens</dt>
+                        <dd className="font-mono text-ink-primary">
+                          in {inspect.traces.brief.usage.inputTokens ?? '—'} · out {inspect.traces.brief.usage.outputTokens ?? '—'}
+                          {inspect.traces.brief.usage.reasoningTokens ? ` · think ${inspect.traces.brief.usage.reasoningTokens}` : ''}
+                        </dd>
+                      </div>
+                    )}
+                    {inspect.traces.brief.contextPreview && (
+                      <div className="rounded-md bg-ink-primary/[0.05] px-2 py-1.5 text-[11px] text-ink-muted">
+                        {inspect.traces.brief.contextPreview}
+                      </div>
+                    )}
+                  </dl>
+
+                  {inspect.traces.brief.reasoning && (
+                    <details open>
+                      <summary className="cursor-pointer font-medium text-ink-primary">
+                        Model Thoughts / Reasoning
+                      </summary>
+                      <pre className="mt-1 max-h-44 overflow-y-auto whitespace-pre-wrap rounded-md bg-ink-primary/[0.05] p-2 text-[11px] text-ink-primary">
+                        {inspect.traces.brief.reasoning}
+                      </pre>
+                    </details>
                   )}
-                </dl>
+
+                  {inspect.traces.brief.toolCalls && inspect.traces.brief.toolCalls.length > 0 && (
+                    <details open>
+                      <summary className="cursor-pointer font-medium text-ink-primary">
+                        Tool Calls ({inspect.traces.brief.toolCalls.length})
+                      </summary>
+                      <div className="mt-1.5 space-y-2">
+                        {inspect.traces.brief.toolCalls.map((tc, i) => (
+                          <div key={i} className="rounded-md border border-ink-primary/10 bg-white p-2">
+                            <p className="font-mono text-[11px] font-medium text-ink-primary">{tc.name}</p>
+                            <pre className="mt-1 overflow-x-auto text-[10.5px] text-ink-muted">
+                              args: {JSON.stringify(tc.args, null, 2)}
+                            </pre>
+                            {tc.result !== undefined && (
+                              <pre className="mt-1 max-h-28 overflow-auto border-t border-ink-primary/10 pt-1 text-[10.5px] text-ink-primary">
+                                result: {JSON.stringify(tc.result, null, 2)}
+                              </pre>
+                            )}
+                          </div>
+                        ))}
+                      </div>
+                    </details>
+                  )}
+
+                  {inspect.traces.brief.error && (
+                    <pre className="rounded-md bg-[#8c3f32]/10 p-2 text-[11px] text-[#8c3f32]">
+                      {inspect.traces.brief.error}
+                    </pre>
+                  )}
+                </div>
               ) : (
-                <p className="mt-1.5 text-[11.5px] text-ink-muted">No Daily Brief turn recorded yet this session.</p>
+                <p className="mt-1 text-[11.5px] text-ink-muted">No Daily Brief turn recorded yet.</p>
               )}
+            </section>
+
+            <section className="rounded-xl border border-ink-primary/10 bg-white/60 p-3.5">
+              <h4 className="font-medium text-ink-primary">Last Intake Description</h4>
+              {inspect?.traces.intake ? (
+                <div className="mt-1.5 space-y-1.5 text-[11.5px]">
+                  <p className="text-ink-muted">
+                    {inspect.traces.intake.driver} · {inspect.traces.intake.status} · {inspect.traces.intake.durationMs} ms
+                  </p>
+                  {inspect.traces.intake.description !== undefined && (
+                    <pre className="max-h-36 overflow-auto rounded-md bg-ink-primary/[0.05] p-2 text-[10.5px] text-ink-primary">
+                      {JSON.stringify(inspect.traces.intake.description, null, 2)}
+                    </pre>
+                  )}
+                  {inspect.traces.intake.error && (
+                    <p className="text-[#8c3f32]">{inspect.traces.intake.error}</p>
+                  )}
+                </div>
+              ) : (
+                <p className="mt-1 text-[11.5px] text-ink-muted">No intake upload recorded yet.</p>
+              )}
+            </section>
+
+            <section className="rounded-xl border border-ink-primary/10 bg-white/60 p-3.5">
+              <h4 className="font-medium text-ink-primary">Last &ldquo;This is wrong&rdquo; Fixer</h4>
+              {inspect?.traces.fix ? (
+                <div className="mt-1 text-[11.5px] text-ink-muted">
+                  <p>
+                    {inspect.traces.fix.driver} · {inspect.traces.fix.durationMs} ms · tools:{' '}
+                    {inspect.traces.fix.tools.join(', ') || 'none'}
+                  </p>
+                  <p className="mt-1 text-ink-primary">&ldquo;{inspect.traces.fix.message}&rdquo;</p>
+                </div>
+              ) : (
+                <p className="mt-1 text-[11.5px] text-ink-muted">No fixer turn recorded yet.</p>
+              )}
+            </section>
+          </div>
+        )}
+
+        {tab === 'prompts' && inspect && (
+          <div className="space-y-4">
+            <section className="rounded-xl border border-ink-primary/10 bg-white/60 p-3.5">
+              <div className="flex items-center justify-between">
+                <div>
+                  <h3 className="font-medium text-ink-primary">Session Prompt Overrides</h3>
+                  <p className="text-[11px] text-ink-muted">
+                    Temporary in-memory overrides for testing. Never modifies <code>/prompts/*.md</code> on disk.
+                  </p>
+                </div>
+                {overrideCount > 0 && (
+                  <button
+                    type="button"
+                    disabled={busy}
+                    onClick={() => void savePromptOverride(false, true)}
+                    className="btn-line py-1 text-[11px] text-[#8c3f32]"
+                  >
+                    Reset All
+                  </button>
+                )}
+              </div>
+
+              <div className="mt-3 flex flex-wrap gap-1.5">
+                {PROMPT_LABELS.map((p) => {
+                  const isOverridden = Boolean(inspect.prompts.overrides[p.key])
+                  return (
+                    <button
+                      key={p.key}
+                      type="button"
+                      onClick={() => selectPromptTab(p.key)}
+                      className={`rounded-md border px-2 py-1 text-[11px] transition ${
+                        activePrompt === p.key
+                          ? 'border-ink-slate bg-ink-slate text-white'
+                          : 'border-ink-primary/15 bg-white text-ink-primary hover:bg-ink-primary/5'
+                      }`}
+                    >
+                      {p.label}
+                      {isOverridden ? ' *' : ''}
+                    </button>
+                  )
+                })}
+              </div>
+
+              <textarea
+                rows={12}
+                value={promptDraft}
+                onChange={(e) => setPromptDraft(e.target.value)}
+                className="mt-2.5 w-full rounded-md border border-ink-primary/15 bg-white p-2.5 font-mono text-[11px] leading-relaxed text-ink-primary focus:outline-none"
+              />
+
+              <div className="mt-2 flex items-center justify-between">
+                <span className="text-[11px] text-ink-muted">
+                  ~{Math.ceil(promptDraft.length / 4)} est. tokens ({promptDraft.length} chars)
+                </span>
+                <div className="flex gap-2">
+                  {inspect.prompts.overrides[activePrompt] && (
+                    <button
+                      type="button"
+                      disabled={busy}
+                      onClick={() => void savePromptOverride(true, false)}
+                      className="btn-line py-1 text-[11px]"
+                    >
+                      Revert to file
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    disabled={busy}
+                    onClick={() => void savePromptOverride(false, false)}
+                    className="rounded-full bg-ink-primary px-3.5 py-1 text-[11.5px] font-medium text-white hover:opacity-90 disabled:opacity-40"
+                  >
+                    Apply Override
+                  </button>
+                </div>
+              </div>
+            </section>
+
+            <section className="rounded-xl border border-ink-primary/10 bg-white/60 p-3.5">
+              <h3 className="font-medium text-ink-primary">Tool Schemas (JSON)</h3>
+              <details className="mt-2">
+                <summary className="cursor-pointer text-[11.5px] text-ink-primary">
+                  Daily Brief Tools ({inspect.schemas.thread.length})
+                </summary>
+                <pre className="mt-1.5 max-h-56 overflow-auto rounded-md bg-ink-primary/[0.05] p-2 text-[10.5px] text-ink-primary">
+                  {JSON.stringify(inspect.schemas.thread, null, 2)}
+                </pre>
+              </details>
+              <details className="mt-2">
+                <summary className="cursor-pointer text-[11.5px] text-ink-primary">
+                  Item Fixer Tools ({inspect.schemas.fix.length})
+                </summary>
+                <pre className="mt-1.5 max-h-44 overflow-auto rounded-md bg-ink-primary/[0.05] p-2 text-[10.5px] text-ink-primary">
+                  {JSON.stringify(inspect.schemas.fix, null, 2)}
+                </pre>
+              </details>
             </section>
           </div>
         )}
@@ -559,16 +867,16 @@ export function DevDrawer({ open, onClose }: Props) {
                   />
                 )}
                 {pgTrace && (
-                  <pre className="mt-3 overflow-x-auto rounded-lg bg-ink-primary/5 p-2 text-[10.5px] text-ink-primary">
+                  <pre className="mt-3 max-h-48 overflow-auto rounded-md bg-ink-primary/[0.05] p-2 text-[10.5px] text-ink-primary">
                     {JSON.stringify(pgTrace, null, 2)}
                   </pre>
                 )}
                 {pgEvents.length > 0 && (
                   <details className="mt-2">
                     <summary className="cursor-pointer text-[11px] text-ink-muted hover:text-ink-primary">
-                      Raw SSE events ({pgEvents.length})
+                      Raw SSE wire log ({pgEvents.length})
                     </summary>
-                    <pre className="mt-1.5 max-h-40 overflow-y-auto rounded-lg bg-ink-primary/5 p-2 text-[10px] text-ink-muted">
+                    <pre className="mt-1.5 max-h-44 overflow-y-auto rounded-md bg-ink-primary/[0.05] p-2 text-[10px] text-ink-muted">
                       {pgEvents.join('\n')}
                     </pre>
                   </details>
