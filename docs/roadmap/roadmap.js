@@ -659,10 +659,10 @@ window.ROADMAP_DATA = {
       "id": "profile-layout",
       "targetRelease": "0.2.0",
       "title": "Rework the Profile layout to match the other approved screens",
-      "status": "unverified",
+      "status": "done",
       "area": "ui",
       "stories": [],
-      "notes": "Relaid out and checked at five sizes, empty and filled; waiting for the creator's verdict.",
+      "notes": "Approved by the creator on 2026-12-24.",
       "label": "Profile Layout",
       "completed": "2026-12-24",
       "refs": [
@@ -892,6 +892,14 @@ window.ROADMAP_DATA = {
     }
   ],
   "log": [
+    {
+      "date": "2026-12-24",
+      "text": "Recorded approval of the Profile layout, merged the four-screen relayout into main, and set up the private GitHub repo."
+    },
+    {
+      "date": "2026-12-24",
+      "text": "Completed profile-layout toward 0.2.0; no release was created."
+    },
     {
       "date": "2026-12-24",
       "text": "Relaid out all four screens around the Fuji landscape (Daily Brief ridges, Quiet Room, Intake rows, Profile rows), and committed the in-browser background cleaning and garment inspector work alongside it."
